@@ -6,7 +6,14 @@ stages:
 variables:
   CI_PROJECT_ENV: ${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}
   CI_VERSION_ENV: "latest"
+  TARGET_PORT: ${DEPLOY_TARGET_PORT:-9000}
+  COMPOSE_FILE: "docker/docker-compose.yml"
   RUNNER_SCRIPT_TIMEOUT: 50m
+
+include:
+  - project: 'sysadmin/ci-cd'
+    ref: main
+    file: '/templates/deploy-webhook.yml'
 
 # ==============================================================================
 # 1. BUILD BASE (Kaniko - Zero-Trust: Sem dind, sem root no host, sem socket)
@@ -105,43 +112,3 @@ attach-assets:
   only:
     - master
     - develop
-
-# ==============================================================================
-# 4. DEPLOY SEGURO (Deploy Dinâmico Pull-based via Webhook)
-# ==============================================================================
-deploy:
-  stage: deploy
-  image: curlimages/curl:latest
-  environment:
-    name: $CI_COMMIT_BRANCH
-  needs:
-    - job: attach-assets
-  tags:
-    - docker
-  only:
-    - master
-    - develop
-  script:
-    - echo "=== Disparando Deploy Dinâmico em srv-weby-teste (200.137.218.139) ==="
-    - COMPOSE_B64=$(base64 "docker/docker-compose.yml" | tr -d '\r\n')
-    - ENV_B64=$(base64 "${ENV_FILE}" | tr -d '\r\n')
-    - |
-      HTTP_CODE=$(curl -sS --max-time 300 -o /tmp/deploy_response.txt -w "%{http_code}" -X POST \
-        -H "X-Gitlab-Token: ${WEBHOOK_SECRET}" \
-        -H "Content-Type: application/json" \
-        -d "{
-          \"project\": \"${CI_PROJECT_NAME}\",
-          \"compose_base64\": \"${COMPOSE_B64}\",
-          \"env_base64\": \"${ENV_B64}\"
-        }" \
-        http://200.137.218.139:9000/hooks/deploy || true)
-      if [ -f /tmp/deploy_response.txt ]; then
-        cat /tmp/deploy_response.txt
-        echo ""
-      fi
-      echo "=== HTTP Status retornado pela VM: ${HTTP_CODE:-000} ==="
-      if [ -z "${HTTP_CODE}" ] || [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
-        echo "ERRO: Deploy falhou na VM (HTTP ${HTTP_CODE:-000})."
-        exit 1
-      fi
-    - echo "Deploy efetivado com sucesso na VM de destino!"
