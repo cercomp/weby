@@ -57,6 +57,11 @@ pt-BR:
       dashboard: " Administração "
     site:
       see_all: "Ver todas"
+      visit_site: "Acessar portal"
+      dashboard: "Administração"
+      no_description: "Sem descrição cadastrada."
+      no_news: "Nenhuma notícia publicada recentemente."
+      latest_news: "Mais notícias"
     edit:
       sites: " Sites "
       settings: " Configurações "

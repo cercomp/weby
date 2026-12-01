@@ -1,9 +1,19 @@
 version: '3.4'
 services:
-  weby:
-    image: registry.cercomp.ufg.br/sysadmin/weby/weby_develop:latest
-    container_name: ${CI_PROJECT_ENV}
+  redis:
+    image: redis:7-alpine
+    container_name: ${CI_PROJECT_ENV:-weby_develop}_redis
     restart: always
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+  weby:
+    image: ${CI_REGISTRY_IMAGE:-registry.cercomp.ufg.br/sysadmin/weby}/${CI_PROJECT_ENV:-weby_develop}:latest
+    container_name: ${CI_PROJECT_ENV:-weby_develop}
+    restart: always
+    depends_on:
+      - redis
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -21,6 +31,17 @@ services:
         STORAGE_HOST_ALBUM: ${STORAGE_HOST_ALBUM}
     ports:
       - 3000:3000
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - .env
+    environment:
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
+      - RAILS_LOG_TO_STDOUT=true
+    volumes:
+      - weby_cache:/opt/weby/tmp/cache
+
+volumes:
+  redis_data:
+  weby_cache:
 

@@ -66,16 +66,16 @@ class SitesController < ApplicationController
     if current_site
       # check if using external storage
       if ENV['STORAGE_BUCKET'].present?
-        s3 = Aws::S3::Resource.new(
-          credentials: Aws::Credentials.new(ENV['STORAGE_ACCESS_KEY'], ENV['STORAGE_ACCESS_SECRET']),
-          region: 'us-east-1',
-          endpoint: "https://#{ENV['STORAGE_HOST']}",
-          force_path_style: true
-        )
-        bucket = s3.bucket(ENV['STORAGE_BUCKET'])
-        file = bucket.object("up/#{current_site.id.to_s}/o/robots.txt")
-        if file.exists?
-          custom_robots_file = file.get.body.read
+        custom_robots_file = Rails.cache.fetch("site:#{current_site.id}:robots_txt", expires_in: 1.day) do
+          s3 = Aws::S3::Resource.new(
+            credentials: Aws::Credentials.new(ENV['STORAGE_ACCESS_KEY'], ENV['STORAGE_ACCESS_SECRET']),
+            region: 'us-east-1',
+            endpoint: "https://#{ENV['STORAGE_HOST']}",
+            force_path_style: true
+          )
+          bucket = s3.bucket(ENV['STORAGE_BUCKET'])
+          file = bucket.object("up/#{current_site.id.to_s}/o/robots.txt")
+          file.exists? ? file.get.body.read : nil
         end
       else
         robots_file = Rails.root.join('public', 'up', current_site.id.to_s, 'o', 'robots.txt')
@@ -89,12 +89,16 @@ class SitesController < ApplicationController
   end
 
   def sitemap
+    raise ActiveRecord::RecordNotFound unless current_site
+
     @items = []
-    current_site.own_news.published.available.includes(:i18ns).order(updated_at: :desc).find_each do |news|
-      @items << {
-        loc: news_url(news),
-        lastmod: news.updated_at.strftime("%Y-%m-%d")
-      }
+    if current_site.respond_to?(:own_news)
+      current_site.own_news.published.available.includes(:i18ns).order(updated_at: :desc).find_each do |news|
+        @items << {
+          loc: news_url(news),
+          lastmod: news.updated_at.strftime("%Y-%m-%d")
+        }
+      end
     end
     current_site.pages.published.includes(:i18ns).order(updated_at: :desc).find_each do |page|
       @items << {
@@ -102,11 +106,13 @@ class SitesController < ApplicationController
         lastmod: page.updated_at.strftime("%Y-%m-%d")
       }
     end
-    current_site.events.includes(:i18ns).order(updated_at: :desc).find_each do |event|
-      @items << {
-        loc: event_url(event),
-        lastmod: event.updated_at.strftime("%Y-%m-%d")
-      }
+    if current_site.respond_to?(:events)
+      current_site.events.includes(:i18ns).order(updated_at: :desc).find_each do |event|
+        @items << {
+          loc: event_url(event),
+          lastmod: event.updated_at.strftime("%Y-%m-%d")
+        }
+      end
     end
   end
 

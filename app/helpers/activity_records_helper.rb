@@ -2,6 +2,12 @@ module ActivityRecordsHelper
   def build_loggeable_url activity_record
     return nil unless activity_record.is_linkable?
     case activity_record.loggeable_type
+    when 'Repository'
+      if activity_record.loggeable
+        main_app.site_admin_repository_url(activity_record.loggeable_id, subdomain: activity_record.site)
+      else
+        main_app.site_admin_repositories_url(subdomain: activity_record.site)
+      end
     when 'Journal::News'
       if activity_record.loggeable
         admin_news_url(activity_record.loggeable_id, subdomain: activity_record.site)
@@ -48,6 +54,206 @@ module ActivityRecordsHelper
       end
     else
       loggeable_url(activity_record)
+    end
+  end
+
+  def activity_action_badge(activity_record)
+    note = activity_record.note.to_s
+    action = activity_record.action.to_s
+
+    icon_name = 'cog'
+    badge_class = 'label-default'
+    action_text = t(".#{note}", default: note.humanize)
+
+    if note == 'uploaded_file'
+      icon_name = 'upload'
+      badge_class = 'label-success'
+      action_text = t('.uploaded_file', default: 'Upload de Arquivo')
+    elsif note =~ /created_/ || action == 'create'
+      icon_name = 'plus-circle'
+      badge_class = 'label-success'
+      action_text = t('.created', default: 'Criação')
+    elsif note =~ /updated_/ || action == 'update'
+      icon_name = 'pencil'
+      badge_class = 'label-info'
+      action_text = t('.updated', default: 'Edição')
+    elsif note =~ /destroy|recycle_bin/ || action == 'destroy'
+      icon_name = 'trash'
+      badge_class = 'label-danger'
+      action_text = t('.deleted', default: 'Exclusão / Lixeira')
+    elsif note =~ /restored_/
+      icon_name = 'undo'
+      badge_class = 'label-warning'
+      action_text = t('.restored', default: 'Restauração')
+    elsif note =~ /shared_/
+      icon_name = 'share-alt'
+      badge_class = 'label-primary'
+      action_text = t('.shared', default: 'Compartilhamento')
+    end
+
+    content_tag(:span, class: "label #{badge_class}") do
+      "#{fa_icon(icon_name)} #{action_text}".html_safe
+    end
+  end
+
+  def activity_item_view(activity_record)
+    title = activity_record.target_title
+    is_deleted = activity_record.item_deleted?
+    url = build_loggeable_url(activity_record)
+
+    icon_class = case activity_record.loggeable_type
+                 when 'Repository'
+                   'fa-file-image-o'
+                 when 'Journal::News'
+                   'fa-newspaper-o'
+                 when 'Page'
+                   'fa-file-text-o'
+                 when 'Component'
+                   'fa-cogs'
+                 when 'Menu', 'MenuItem'
+                   'fa-bars'
+                 when 'User'
+                   'fa-user'
+                 when 'Skin'
+                   'fa-paint-brush'
+                 else
+                   'fa-cube'
+                 end
+
+    content = ''.tap do |html|
+      html << "<i class=\"fa #{icon_class} text-muted\" style=\"margin-right: 4px;\"></i>"
+      if url.present? && !is_deleted
+        html << link_to(title, url, class: 'action-link font-weight-bold')
+      else
+        html << "<strong>#{h(title)}</strong>"
+      end
+
+      if is_deleted
+        html << " <span class=\"text-muted small\"><em>(#{t('.deleted_item', default: 'Item excluído')})</em></span>"
+      end
+    end.html_safe
+
+    content
+  end
+
+  def activity_user_view(activity_record)
+    user = activity_record.user
+    return content_tag(:span, t('.system', default: 'Sistema'), class: 'text-muted') unless user
+
+    name = user.fullname.presence || "#{user.first_name} #{user.last_name}".strip
+    name = user.login if name.blank?
+
+    content_tag(:span) do
+      "<i class=\"fa fa-user text-muted\"></i> #{h(name)} <small class=\"text-muted\">(#{h(user.login)})</small>".html_safe
+    end
+  end
+
+  def activity_record_attr_name(activity_record, attribute)
+    attr_str = attribute.to_s
+    locale_match = attr_str.match(/\s*\(([^)]+)\)\z/)
+    locale_suffix = locale_match ? " (#{locale_match[1]})" : ""
+    base_attr = attr_str.sub(/\s*\([^)]+\)\z/, '')
+
+    model_class = activity_record.loggeable_type.safe_constantize
+
+    name = case base_attr
+    when 'date_begin_at'
+      I18n.t('activity_records.attr_date_begin_at', default: 'Data de publicação / início')
+    when 'date_end_at'
+      I18n.t('activity_records.attr_date_end_at', default: 'Data de término / despublicação')
+    when 'repository_id', 'image'
+      I18n.t('activity_records.attr_image', default: 'Imagem principal')
+    when 'category_list'
+      I18n.t('activity_records.attr_category_list', default: 'Categorias')
+    when 'front'
+      I18n.t('activity_records.attr_front', default: 'Destaque na capa')
+    when 'status'
+      I18n.t('activity_records.attr_status', default: 'Status de publicação')
+    when 'slug'
+      I18n.t('activity_records.attr_slug', default: 'Identificador da URL (slug)')
+    when 'source'
+      I18n.t('activity_records.attr_source', default: 'Fonte')
+    when 'url'
+      I18n.t('activity_records.attr_url', default: 'Link / URL')
+    when 'text_type'
+      I18n.t('activity_records.attr_text_type', default: 'Tipo do texto')
+    when 'title'
+      I18n.t('activity_records.attr_title', default: 'Título')
+    when 'summary'
+      I18n.t('activity_records.attr_summary', default: 'Resumo')
+    when 'text'
+      I18n.t('activity_records.attr_text', default: 'Conteúdo')
+    when 'begin_at'
+      I18n.t('activity_records.attr_begin_at', default: 'Data de início')
+    when 'end_at'
+      I18n.t('activity_records.attr_end_at', default: 'Data de término')
+    when 'place'
+      I18n.t('activity_records.attr_place', default: 'Local')
+    when 'information'
+      I18n.t('activity_records.attr_information', default: 'Informações')
+    else
+      if model_class.respond_to?(:human_attribute_name)
+        model_class.human_attribute_name(base_attr)
+      else
+        base_attr.humanize
+      end
+    end
+
+    "#{name}#{locale_suffix}"
+  end
+
+  def format_diff_display(attribute, value)
+    return content_tag(:span, I18n.t('activity_records.empty_value', default: '(vazio)'), class: 'text-muted') if value.blank?
+
+    base_attr = attribute.to_s.sub(/\s*\([^)]+\)\z/, '')
+
+    case base_attr
+    when 'status'
+      badge_class = case value.to_s
+                    when 'published' then 'label-success'
+                    when 'review' then 'label-info'
+                    when 'draft' then 'label-warning'
+                    else 'label-default'
+                    end
+      status_label = I18n.t("journal.admin.news.form.#{value}", default: value.to_s.humanize)
+      content_tag(:span, status_label, class: "label #{badge_class}")
+    when 'front'
+      if value == 'Sim' || value == true
+        content_tag(:span, I18n.t('activity_records.yes', default: 'Sim (destaque)'), class: 'label label-success')
+      else
+        content_tag(:span, I18n.t('activity_records.no', default: 'Não'), class: 'label label-default')
+      end
+    when 'text', 'summary'
+      if value.to_s.length > 200
+        content_tag(:div, class: 'diff-text-block') do
+          content_tag(:span, truncate(value.to_s, length: 180)) +
+          content_tag(:small, " (#{value.to_s.length} caracteres)", class: 'text-muted')
+        end
+      else
+        simple_format(h(value.to_s))
+      end
+    else
+      h(value.to_s)
+    end
+  end
+
+  def activity_differences_summary(activity_record)
+    return unless activity_record.has_differences?
+
+    diffs = activity_record.differences
+    content_tag(:div, class: 'activity-diff-summary table-meta-sub', style: 'margin-top: 5px; font-size: 12px;') do
+      if diffs.size == 1
+        attr_name, (before_val, after_val) = diffs.first
+        label = activity_record_attr_name(activity_record, attr_name)
+
+        before_display = before_val.present? ? content_tag(:del, before_val, style: 'color: #b91c1c;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
+        after_display = after_val.present? ? content_tag(:strong, after_val, style: 'color: #15803d;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
+
+        "<i class=\"fa fa-exchange text-info\" style=\"margin-right: 3px;\"></i> <strong>#{h(label)}:</strong> de #{before_display} para #{after_display}".html_safe
+      else
+        labels = diffs.keys.map { |k| activity_record_attr_name(activity_record, k) }
+        "<i class=\"fa fa-exchange text-info\" style=\"margin-right: 3px;\"></i> <strong>#{I18n.t('activity_records.changed_fields', default: 'Alterações')}:</strong> <span class=\"text-muted\">#{h(labels.join(', '))}</span>".html_safe
+      end
     end
   end
 

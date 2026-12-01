@@ -6,46 +6,63 @@
   <div class="pull-left"> <%= info_page @events %> </div>
   <div class="pull-right"> <%= paginate @events, remote: true %> </div>
   <div class="clearfix"></div>
-  <div class="table-wrapper">
-    <table class="table table-striped nowrap align-middle">
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
       <thead>
         <tr>
           <th class="center sel-all"><%= check_box_tag :select_all, 1, false %></th>
-          <th width="25%"><%= t(".name") %></th>
-          <th width="20%"><%= t(".place") %></th>
-          <th width="6%"><%= sortable 'calendar_events.kind', t(".kind") %></th>
-          <th width="13%"><%= sortable 'tags.name', t(".category") %></th>
-          <th width="18%"><%= sortable 'calendar_events.created_at', t(".created_at") %></th>
-          <th width="13%"><%= sortable 'calendar_events.begin_at', t(".begin_at") %></th>
-          <th width="5%" class="center"><%= sortable 'calendar_events.view_count', t(".views") %></th>
-          <th width="5%" class="center"><%#= t(".action")%></th>
+          <th><%= sortable 'calendar_event_i18ns.name', t(".name") %></th>
+          <th class="hidden-xs hidden-sm"><%= sortable 'users.first_name', t(".user") %></th>
+          <th class="hidden-xs hidden-sm"><%= sortable 'tags.name', t(".category") %></th>
+          <th class="hidden-xs hidden-sm"><%= sortable 'calendar_events.created_at', t(".created_at") %></th>
+          <th class="hidden-xs"><%= sortable 'calendar_events.begin_at', t(".begin_at") %></th>
+          <th class="center hidden-xs hidden-sm"><%= sortable 'calendar_events.view_count', t(".views") %></th>
+          <th class="actions text-right"><%#= t(".action")%></th>
         </tr>
       </thead>
       <tbody>
         <% @events.each do |event| %>
+          <% event_site = event.event_site_for(current_site) %>
           <tr id="<%= event.id %>">
-            <td class="center sel-item"><%= check_box_tag :select_item, event.id, false %></td>
+            <td class="center sel-item"><%= check_box_tag :select_item, event_site&.id, false %></td>
             <td>
-              <% if check_permission(Calendar::Admin::EventsController, [:edit]) %>
-                <%= link_to "#{event.title} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_admin_event_path(event) %>
-              <% else %>
-                <%= link_to event.title, event_path(event), target: :_blank %>
-              <% end %>
-            </td>
-            <td><%= event.place %></td>
-            <td><%= t("calendar.admin.events.form.#{event.kind}") if event.kind.present? %></td>
-            <td><%= raw categories_links(event.categories) %></td>
-            <td><%= l(event.created_at, :format => :short) if event.created_at %></td>
-            <td><%= l(event.begin_at, :format => :short) if event.begin_at %></td>
-            <td width="5%" style="text-align:center;"><%= event.view_count %></td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= link_to icon('eye-open', text: t('show')), event_path(event), target: :_blank %>
-                <%= link_to icon('info-sign', text: t('details')), admin_event_path(event) %>
-                <% with_permission(action: :new) do %>
-                  <%= link_to fa_icon('files-o', text: t('copy')), new_admin_event_path(copy_from: event.id) %>
+              <% if event.site_id == current_site.id %>
+                <% if check_permission(Calendar::Admin::EventsController, [:edit]) %>
+                  <%= link_to "#{event.name} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_admin_event_path(event) %>
+                <% else %>
+                  <%= link_to event.name, event_path(event), target: :_blank %>
                 <% end %>
-                <%= make_menu(event, :except => "show", :with_text => true) %>
+              <% else %>
+                <%= icon('retweet') %>
+                <%= link_to event.name, event_url(event, subdomain: event.site), target: :_blank %>
+              <% end %>
+              <div class="visible-xs-block visible-sm-block table-meta-sub">
+                <span><i class="fa fa-calendar"></i> <%= l(event.begin_at, format: :short) %></span>
+                <% if event.user %>
+                  <span class="meta-divider">•</span>
+                  <span><i class="fa fa-user"></i> <%= event.user.first_name %></span>
+                <% end %>
+                <% if event_site&.categories.present? %>
+                  <span class="meta-divider">•</span>
+                  <span><%= raw categories_links(event_site.categories) %></span>
+                <% end %>
+              </div>
+            </td>
+            <td class="hidden-xs hidden-sm"><%= event.user.first_name %></td>
+            <td class="hidden-xs hidden-sm"><%= raw categories_links(event_site&.categories) if event_site %></td>
+            <td class="hidden-xs hidden-sm"><%= l(event.created_at, format: :short) %></td>
+            <td class="hidden-xs"><%= l(event.begin_at, format: :short) %></td>
+            <td class="hidden-xs hidden-sm" style="text-align:center;"><%= event.view_count %></td>
+            <td class="actions text-right" style="padding-left: 0px; padding-right: 5px;">
+              <%= render_dropdown_menu do %>
+                <%= link_to icon('eye-open', text: t('show')), event_url(event, subdomain: event.site), target: :_blank %>
+                <% with_permission(action: :share) do %>
+                  <%= link_to icon('trash', text: t('destroy')), unshare_admin_event_url(event.id), method: :delete, data: { confirm: t('are_you_sure_unshare_item', item: event.name) } if event.site_id != current_site.id %>
+                <% end %>
+                <% if event.site_id == current_site.id && check_permission(Calendar::Admin::EventsController, [:new]) %>
+                  <%= link_to fa_icon('files-o', text: t('copy')), new_admin_event_path(copy_from: event_site&.id) %>
+                <% end %>
+                <%= make_menu(event, except: "show", with_text: true) %>
               <% end %>
             </td>
           </tr>
@@ -58,7 +75,6 @@
       <% end %>
     <% end %>
   </div>
-
   <div class="pull-left"> <%= per_page_links @events, true, :sm %> </div>
   <div class="pull-right"> <%= paginate @events, remote: true %> </div>
   <div class="clearfix"></div>

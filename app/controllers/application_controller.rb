@@ -3,9 +3,10 @@ class ApplicationController < ActionController::Base
   include ApplicationHelper # In order to user helper methods in controllers
   include SimpleCaptcha::ControllerHelpers
 
-  force_ssl if: :should_be_ssl?
+  before_action :redirect_to_ssl, if: :should_be_ssl?
 
   protect_from_forgery with: :exception, prepend: true
+  skip_before_action :verify_authenticity_token, only: [:render_404], raise: false
 
   before_action :set_tld_length, :set_global_vars
   before_action :set_contrast, :set_locale, :set_view_types
@@ -132,30 +133,50 @@ class ApplicationController < ActionController::Base
 
   def set_tld_length
     if current_site && request.domain
-      #if current_site.domain.present? && request.domain.match(current_site.domain)
-      #  tld_length = current_site.domain.split('.').length - 1
-      #  request.session_options[:tld_length] = tld_length
-      #els
-      if Weby::Settings::Weby.domain.present? && !(request.domain.match(Weby::Settings::Weby.domain))
-        request.session_options[:tld_length] = current_site.domain.split('.').length + 1 if current_site.domain
+      if Weby::Settings::Weby.domain.present? && !request.host.end_with?(Weby::Settings::Weby.domain)
+        request.session_options[:tld_length] = current_site.domain.split('.').length if current_site.domain.present?
       end
     end
   end
 
-  def should_be_ssl?
+  def should_be_ssl?(*)
     current_user && Weby::Settings::Weby.login_protocol == 'https' && !request.ssl?
   end
 
+  def redirect_to_ssl
+    target = url_for(protocol: 'https://', only_path: false)
+    status = request.get? || request.head? ? :moved_permanently : :temporary_redirect
+    redirect_to target, status: status
+  end
+
   unless Rails.application.config.consider_all_requests_local
-    rescue_from Exception, with: :render_500
+    rescue_from StandardError, with: :render_500
     rescue_from ActionController::RoutingError, with: :render_404
     rescue_from AbstractController::ActionNotFound, with: :render_404
     rescue_from ActionController::UnknownFormat, with: :render_404
     rescue_from ActiveRecord::RecordNotFound, with: :render_404
   end
 
+  rescue_from ActionController::InvalidAuthenticityToken, with: :handle_invalid_authenticity_token
+  rescue_from ActionController::InvalidCrossOriginRequest, with: :render_404
+
   @@weby_error_logger = Logger.new("#{Rails.root}/log/error.log")
   @@weby_error_logger.formatter = ->(severity, datetime, progname, msg) { msg }
+
+  def handle_invalid_authenticity_token(exception = nil)
+    logger.warn "Invalid authenticity token on #{request.method} #{request.fullpath} from #{request.remote_ip}: #{exception&.message}"
+    msg = t('invalid_authenticity_token', default: 'Sua sessão expirou ou o token de segurança é inválido. Por favor, tente novamente.')
+    respond_to do |format|
+      format.html do
+        flash[:error] = msg
+        fallback = current_site ? (is_in_admin_context? ? admin_path : site_path) : root_path
+        redirect_back(fallback_location: fallback)
+      end
+      format.js { render plain: msg, status: :unprocessable_entity }
+      format.json { render json: { error: msg }, status: :unprocessable_entity }
+      format.all { head :unprocessable_entity }
+    end
+  end
 
   # Redirection when the address does not exist
   def render_404(exception = nil)
@@ -190,31 +211,34 @@ class ApplicationController < ActionController::Base
       return unless @album_photo.present?
     end
 
-    if(current_site)
-#      current_site.views.create(viewable: @page,
-#                                ip_address: request.remote_ip,
-#                                referer: request.referer,
-#                                user: current_user,
-#                                query_string: request.query_string,
-#                                request_path: request.path,
-#                                user_agent: request.user_agent,
-#                                session_hash: request.session_options[:id])
-      Page.increment_counter :view_count, @page.id if @page
-      Album.increment_counter :view_count, @album.id if @album
-      AlbumPhoto.increment_counter :view_count, @album_photo.id if @album_photo
-      Site.increment_counter :view_count, current_site.id
-      Journal::News.increment_counter :view_count, @news.id if @news && @news.is_a?(Journal::News)
-      Calendar::Event.increment_counter :view_count, @event.id if @event
-    else
-#      View.create(viewable: @page,
-#                              ip_address: request.remote_ip,
-#                              referer: request.referer,
-#                              user: current_user,
-#                              query_string: request.query_string,
-#                              request_path: request.path,
-#                              user_agent: request.user_agent,
-#                              session_hash: request.session_options[:id])
+    if current_site
+      if Weby.redis
+        begin
+          Weby.redis.pipelined do |pipeline|
+            pipeline.hincrby('weby:views:sites', current_site.id.to_s, 1)
+            pipeline.hincrby('weby:views:pages', @page.id.to_s, 1) if @page
+            pipeline.hincrby('weby:views:albums', @album.id.to_s, 1) if @album
+            pipeline.hincrby('weby:views:album_photos', @album_photo.id.to_s, 1) if @album_photo
+            pipeline.hincrby('weby:views:news', @news.id.to_s, 1) if @news && @news.is_a?(Journal::News)
+            pipeline.hincrby('weby:views:events', @event.id.to_s, 1) if @event
+          end
+        rescue StandardError => e
+          Rails.logger.warn("Redis view count buffer error: #{e.message}. Falling back to DB.")
+          increment_views_in_db
+        end
+      else
+        increment_views_in_db
+      end
     end
+  end
+
+  def increment_views_in_db
+    Page.increment_counter :view_count, @page.id if @page
+    Album.increment_counter :view_count, @album.id if @album
+    AlbumPhoto.increment_counter :view_count, @album_photo.id if @album_photo
+    Site.increment_counter :view_count, current_site.id
+    Journal::News.increment_counter :view_count, @news.id if @news && @news.is_a?(Journal::News)
+    Calendar::Event.increment_counter :view_count, @event.id if @event
   end
 
   # NOTE Review this method to include the extensions
@@ -230,6 +254,7 @@ class ApplicationController < ActionController::Base
 
   # Verify external site
   def self.is_external_site?(request)
+    return false if ['localhost', '127.0.0.1'].include?(request.host) || request.host.end_with?('.localhost')
     return Weby::Settings::Weby.domain.present? && !request.host.include?(Weby::Settings::Weby.domain)
   end
 
@@ -386,10 +411,12 @@ class ApplicationController < ActionController::Base
     else
       if @site
 
-        @global_menus = {}
-        # Get the menus more efficiently, since menus are asked for in every requisition
-        @site.menus.includes(menu_items: :target).each do |menu|
-          @global_menus[menu.id] = menu
+        @global_menus = Rails.cache.fetch("site:#{@site.id}:global_menus:#{@site.updated_at.to_i}", expires_in: 30.minutes) do
+          menus = {}
+          @site.menus.includes(menu_items: :target).each do |menu|
+            menus[menu.id] = menu
+          end
+          menus
         end
 
         @global_components = {}
@@ -455,12 +482,12 @@ class ApplicationController < ActionController::Base
     session[:return_to] || root_path
   end
 
-  def record_activity(note, loggeable)
+  def record_activity(note, loggeable, differences: nil)
     # real_ip = request.env['HTTP_X_FORWARDED_FOR'] || request.remote_ip
     # if !ActivityRecord.where(user_id: current_user.id, site_id: current_site.id, controller: controller_name, action: action_name, loggeable: loggeable,
     @activity = ActivityRecord.new
-    @activity.user_id = current_user.id
-    @activity.site_id = current_site.id if current_site
+    @activity.user_id = current_user.try(:id)
+    @activity.site_id = current_site.try(:id) if current_site
     @activity.note = note
     @activity.browser = request.user_agent
     @activity.ip_address = request.remote_ip
@@ -468,7 +495,12 @@ class ApplicationController < ActionController::Base
     @activity.action = action_name
     @activity.params = params.inspect
     @activity.loggeable = loggeable
+
+    diffs = differences || ActivityRecord.extract_changes(loggeable)
+    @activity.differences = diffs if @activity.has_attribute?(:differences) && diffs.present?
+
     @activity.save!
+    @activity
     # end
   end
 

@@ -7,10 +7,14 @@ module Calendar
           resources :events do
             member do
               put :recover
+              get :available_sites_for_share
+              post :share
+              delete :unshare
             end
             collection do
               get :recycle_bin
-              delete :empty_bin, :destroy_many
+              delete :empty_bin
+              delete :destroy_many
             end
           end
         end

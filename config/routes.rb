@@ -43,6 +43,7 @@ Rails.application.routes.draw do
       get 'backups' => 'backups#index'
       get 'generate' => 'backups#generate'
       post 'import' => 'backups#import'
+      get 'journal', to: redirect('/admin/news')
 
       resources :activity_records, only: [:index, :show]
       resources :extensions
@@ -55,19 +56,22 @@ Rails.application.routes.draw do
             put :toggle
           end
           collection do
-            post :change_order, :change_menu
+            post :change_order
+            post :change_menu
             delete :destroy_many
           end
         end
       end
       resources :pages do
         member do
-          put :toggle, :recover
+          put :toggle
+          put :recover
         end
         collection do
           get :recycle_bin
           get "template/:template", action: :template
-          delete :empty_bin, :destroy_many
+          delete :empty_bin
+          delete :destroy_many
         end
       end
       resources :repositories do
@@ -77,7 +81,8 @@ Rails.application.routes.draw do
         end
         collection do
           get :recycle_bin
-          delete :empty_bin, :destroy_many
+          delete :empty_bin
+          delete :destroy_many
         end
       end
       resources :roles, except: [:show] do
@@ -89,6 +94,8 @@ Rails.application.routes.draw do
         member do
           post :apply
           get :preview
+          post :add_custom_color
+          delete :remove_custom_color
         end
         resources :components do
           member do
@@ -102,7 +109,10 @@ Rails.application.routes.draw do
         end
         resources :styles do
           member do
-            put :toggle, :copy, :follow, :unfollow
+            put :toggle
+            put :copy
+            put :follow
+            put :unfollow
           end
           collection do
             post :sort
@@ -112,8 +122,11 @@ Rails.application.routes.draw do
       end
       resources :users, only: [] do
         collection do
-          get :manage_roles, :search
-          post :change_roles, :create_local_admin_role, :set_preferences #create_subsite_local_admin
+          get :manage_roles
+          get :search
+          post :change_roles
+          post :create_local_admin_role
+          post :set_preferences #create_subsite_local_admin
           delete :destroy_local_admin_role
         end
       end
@@ -123,6 +136,11 @@ Rails.application.routes.draw do
           patch :settings, action: "update_settings"
         end
       end
+    end
+
+    namespace :admin, module: 'journal/admin', as: :site_admin do
+      patch 'news/:id/toggle_publish', to: 'news#toggle_publish', as: :toggle_publish_news
+      get 'news', to: 'news#index', as: :news_index
     end
 
     #Extension from core - routes # TODO maybe spread the routes into extensions folder
@@ -176,11 +194,15 @@ Rails.application.routes.draw do
     get '/admin' => 'application#admin'
 
     namespace :admin do
+      get 'pages', to: redirect { |_, _| site = Site.active.first; site ? "/admin/sites/#{site.id}/edit#tab-pages" : "/admin/sites" }
+      get 'journal', to: redirect { |_, _| site = Site.active.first; site ? "/admin/sites/#{site.id}/edit" : "/admin/sites" }
+      get 'news', to: redirect { |_, _| site = Site.active.first; site ? "/admin/sites/#{site.id}/edit" : "/admin/sites" }
       match 'settings' => 'settings#index', via: [:get, :put]
       post 'settings/exec' => 'settings#exec', as: :exec
       resources :users do
         collection do
-          get :manage_roles, :search
+          get :manage_roles
+          get :search
           post :change_roles
         end
         member do
@@ -255,7 +277,7 @@ Rails.application.routes.draw do
   # customize devise routes
   devise_scope :user do
     # routes to session
-    delete 'logout'  => 'sessions#destroy'
+    match 'logout' => 'sessions#destroy', via: [:get, :delete]
     get 'login'   => 'sessions#new'
     post 'login'   => 'sessions#create'
     post 'link_user' => 'sessions#link_user'
@@ -273,6 +295,8 @@ Rails.application.routes.draw do
     put 'reset_password'  => 'devise/passwords#update'
   end
 
+  match 'simple_captcha' => 'simple_captcha#show', via: [:get, :head]
+
   namespace :admin do
     resources :users do
       member do
@@ -280,7 +304,6 @@ Rails.application.routes.draw do
       end
     end
   end
-  
   get 'robots.txt' => 'sites#robots', format: 'txt'
   get '*not_found' => 'application#render_404'
 end
