@@ -17,6 +17,8 @@ COPY ./public/assets /opt/weby/public/assets
 
 WORKDIR /opt/weby
 
+RUN bundle exec bootsnap precompile --gemfile app/ lib/
+
 EXPOSE 3000
 
 CMD ["rails", "server", "-b", "0.0.0.0", "-p", "3000"]
