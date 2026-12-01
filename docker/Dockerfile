@@ -54,6 +54,9 @@ COPY --from=base /usr/local/bundle/ /usr/local/bundle/
 # Env to system
 ENV PATH=/opt/weby/bin:$PATH
 
+# Precompile Bootsnap cache into the image for faster container startup
+RUN bundle exec bootsnap precompile --gemfile app/ lib/
+
 EXPOSE 3000
 
 CMD ["rails", "server", "-b", "0.0.0.0", "-p", "3000"]
