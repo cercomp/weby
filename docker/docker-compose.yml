@@ -10,10 +10,11 @@ services:
 
   weby:
     image: ${CI_REGISTRY_IMAGE:-registry.cercomp.ufg.br/sysadmin/weby}/${CI_PROJECT_ENV:-weby_develop}:latest
-    container_name: ${CI_PROJECT_ENV:-weby_develop}
     restart: always
     depends_on:
       - redis
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -30,7 +31,7 @@ services:
         STORAGE_ACCESS_SECRET_ALBUM: ${STORAGE_ACCESS_SECRET_ALBUM}
         STORAGE_HOST_ALBUM: ${STORAGE_HOST_ALBUM}
     ports:
-      - 3000:3000
+      - "${APP_PORT_RANGE:-${APP_PORT:-3000}}:3000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:

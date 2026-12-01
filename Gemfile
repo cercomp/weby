@@ -6,7 +6,7 @@ gem 'rails', '8.1.4.1'
 gem 'rake', '13.0.1'
 
 gem 'thin', '~> 1.7.2'
-gem 'puma', '~> 5.6'
+gem 'puma', '~> 8.0', '>= 8.0.2'
 gem 'pg', '~> 1.5'
 
 # Cache and Redis

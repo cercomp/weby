@@ -17,7 +17,7 @@ if ENV['RAILS_ENV'] == 'production' && workers_count > 1
   preload_app!
 end
 
-on_worker_boot do
+before_worker_boot do
   # Worker specific setup for Rails
   ActiveRecord::Base.establish_connection if defined?(ActiveRecord)
 end
