@@ -71,6 +71,7 @@ module Weby
         /^select2/,
         /bootstrap/,
         /^jquery(\.ui\.|\.min\.js|\_ujs\.js|\-ui)/,
+        /^@?playwright/,
         /^_/
       ]
 

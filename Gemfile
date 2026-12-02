@@ -17,15 +17,15 @@ gem 'connection_pool', '~> 2.4'
 gem 'bootsnap', '~> 1.18', require: false
 
 # js and css frameworks
-gem 'jquery-rails', '4.3.5'
-gem 'jquery-ui-rails', '~> 6.0.1'
+gem 'jquery-rails', '~> 4.6'
+gem 'jquery-ui-rails', '~> 8.0'
 gem 'bootstrap-sass', '~> 3.4.1'
 gem 'cropper-rails', '~> 2.3.2.1'
 gem 'font-awesome-rails', '~> 4.7.0.5'
 gem 'fullcalendar-rails'
 
 #storage
-gem 'aws-sdk-s3', '~> 1'
+gem 'aws-sdk-s3', '~> 1.208'
 gem 'fog-aws'
 gem 'asset_sync'
 
