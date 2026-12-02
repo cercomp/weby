@@ -1,6 +1,12 @@
 
 Dockerfile
 .git
+/log
+/tmp
+/node_modules
+/test-results
+/playwright-report
+/alerts.jpeg
 /config.txt
 /fundahc.json
 /logs_weby.log

@@ -47,8 +47,7 @@ RUN touch log/error.log
 RUN touch log/production.log
 RUN ln -sf /dev/stderr log/error.log
 
-# Copy files from first stage
-COPY . /opt/weby
+# Copy installed gems from first stage
 COPY --from=base /usr/local/bundle/ /usr/local/bundle/
 
 # Env to system
