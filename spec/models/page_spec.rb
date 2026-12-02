@@ -2,75 +2,50 @@ require 'rails_helper'
 
 describe Page do
   it { expect(subject).to belong_to(:site) }
-
   it { expect(subject).to belong_to(:user).class_name('User') }
 
   it { expect(subject).to have_many(:views) }
   it { expect(subject).to have_many(:menu_items).dependent(:nullify) }
-  skip { expect(subject).to have_many(:posts_repositories).dependent(:destroy) }
+  it { expect(subject).to have_many(:posts_repositories).dependent(:destroy) }
   it { expect(subject).to have_many(:related_files).through(:posts_repositories) }
 
   it { expect(subject).to validate_presence_of(:user_id) }
   it { expect(subject).to validate_presence_of(:site_id) }
 
-  context 'position' do
-    skip 'position should be default false' do
-      expect(subject).not_to validate_presence_of(:position)
-    end
-    skip 'should accept position to be true' do
-      expect(subject).to allow_value(true).for(:position)
-    end
-  end
+  describe 'scopes' do
+    let(:locale) { create(:locale) }
+    let(:site) { create(:site, locales: [locale]) }
+    let(:user) { create(:user) }
+    let(:other_user) { create(:user) }
 
-  context 'type' do
-    skip { expect(subject).to validate_presence_of(:type) }
+    it '.published returns only published pages' do
+      published_page = create(:page, site: site, user: user, publish: true)
+      draft_page = create(:page, site: site, user: user, publish: false)
 
-    skip 'should accept valid types' do
-      expect(subject).to allow_value('News').for(:type)
-      expect(subject).to allow_value('Event').for(:type)
+      expect(Page.published).to include(published_page)
+      expect(Page.published).not_to include(draft_page)
     end
 
-    skip 'should not accept invalid types' do
-      expect(subject).not_to allow_value('Banner').for(:type)
-    end
-  end
+    it '.by_user filters pages by author' do
+      user_page = create(:page, site: site, user: user)
+      other_page = create(:page, site: site, user: other_user)
 
-  context 'kind' do
-    skip { expect(subject).to validate_presence_of(:type) }
-
-    skip 'should accept only valid kinds' do
-      expect(subject).to allow_value('regional').for(:kind)
-      expect(subject).to allow_value('national').for(:kind)
-      expect(subject).to allow_value('international').for(:kind)
+      expect(Page.by_user(user.id)).to include(user_page)
+      expect(Page.by_user(user.id)).not_to include(other_page)
     end
 
-    skip 'should not accept invalid kinds' do
-      expect(subject).not_to allow_value('not regional').for(:kind)
-    end
-  end
+    it '.with_search supports exact (0), AND (1), and OR (2) search modes' do
+      p1 = create(:page, site: site, user: user, i18ns_attributes: [{ locale_id: locale.id, title: 'Portal Institucional', text: 'UFG Goiania' }])
+      p2 = create(:page, site: site, user: user, i18ns_attributes: [{ locale_id: locale.id, title: 'Portal Noticias', text: 'Outro texto' }])
 
-  context 'local' do
-    skip 'local should be default false' do
-      expect(subject).not_to validate_presence_of(:local)
-    end
-
-    skip 'should accept local to be true' do
-      expect(subject).to allow_value(true).for(:position)
-    end
-  end
-
-  context 'Scopes' do
-    skip 'should only return published pages' do
-      subject = build(:page, publish: true)
-      page = build(:page, publish: false)
-
-      expect(subject).to respond_to(:published)
-      expect(page).not_to respond_to(:published)
+      expect(Page.with_search('Portal Institucional', 0)).to contain_exactly(p1)
+      expect(Page.with_search('Portal Institucional', 1)).to contain_exactly(p1)
+      expect(Page.with_search('Institucional Noticias', 2)).to include(p1, p2)
     end
   end
 
   describe '#to_param' do
-    it "parameteize the string 'id title'" do
+    it "parameterizes the string 'id title'" do
       allow(subject).to receive(:id).and_return 1
       allow(subject).to receive(:title).and_return 'Titulo'
 
@@ -78,54 +53,75 @@ describe Page do
     end
   end
 
-  describe '#event?' do
-    skip 'returns true when type is event' do
-      subject.type = 'Event'
+  describe '#real_updated_at' do
+    it 'returns the most recent timestamp between page and its i18ns' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      user = create(:user)
+      page = create(:page, site: site, user: user)
 
-      expect(subject.event?).to eq(true)
-    end
+      future = 2.days.from_now
+      page.i18ns.first.update_column(:updated_at, future)
 
-    skip "returns false when type isn't event" do
-      subject.type = 'Page'
-
-      expect(subject.event?).to eq(false)
-    end
-  end
-
-  describe '#image=' do
-    skip "set repository_id to file if file isn't a repository" do
-      file = 1
-
-      expect(subject.image = (file)).to eq 1
-    end
-
-    skip 'set repository_id to file id if file is a repository' do
-      file = Repository.new(id: 1)
-
-      subject.image = (file)
-
-      expect(subject.repository_id).to eq file.id
+      expect(page.reload.real_updated_at).to be_within(1.second).of(future)
     end
   end
 
-  describe '.uniq_category_counts' do
-    skip 'returns an array of ActsAsTaggableOn::Tag' do
-      2.times do
-        page = Page.new
-        page.category_list.add('categoria 1')
-        page.save(validate: false)
+  describe '.new_or_clone' do
+    it 'clones publish state and i18ns attributes from existing page when id matches' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      user = create(:user)
+      original = create(:page, site: site, user: user, publish: true, i18ns_attributes: [{ locale_id: locale.id, title: 'Original', text: 'Corpo' }])
+
+      cloned = site.pages.new_or_clone(original.id)
+      expect(cloned).to be_new_record
+      expect(cloned.publish).to eq(true)
+      expect(cloned.i18ns.first.title).to eq('Original')
+    end
+
+    it 'returns a new page with default params when id is blank' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+
+      fresh = site.pages.new_or_clone(nil, publish: false)
+      expect(fresh).to be_new_record
+      expect(fresh.publish).to eq(false)
+    end
+  end
+
+  describe '.import' do
+    it 'imports page with i18ns, rewrites upload paths, and maps related_files via CONVAR' do
+      ApplicationController
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      user = create(:user)
+      repo = File.open(Rails.root.join('app/assets/images/mime_list/png.png')) do |file|
+        create(:repository, site: site, archive: file)
       end
+      Import::Application::CONVAR['repository'] = { '100' => repo.id }
 
-      2.times do
-        page = Page.new
-        page.category_list.add('categoria 2')
-        page.save(validate: false)
-      end
+      expect do
+        site.pages.import(
+          {
+            'page' => {
+              'id' => 999,
+              'user_id' => user.id,
+              'publish' => true,
+              'i18ns' => [
+                { 'locale_id' => locale.id, 'title' => 'Importada', 'text' => '<img src="/up/123/o/pic.png">' }
+              ],
+              'related_files' => [{ 'id' => 100 }]
+            }
+          },
+          site_id: site.id
+        )
+      end.to change(Page, :count).by(1)
 
-      expect(Page.uniq_category_counts).to eq Page.category_counts
+      imported = site.pages.last
+      expect(imported.id).not_to eq(999)
+      expect(imported.i18ns.first.text).to include("/up/#{site.id}/o/pic.png")
+      expect(imported.related_file_ids).to eq([repo.id])
     end
-  end
-
-  skip 'self.import' do
   end
 end

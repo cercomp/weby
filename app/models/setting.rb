@@ -18,6 +18,8 @@ class Setting < ApplicationRecord
   validate :check_value
 
   def check_value
+    return if name.blank?
+
     if (pattern = VALUES_SET[name.to_sym])
       case pattern
       when Hash

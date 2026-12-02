@@ -25,7 +25,7 @@ Rails.application.configure do
 
   # Disable serving static files from the `/public` folder by default since
   # Apache or NGINX already handles this.
-  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present? || ENV['ASSETS_LOCAL'].to_s == 'true'
+  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
 
   # Compress JavaScripts and CSS.
   config.assets.js_compressor = :terser
@@ -94,12 +94,8 @@ Rails.application.configure do
       config.fog_region = region
       config.fog_host = ENV['STORAGE_HOST']
       config.fog_path_style = !is_aws
-      config.run_on_precompile = false if ENV['ASSETS_MANUAL_SYNC'].to_s == 'true' || ENV['ASSETS_LOCAL'].to_s == 'true'
+      config.run_on_precompile = false if ENV['ASSETS_MANUAL_SYNC'].to_s == 'true'
     end
-  end
-
-  if ENV['ASSETS_LOCAL'].to_s == 'true' || ENV['ASSETS_MANUAL_SYNC'].to_s == 'true'
-    AssetSync.config.enabled = false if defined?(AssetSync)
   end
 
   # Prepend all log lines with the following tags.

@@ -95,7 +95,7 @@ describe User do
   end
 
   context 'Pages' do
-    skip { expect(subject).to have_many(:pages).with_foreign_key(:user_id).dependent(:restrict_with_error) }
+    it { expect(subject).to have_many(:pages).dependent(:restrict_with_error) }
   end
 
   context 'Views' do
@@ -128,19 +128,48 @@ describe User do
       expect(User.actives).to include(subject)
     end
 
-    skip 'by_site' do
-      subject = create(:user, login: 'user', first_name: 'John', password_salt: 'salt', encrypted_password: 'salt')
-      site = build(:site)
-      create(:role, site_id: site.id)
-      # role_user = create(:role_user, role_id: role.id, user_id: subject.id)
+    it 'by_site returns non-Admin role users for a given site' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      editor_user = create(:user)
+      admin_user = create(:user)
+      other_user = create(:user)
 
-      expect(User.by_ste(site.id)).to include(subject)
+      editor_role = create(:role, site_id: site.id, permissions: 'Editor')
+      local_admin_role = create(:role, site_id: site.id, permissions: 'Admin')
+      editor_user.roles << editor_role
+      admin_user.roles << local_admin_role
+
+      expect(User.by_site(site.id)).to include(editor_user)
+      expect(User.by_site(site.id)).not_to include(admin_user, other_user)
     end
 
-    skip 'global_role' do
+    it 'global_role returns users with a role where site_id is nil' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      global_user = create(:user)
+      site_user = create(:user)
+
+      global_role = create(:role, site_id: nil)
+      site_role = create(:role, site_id: site.id)
+      global_user.roles << global_role
+      site_user.roles << site_role
+
+      expect(User.global_role).to include(global_user)
+      expect(User.global_role).not_to include(site_user)
     end
 
-    skip 'by_no_site' do
+    it 'by_no_site returns users without any role in the specified site' do
+      locale = create(:locale)
+      site = create(:site, locales: [locale])
+      enrolled_user = create(:user)
+      free_user = create(:user)
+
+      role = create(:role, site_id: site.id)
+      enrolled_user.roles << role
+
+      expect(User.by_no_site(site.id)).to include(free_user)
+      expect(User.by_no_site(site.id)).not_to include(enrolled_user)
     end
   end
 

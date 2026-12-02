@@ -94,13 +94,13 @@ class MenuItem < ApplicationRecord
   end
 
   def save_childrens
-    if publish_changed?
-      children.each do |child|
+    if saved_change_to_publish?
+      children.reload.each do |child|
         child.update_attribute(:publish, publish)
       end
     end
-    if menu_id_changed?
-      children.each do |child|
+    if saved_change_to_menu_id?
+      children.reload.each do |child|
         child.update_attribute(:menu_id, menu_id)
       end
     end

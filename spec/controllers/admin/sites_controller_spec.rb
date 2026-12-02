@@ -1,17 +1,17 @@
 require "rails_helper"
 
 describe Admin::SitesController do
-  let(:user) { FactoryBot.create(:user, is_admin: true) }
-  let(:locale) { FactoryBot.create(:locale) }
-  let!(:first_site) { Site.create(:name => "site", :title => "Site") }
+  let(:user) { create(:user, is_admin: true) }
+  let!(:locale) { create(:locale) }
+  let!(:first_site) { create(:site, name: "site", title: "Site", locales: [locale]) }
 
   before { sign_in user }
 
   describe "GET #index" do
     before { get :index }
 
-    skip "assigns @sites" do
-      expect(assigns(:sites)).to eq([first_site])
+    it "assigns @sites" do
+      expect(assigns(:sites)).to include(first_site)
     end
 
     it "renders the :index view" do
@@ -31,30 +31,33 @@ describe Admin::SitesController do
     end
   end
 
-  describe "GET #show" do
-    before { get :show, :id => first_site.id }
+  describe "GET #edit" do
+    before { get :edit, params: { id: first_site.id } }
 
-    skip "assigns @site" do
+    it "assigns @site" do
       expect(assigns(:site)).to eq(first_site)
     end
 
-    skip "renders the :edit template" do
-      expect(response).to render_template(:show)
+    it "renders the :edit template" do
+      expect(response).to render_template(:edit)
     end
   end
 
   describe "POST #create" do
     context "when valid" do
-      before { post :create, :post => { name: "test_site", title: "Test Site",
-                                        url: "http://testsite.lvh.me" } }
+      it "creates site, seeds roles, and redirects to site_admin_skins_url" do
+        expect do
+          post :create, params: { site: { name: "test_site", title: "Test Site", per_page: "10", locale_ids: [locale.id] } }
+        end.to change(Site, :count).by(1)
 
-      skip "will redirect to site_admin_skins path" do
-        expect(response).to redirect_to(site_admin_skins_path(subdomain: first_site))
+        created = Site.last
+        expect(created.roles).not_to be_empty
+        expect(response).to redirect_to("http://#{created.name}.test.host/admin/skins")
       end
     end
 
     context "when invalid" do
-      before { post :create, site: { name: "", title: ""} }
+      before { post :create, params: { site: { name: "", title: "" } } }
 
       it "will render :new view" do
         expect(response).to render_template(:new)
@@ -64,27 +67,36 @@ describe Admin::SitesController do
 
   describe "PUT #update" do
     context "when valid" do
-      before { post :create, :post => { :name => "test", :title => "Test"} }
+      before { put :update, params: { id: first_site.id, site: { title: "Updated Site" } } }
 
-      skip "will redirect to edit path" do
-        expect(response).to redirect_to(edit_admin_site_url(first_site.id))
+      it "will redirect to edit path" do
+        expect(response).to redirect_to(edit_admin_site_path(first_site.id))
       end
     end
 
     context "when invalid" do
-      before { post :create, :post => { :name => "", :title => "" } }
+      before { put :update, params: { id: first_site.id, site: { name: "", title: "" } } }
 
-      skip "will render :edit view" do
-        expect(response).to render_template(:show)
+      it "will render :edit view" do
+        expect(response).to render_template(:edit)
       end
     end
   end
 
-  ## private ##
+  describe "private helpers" do
+    it "sort_column whitelists Site columns and defaults to id" do
+      controller.params = ActionController::Parameters.new(sort: 'name')
+      expect(controller.send(:sort_column)).to eq('name')
 
-  skip "sort_column" do
-  end
+      controller.params = ActionController::Parameters.new(sort: 'invalid_col')
+      expect(controller.send(:sort_column)).to eq('id')
+    end
 
-  skip "load_themes" do
+    it "load_subsites assigns active subsites to @sites" do
+      subsite = create(:site, name: "subsite", title: "Sub", parent_id: first_site.id, status: "active", locales: [locale])
+      controller.instance_variable_set(:@site, first_site)
+      controller.send(:load_subsites)
+      expect(assigns(:sites)).to include(subsite)
+    end
   end
 end
