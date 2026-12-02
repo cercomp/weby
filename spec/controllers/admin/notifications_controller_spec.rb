@@ -9,10 +9,8 @@ describe Admin::NotificationsController do
   describe "GET #index" do
     before { get :index }
 
-    skip "should populate an array with all notifications" do
-      notifi = Notification.all
-      get :index
-      expect(assigns(:notifications)).to eq(notifi)
+    it "should populate an array with all notifications" do
+      expect(assigns(:notifications)).to eq([notifi])
     end
 
     it "renders the :index view" do
@@ -58,17 +56,18 @@ describe Admin::NotificationsController do
 
   describe "POST #create" do
     context "when valid" do
-      before { post :create, notificaion: { title: "Title", body: "Body" } }
+      before { post :create, params: { notification: { title: "Title", body: "Body" } } }
 
-      skip "will redirect to notification path" do
-        expect(response).to redirect_to admin_notification_path(notifi)
+      it "will redirect to notification path" do
+        expect(response).to redirect_to(admin_notification_path(Notification.last))
       end
 
-      skip "will set flash[:alert]" do
-        expect(flash[:alert]).to be_present
+      it "will set flash[:notice]" do
+        expect(flash[:notice]).to be_present
       end
 
-      skip "will record activity" do
+      it "will record activity" do
+        expect(ActivityRecord.where(loggeable: Notification.last, note: 'created_notification')).to exist
       end
     end
 
@@ -96,14 +95,14 @@ describe Admin::NotificationsController do
     end
 
     context "when not success" do
-      before { put :update, post: { :title => "", :body => "" }, :id => notifi.id }
+      before { put :update, params: { id: notifi.id, notification: { title: "", body: "" } } }
 
-      skip "will set flash[:error]" do
-        expect(flash[:error]).to be_present
+      it "will set flash[:alert]" do
+        expect(flash[:alert]).to be_present
       end
 
-      skip "will render :index template" do
-        expect(response).to render_template(:index)
+      it "will render :edit template" do
+        expect(response).to render_template(:edit)
       end
     end
   end

@@ -41,6 +41,39 @@ describe Menu do
     end
   end
 
-  skip 'self.import' do
+  describe '.import' do
+    let(:locale) { create(:locale) }
+    let(:site) { create(:site, locales: [locale]) }
+
+    before do
+      ApplicationController
+      Import::Application::CONVAR['menu'] = {}
+    end
+
+    it 'imports a menu, stores ID mapping in CONVAR, and imports root menu items' do
+      expect do
+        site.menus.import(
+          'menu' => {
+            'id' => 42,
+            'name' => 'Principal',
+            'root_menu_items' => [
+              {
+                'url' => 'https://ufg.br',
+                'position' => 1,
+                'publish' => true,
+                'html_class' => 'nav-link',
+                'i18ns' => [{ 'locale_id' => locale.id, 'title' => 'Portal', 'description' => 'Desc' }],
+                'children' => []
+              }
+            ]
+          }
+        )
+      end.to change(Menu, :count).by(1).and change(MenuItem, :count).by(1)
+
+      imported_menu = site.menus.last
+      expect(imported_menu.name).to eq('Principal')
+      expect(Import::Application::CONVAR['menu']['42']).to eq(imported_menu.id.to_s)
+      expect(imported_menu.menu_items.first.url).to eq('https://ufg.br')
+    end
   end
 end

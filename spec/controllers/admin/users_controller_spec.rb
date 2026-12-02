@@ -56,13 +56,24 @@ describe Admin::UsersController do
 
   describe "POST #create" do
     context "when valid" do
-      before { post :create, :user => { :login => "Username", :email => "email@example.com"  } }
-
-      it "will redirect to admin_user path" do
-        expect(response).to be_successful
+      before do
+        post :create, params: {
+          user: {
+            login: "newusername",
+            email: "newemail@example.com",
+            first_name: "New",
+            last_name: "User",
+            password: "Password1",
+            password_confirmation: "Password1"
+          }
+        }
       end
 
-      skip "will set flash[:success]" do
+      it "will redirect to admin_user path" do
+        expect(response).to redirect_to(admin_user_path(User.find_by!(login: "newusername")))
+      end
+
+      it "will set flash[:success]" do
         expect(flash[:success]).to be_present
       end
     end
@@ -89,28 +100,56 @@ describe Admin::UsersController do
   end
 
   describe "DELETE #destroy" do
-    before { delete :destroy, :id => _user.id }
+    before { delete :destroy, params: { id: _user.id } }
 
-    skip "will redirect to admin_users_path" do
-      expect(response).to redirect_to admin_users_path
+    it "will redirect to admin_users_path" do
+      expect(response).to redirect_to(admin_users_path)
     end
 
-    skip "will set flash[:success]" do
+    it "will set flash[:success]" do
       expect(flash[:success]).to be_present
     end
   end
 
-  skip "change_roles" do
+  describe "POST #change_roles" do
+    it "assigns global roles to selected users and redirects to manage_roles" do
+      global_role = create(:role, site_id: nil)
+      post :change_roles, params: { user: { id: _user.id }, role_ids: [global_role.id] }
+
+      expect(_user.reload.roles).to contain_exactly(global_role)
+      expect(response).to redirect_to(action: "manage_roles")
+    end
   end
 
-  skip "manage_roles" do
+  describe "GET #manage_roles" do
+    it "assigns global-role non-admin users and global roles" do
+      global_role = create(:role, site_id: nil)
+      non_admin = create(:user, is_admin: false)
+      non_admin.roles << global_role
+
+      get :manage_roles
+
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:site_users)).to include(non_admin)
+      expect(assigns(:roles)).to include(global_role)
+    end
   end
 
-  ## private ##
+  describe "private helpers" do
+    it "sort_column whitelists User columns and defaults to id" do
+      controller.params = ActionController::Parameters.new(sort: 'login')
+      expect(controller.send(:sort_column)).to eq('login')
 
-  skip "sort_column" do
-  end
+      controller.params = ActionController::Parameters.new(sort: 'nonexistent')
+      expect(controller.send(:sort_column)).to eq('id')
+    end
 
-  skip "toggle_attribute!" do
+    it "toggle_attribute! toggles boolean column via PUT #toggle" do
+      target = create(:user, is_admin: false)
+      put :toggle, params: { id: target.id, field: 'is_admin' }, format: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(target.reload.is_admin).to eq(true)
+    end
   end
 end

@@ -192,7 +192,7 @@ class ApplicationController < ActionController::Base
     @error = exception
     @error_code = (Time.current.to_f * 10).to_i
     @@weby_error_logger.error("#{@error_code}:#{Time.current}|#{current_site ? current_site.title : '[no-site]'}|#{exception.class}|"\
-      "#{exception.message.gsub(/\n/, '⏎')}|#{filter_backtrace(exception).join('⏎')}|#{request.host_with_port}#{request.fullpath} from #{request.remote_ip}|"\
+      "#{exception.message.gsub(/\n/, '⏎')}|#{(filter_backtrace(exception) || []).join('⏎')}|#{request.host_with_port}#{request.fullpath} from #{request.remote_ip}|"\
       "#{request.filtered_parameters}\n")
     Rollbar.error(exception, error_code: @error_code) if Rails.env.production?
     respond_to do |format|

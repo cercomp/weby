@@ -162,5 +162,32 @@ describe Style do
     end
   end
 
-  skip '.import'
+  describe '.import' do
+    let(:locale) { create(:locale) }
+    let(:site) { create(:site, locales: [locale]) }
+    let(:skin) { create(:skin, site_id: site.id) }
+
+    it 'imports an own style with name and css' do
+      expect do
+        skin.styles.import('id' => 999_999, 'name' => 'Tema Principal', 'css' => 'body { color: #111; }', 'publish' => true)
+      end.to change(Style, :count).by(1)
+
+      imported = skin.styles.last
+      expect(imported.id).not_to eq(999_999)
+      expect(imported.name).to eq('Tema Principal')
+      expect(imported.style_id).to be_nil
+    end
+
+    it 'imports a followed style when target style exists with matching name' do
+      other_site = create(:site, locales: [locale])
+      other_skin = create(:skin, site_id: other_site.id)
+      original = create(:style, skin_id: other_skin.id, name: 'Shared', css: '.a { color: red; }')
+
+      skin.styles.import('style' => { 'style_id' => original.id, 'name' => 'Shared', 'css' => '.a { color: red; }' })
+      imported = skin.styles.last
+      expect(imported.style_id).to eq(original.id)
+      expect(imported.read_attribute(:css)).to be_nil
+      expect(imported.name).to eq('Shared')
+    end
+  end
 end

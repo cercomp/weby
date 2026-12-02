@@ -1,69 +1,61 @@
 require "rails_helper"
 
 describe Sites::Admin::UsersController do
-  let(:user) { FactoryBot.create(:user, is_admin: true) }
-  let(:locale) { FactoryBot.create(:locale) }
-  let(:site) { FactoryBot.create(:site, locales: [locale]) }
-  let(:role) { FactoryBot.create(:role) }
+  let(:user) { create(:user, is_admin: true) }
+  let(:locale) { create(:locale) }
+  let(:site) { create(:site, locales: [locale]) }
+  let!(:site_role) { create(:role, site_id: site.id, name: 'Gestor', permissions: 'Editor') }
+  let!(:local_admin_role) { create(:role, site_id: site.id, name: 'Local Admin', permissions: 'Admin') }
+  let(:member) { create(:user, is_admin: false) }
 
   before do
     @request.host = "#{site.name}.example.com"
     sign_in user
   end
 
-  describe "change_roles" do
-    before { post :change_roles }
+  describe "POST #change_roles" do
+    it "assigns site roles to user and redirects to manage_roles" do
+      post :change_roles, params: { user: { id: member.id }, role_ids: [site_role.id] }
 
-    skip "will redirect to action manage_roles" do
-      expect(response).to redirect_to change_roles_site_admin_users_path(subdomain: site.name)
+      expect(member.reload.roles.where(site: site)).to contain_exactly(site_role)
+      expect(response).to redirect_to(action: "manage_roles")
     end
   end
 
-  describe "create_local_admin_role" do
-    before { post :create_local_admin_role }
+  describe "POST #create_local_admin_role" do
+    it "grants local admin role and redirects to manage_roles" do
+      post :create_local_admin_role, params: { user: { id: [member.id] } }
 
-    skip "will redirect to action manage_roles" do
-      expect(response).to redirect_to change_roles_site_admin_users_path(subdomain: site.name)
+      expect(member.reload.is_local_admin?(site.id)).to be_truthy
+      expect(response).to redirect_to(action: "manage_roles", anchor: "adms")
     end
   end
 
-  describe "destroy_local_admin_role" do
-    before { post :create, role: { :name => "Admin", :site_id => site.id, :permissions => "Admin" } }
+  describe "DELETE #destroy_local_admin_role" do
+    it "removes local admin role from user and redirects to manage_roles" do
+      member.roles << local_admin_role
 
-    skip "will destroy a role with 'Admin' permission" do
-      expect do
-        delete :destroy_local_admin_role
-      end.to change(Role, :count)
-    end
+      delete :destroy_local_admin_role, params: { id: member.id }
 
-    skip "will redirect to action manage_roles" do
-      delete :destroy_local_admin_role
-
-      expect(response).to redirect_to change_roles_site_admin_users_path(subdomain: site.name)
+      expect(member.reload.roles.where(id: local_admin_role.id)).to be_empty
+      expect(response).to redirect_to(action: "manage_roles", anchor: "adms")
     end
   end
 
-  describe "manage_roles" do
-    before { get :manage_roles }
+  describe "GET #manage_roles" do
+    it "assigns @site_users, @site_admins, @roles, and optional @user" do
+      editor = create(:user, is_admin: false)
+      editor.roles << site_role
+      local_admin = create(:user, is_admin: false)
+      local_admin.roles << local_admin_role
 
-    skip "assigns @site_users" do
-      expect(assigns(:site_user)).to eq([user])
-    end
+      get :manage_roles, params: { user_id: editor.id }
 
-    skip "assigns @users_unroled" do
-      expect(assigns(:users_unroled)).to eq([user])
-    end
-
-    skip "assigns @site_admins" do
-      expect(assigns(:site_admins)).to eq([user])
-    end
-
-    skip "assigns @roles" do
-      expect(assigns(:roles)).to eq([role])
-    end
-
-    skip "assigns @user" do
-      expect(assigns(:user)).to eq(user)
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:site_users)).to include(editor)
+      expect(assigns(:site_admins)).to include(local_admin)
+      expect(assigns(:roles)).to contain_exactly(site_role)
+      expect(assigns(:user)).to eq(editor)
     end
   end
 end

@@ -4,30 +4,33 @@ describe Sites::Admin::RolesController do
   let(:user) { FactoryBot.create(:user, is_admin: true) }
   let(:locale) { FactoryBot.create(:locale) }
   let(:site) { FactoryBot.create(:site, locales: [locale]) }
-  let(:role) { FactoryBot.create(:role) }
+  let!(:role) { FactoryBot.create(:role, site_id: site.id) }
 
- before { sign_in user }
+  before do
+    @request.host = "#{site.name}.example.com"
+    sign_in user
+  end
 
   describe "GET #index" do
     before { get :index }
 
-    skip "assigns @roles" do
-      expect(assigns(:roles)).to eq([roles])
+    it "assigns @roles" do
+      expect(assigns(:roles)).to include(role)
     end
 
-    skip "renders the :index view" do
-      expect(response).to render_template(:view)
+    it "renders the :index view" do
+      expect(response).to render_template(:index)
     end
   end
 
   describe "GET #edit" do
-    before { get :edit, :id => role.id }
+    before { get :edit, params: { id: role.id } }
 
-    skip "assigns @role" do
-      expect(assigns(:role)).to eq([role])
+    it "assigns @role" do
+      expect(assigns(:role)).to eq(role)
     end
 
-    skip "renders the :show view" do
+    it "renders the :edit view" do
       expect(response).to render_template(:edit)
     end
   end

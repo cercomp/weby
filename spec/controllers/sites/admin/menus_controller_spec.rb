@@ -1,22 +1,31 @@
 require "rails_helper"
 
 describe Sites::Admin::MenusController do
-  let(:user) { FactoryBot.create(:user, is_admin: true) }
-  let(:locale) { FactoryBot.create(:locale) }
-  let(:site) { FactoryBot.create(:site, locales: [locale]) }
-  let(:menu) { FactoryBot.create(:menu, site_id: site.id) }
+  let(:user) { create(:user, is_admin: true) }
+  let(:locale) { create(:locale) }
+  let(:site) { create(:site, locales: [locale]) }
+  let!(:menu) { create(:menu, site_id: site.id) }
 
-  before { sign_in user }
+  before do
+    @request.host = "#{site.name}.example.com"
+    sign_in user
+  end
 
-  skip "GET #index" do
-    before { get :index }
+  describe "GET #index" do
+    it "assigns @menus and @menu" do
+      get :index, params: { menu: menu.id }
+
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:menus)).to include(menu)
+      expect(assigns(:menu)).to eq(menu)
+    end
   end
 
   describe "GET #show" do
-    before { get :show, :id => menu.id }
+    before { get :show, params: { id: menu.id } }
 
-    skip "will redirect to site_admin_menus_path" do
-      expect(response).to redirect_to(site_admin_menus_path(:menu => params[:id]))
+    it "will redirect to site_admin_menus_path" do
+      expect(response).to redirect_to(site_admin_menus_path(menu: menu.id))
     end
   end
 
@@ -28,70 +37,70 @@ describe Sites::Admin::MenusController do
     end
   end
 
-  describe "GET #show" do
-    before { get :show, :id => menu.id }
+  describe "GET #edit" do
+    before { get :edit, params: { id: menu.id } }
 
-    skip "assigns @menu" do
+    it "assigns @menu" do
       expect(assigns(:menu)).to eq(menu)
     end
 
-    skip "renders the :edit view" do
-      expect(response).to render_template(:show)
+    it "renders the :edit view" do
+      expect(response).to render_template(:edit)
     end
   end
 
   describe "POST #create" do
     context "when valid" do
-      before { post :create, :post => { :name => "Name" } }
+      before { post :create, params: { menu: { name: "Novo Menu" } } }
 
-      skip "will redirect to site_admin_menus_path" do
-        expect(response).to redirect_to(site_admin_menus_path(:menu => menu.id))
+      it "will redirect to site_admin_menus_path" do
+        expect(response).to redirect_to(site_admin_menus_path(menu: Menu.last.id))
       end
 
-      skip "will set flash[:success]" do
+      it "will set flash[:success]" do
         expect(flash[:success]).to be_present
       end
     end
 
     context "when invalid" do
-      before { post :create, :post => { :name => "Name" } }
+      before { post :create, params: { menu: { name: "" } } }
 
-      skip "will redirect to site_admin_menus_path" do
-        expect(response).to redirect_to(site_admin_menus_path)
+      it "re-renders :new" do
+        expect(response).to render_template(:new)
       end
     end
   end
 
   describe "PUT #update" do
     context "when valid" do
-      before { put :update, :post => { :name => "Name2" }, :id => menu.id }
+      before { put :update, params: { id: menu.id, menu: { name: "Menu Atualizado" } } }
 
-      skip "redirect to site_admin_menus_path" do
-        expect(response).to redirect_to(site_admin_menus_path(:menu => menu.id))
+      it "redirect to site_admin_menus_path" do
+        expect(response).to redirect_to(site_admin_menus_path(menu: menu.id))
       end
 
-      skip "will set flash[:success]" do
+      it "will set flash[:success]" do
         expect(flash[:success]).to be_present
       end
     end
 
     context "when invalid" do
-      before { put :update, :post => { :name => "" }, :id => menu.id }
+      before { put :update, params: { id: menu.id, menu: { name: "" } } }
 
-      skip "will redirect to site_admin_menus_path" do
-        expect(response).to redirect_to(site_admin_menus_path)
+      it "re-renders :edit" do
+        expect(response).to render_template(:edit)
       end
     end
   end
 
   describe "DELETE #destroy" do
-    before { delete :destroy, :id => menu.id }
+    before { delete :destroy, params: { id: menu.id } }
 
-    skip "will redirect to spendinge_admin_menus_path" do
+    it "will redirect to site_admin_menus_path" do
       expect(response).to redirect_to(site_admin_menus_path)
     end
 
-    skip "will set flash[:success]" do
+    it "will set flash[:success]" do
       expect(flash[:success]).to be_present
     end
   end

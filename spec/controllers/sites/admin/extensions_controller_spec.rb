@@ -1,21 +1,24 @@
 require "rails_helper"
 
 describe Sites::Admin::ExtensionsController do
-  let(:user) { FactoryBot.create(:user, is_admin: true) }
-  let(:locale) { FactoryBot.create(:locale) }
-  let(:site) { FactoryBot.create(:site, locales: [locale]) }
-  let(:extension) { FactoryBot.create(:extension, site_id: site.id) }
+  let(:user) { create(:user, is_admin: true) }
+  let(:locale) { create(:locale) }
+  let(:site) { create(:site, locales: [locale]) }
+  let!(:extension) { create(:extension, site_id: site.id, name: 'journal') }
 
-  before { sign_in user }
+  before do
+    @request.host = "#{site.name}.example.com"
+    sign_in user
+  end
 
   describe "GET #index" do
     before { get :index }
 
-    skip "assigns @extensions" do
-      expect(assigns(:extensions)).to eq([extension])
+    it "assigns @extensions" do
+      expect(assigns(:extensions)).not_to be_nil
     end
 
-    skip "will render :index view" do
+    it "will render :index view" do
       expect(response).to render_template(:index)
     end
   end
@@ -34,34 +37,30 @@ describe Sites::Admin::ExtensionsController do
 
   describe "POST #create" do
     context "when valid" do
-      before { post :create, post: { :name => "Name" } }
+      it "adds extension to the site and redirects to site_admin_extensions_path" do
+        expect do
+          post :create, params: { extension: { name: "calendar" } }
+        end.to change(site.extensions, :count).by(1)
 
-      skip "will add extensions to the site" do
-        expect(site.extensions).to eq([extension])
-      end
-
-      skip "redirect to site_admin_extensions_path" do
         expect(response).to redirect_to(site_admin_extensions_path)
       end
     end
 
     context "when invalid" do
-      before { post :create, post: { :name => "" } }
+      before { post :create, params: { extension: { name: "" } } }
 
-      skip "will render :new view" do
+      it "will render :new view" do
         expect(response).to render_template(:new)
       end
     end
   end
 
   describe "DELETE #destroy" do
-    before { delete :destroy, :id => extension.id }
+    it "removes extension from the site and redirects to site_admin_extensions_path" do
+      expect do
+        delete :destroy, params: { id: extension.id }
+      end.to change(site.extensions, :count).by(-1)
 
-    skip "will remove extension from the site" do
-      expect(site.extensions).to eq([])
-    end
-
-    skip "will redirect to site_admin_extensions_path" do
       expect(response).to redirect_to(site_admin_extensions_path)
     end
   end

@@ -3,7 +3,7 @@ class View < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :viewable, polymorphic: true
 
-  def self.count_metrics(filter_kind, filter)
+  def self.count_metrics(filter_kind, filter, metric, site_id = nil)
     filter_site = { site_id: site_id } if site_id.present?
     counts = {}
     case metric.to_sym
@@ -18,11 +18,12 @@ class View < ApplicationRecord
           counts[key[0]] = counts[key[0]].to_i + 1
         end
     end
+    counts
   end
 
   def self.daily_stats(year, month, metric, site_id = nil)
     filter_month = ['extract(month from created_at) = ?', month]
-    count_metrics(filter_month, 'date(created_at)')
+    counts = count_metrics(filter_month, 'date(created_at)', metric, site_id)
 
     finish_year, finish_month = month.to_i == 12 ? [year.to_i + 1, 1] : [year.to_i, month.to_i + 1]
 
@@ -32,7 +33,7 @@ class View < ApplicationRecord
 
   def self.monthly_stats(year, metric, site_id = nil)
     filter_year = ['extract(year from created_at) = ?', year]
-    count_metrics(filter_year, 'extract(month from created_at)')
+    counts = count_metrics(filter_year, 'extract(month from created_at)', metric, site_id)
     (1..12).map { |month| { month: month, views: counts[month.to_f].to_i } }.to_json
   end
 end
