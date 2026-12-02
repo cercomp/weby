@@ -2,6 +2,8 @@ module Weby
   class Assets
     def self.asset_host_for(source, request)
       if ENV['STORAGE_HOST'].present?
+        return nil if ENV['ASSETS_LOCAL'].to_s == 'true' && !source.to_s.match?(/^\/?up\//)
+
         host = if ENV['STORAGE_HOST'].to_s.include?('aws')
           "//#{ENV['STORAGE_BUCKET']}.#{ENV['STORAGE_HOST']}"
         else

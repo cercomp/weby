@@ -69,10 +69,15 @@ precompile:
     - bundle exec rake assets:precompile --trace
     - bundle exec rake assets:clean
     ## Cleanup
-    - cp public/assets/.sprockets-manifest-*.json .
-    - bundle exec rake assets:clobber
-    - mkdir -p public/assets
-    - cp .sprockets-manifest-*.json public/assets/
+    - |
+      if [ "${ASSETS_LOCAL:-false}" = "true" ]; then
+        echo "ASSETS_LOCAL=true: mantendo public/assets na imagem sem enviar ao S3."
+      else
+        cp public/assets/.sprockets-manifest-*.json .
+        bundle exec rake assets:clobber
+        mkdir -p public/assets
+        cp .sprockets-manifest-*.json public/assets/
+      fi
   artifacts:
     paths:
       - public/assets/
