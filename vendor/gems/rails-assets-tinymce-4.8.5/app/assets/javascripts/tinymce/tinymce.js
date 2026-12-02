@@ -1276,7 +1276,7 @@
       documentIsHTML = !isXML(doc);
       if (parent$$1 && parent$$1 !== getTop(parent$$1)) {
         if (parent$$1.addEventListener) {
-          parent$$1.addEventListener('unload', function () {
+          parent$$1.addEventListener('pagehide', function () {
             setDocument();
           }, false);
         } else if (parent$$1.attachEvent) {
