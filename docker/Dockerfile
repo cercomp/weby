@@ -57,6 +57,8 @@ ENV PATH=/opt/weby/bin:$PATH
 # Precompile Bootsnap cache into the image for faster container startup
 RUN bundle exec bootsnap precompile --gemfile app/ lib/
 
+RUN chmod +x /opt/weby/docker/entrypoint.sh
+
 EXPOSE 3000
 
-CMD ["rails", "server", "-b", "0.0.0.0", "-p", "3000"]
+CMD ["/opt/weby/docker/entrypoint.sh", "bundle", "exec", "puma", "-C", "config/puma.rb"]

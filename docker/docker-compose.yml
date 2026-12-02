@@ -32,6 +32,8 @@ services:
         STORAGE_HOST_ALBUM: ${STORAGE_HOST_ALBUM}
     ports:
       - "${APP_PORT_RANGE:-${APP_PORT:-3000}}:3000"
+    volumes:
+      - weby_ssl:/etc/weby/ssl
     extra_hosts:
       - "host.docker.internal:host-gateway"
     env_file:
@@ -40,7 +42,15 @@ services:
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
       - RAILS_LOG_TO_STDOUT=true
     healthcheck:
-      test: ["CMD", "ruby", "-rsocket", "-e", "TCPSocket.new('127.0.0.1', 3000).close"]
+      test:
+        [
+          "CMD",
+          "ruby",
+          "-rsocket",
+          "-ropenssl",
+          "-e",
+          "s = TCPSocket.new('127.0.0.1', 3000); if ENV['PUMA_SSL_ENABLED'] == 'true' || !ENV['PUMA_SSL_CERT'].to_s.empty?; ssl = OpenSSL::SSL::SSLSocket.new(s); ssl.sync_close = true; ssl.connect; ssl.close; else; s.close; end",
+        ]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -48,4 +58,5 @@ services:
 
 volumes:
   redis_data:
+  weby_ssl:
 
