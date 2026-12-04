@@ -5,6 +5,7 @@
 //= require moment/es.js
 //= require_self
 
+var WEBY = WEBY || {};
 WEBY.viewedPhotoIds = WEBY.viewedPhotoIds || {};
 
 WEBY.extractGridPhoto = function($el, albumTitle){
