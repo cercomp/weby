@@ -43,6 +43,9 @@ class Sites::AlbumsController < ApplicationController
     # Cria objeto de paginação compatível com Kaminari
     @photos = Kaminari.paginate_array(photos.to_a, total_count: total_photos).page(page).per(photos_per_page)
 
+    @pending_photo_views = Weby::ViewsSyncService.pending_counts('weby:views:album_photos', all_photos.pluck(:id))
+    @album_view_count = @album.view_count.to_i + Weby::ViewsSyncService.pending_counts('weby:views:albums', [@album.id])[@album.id].to_i
+
     # Prepara manifesto com todas as fotos do álbum para navegação contínua na galeria (sem parar no fim da página)
     @all_photos_json = all_photos.map do |p|
       {
@@ -53,7 +56,8 @@ class Sites::AlbumsController < ApplicationController
         title: @album.title,
         description: p.description.to_s,
         downloadUrl: download_site_album_album_photo_path(@album.slug, p),
-        views: p.view_count.to_i,
+        viewUrl: register_view_site_album_album_photo_path(@album.slug, p),
+        views: p.view_count.to_i + @pending_photo_views[p.id].to_i,
         categories: @album.category_list.to_a
       }
     end

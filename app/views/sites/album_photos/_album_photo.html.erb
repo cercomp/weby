@@ -84,7 +84,7 @@
           <% end %>
         </div>
         <div class="caption-views">
-          <%= fa_icon('eye') %> <span class="views-count"><%= @album_photo.view_count.to_i %></span>
+          <%= fa_icon('eye') %> <span class="views-count"><%= @current_photo_views || @album_photo.view_count.to_i %></span>
         </div>
       </div>
     </div>

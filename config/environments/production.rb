@@ -25,7 +25,7 @@ Rails.application.configure do
 
   # Disable serving static files from the `/public` folder by default since
   # Apache or NGINX already handles this.
-  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
+  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present? || ENV['ASSETS_LOCAL'].to_s == 'true'
 
   # Compress JavaScripts and CSS.
   config.assets.js_compressor = :terser
@@ -61,8 +61,9 @@ Rails.application.configure do
   # when problems arise.
   config.log_level = :info #:debug
 
+  region = ENV['STORAGE_REGION'].presence || 'us-east-1'
+
   if ENV['STORAGE_BUCKET'].present? && ENV['STORAGE_HOST'].present?
-    region = ENV['STORAGE_REGION'].presence || 'us-east-1'
     is_aws = ENV['STORAGE_HOST'].to_s.include?('aws')
 
     config.paperclip_defaults = {
@@ -85,15 +86,28 @@ Rails.application.configure do
         force_path_style: !is_aws # for aws-sdk (required for minio)
       }
     }
+  end
+
+  assets_bucket = ENV['STORAGE_BUCKET_ASSETS'].presence || ENV['STORAGE_BUCKET']
+  assets_host = ENV['STORAGE_HOST_ASSETS'].presence || ENV['STORAGE_HOST']
+
+  if ENV['ASSETS_LOCAL'].to_s == 'true'
+    AssetSync.configure do |config|
+      config.enabled = false
+      config.run_on_precompile = false
+    end
+  elsif assets_bucket.present? && assets_host.present?
+    assets_region = ENV['STORAGE_REGION_ASSETS'].presence || region
+    assets_is_aws = assets_host.to_s.include?('aws')
 
     AssetSync.configure do |config|
       config.fog_provider = 'AWS'
-      config.aws_access_key_id = ENV['STORAGE_ACCESS_KEY']
-      config.aws_secret_access_key = ENV['STORAGE_ACCESS_SECRET']
-      config.fog_directory = ENV['STORAGE_BUCKET']
-      config.fog_region = region
-      config.fog_host = ENV['STORAGE_HOST']
-      config.fog_path_style = !is_aws
+      config.aws_access_key_id = ENV['STORAGE_ACCESS_KEY_ASSETS'].presence || ENV['STORAGE_ACCESS_KEY']
+      config.aws_secret_access_key = ENV['STORAGE_ACCESS_SECRET_ASSETS'].presence || ENV['STORAGE_ACCESS_SECRET']
+      config.fog_directory = assets_bucket
+      config.fog_region = assets_region
+      config.fog_host = assets_host
+      config.fog_path_style = !assets_is_aws
       config.run_on_precompile = false if ENV['ASSETS_MANUAL_SYNC'].to_s == 'true'
     end
   end
