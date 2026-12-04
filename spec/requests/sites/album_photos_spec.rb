@@ -52,6 +52,8 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="album-all-photos-data"')
       expect(response.body).to include('album-editorial-hero')
+      expect(response.body).to include('background-image: url(')
+      expect(response.body).to include('cover-content')
       expect(response.body).to include('modern-photos-grid')
       expect(response.body).to include('unsplash-masonry')
       expect(response.body).to include('photo-card-download-btn')

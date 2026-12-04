@@ -1,83 +1,76 @@
 <div class="page-show album-show">
-  <div class="album-cover album-editorial-hero">
-    <div class="album-hero-grid <%= 'has-media' if @album.video_url.present? || @album.get_cover_photo.present? %>">
-      <div class="album-hero-info">
-        <% if @album.category_list.any? %>
-          <div class="album-hero-categories">
-            <% @album.category_list.each do |cat| %>
-              <span class="album-cat-chip"><%= cat %></span>
-            <% end %>
-          </div>
-        <% end %>
-
-        <h1><%= @album.title %></h1>
-
-        <% if @album.text.present? %>
-          <div class="album-desc">
-            <%= render_user_content(strip_tags(@album.text.to_s)[0..260]) %>
-            <% if strip_tags(@album.text.to_s).length > 260 %>
-              <%= link_to t('.show_more', default: 'Ler tudo'), '#', class: 'open-full-modal' %>
-            <% end %>
-          </div>
-          <% content_for :javascripts do %>
-            <div class="full-modal">
-              <div class="content">
-                <div class="pull-right">
-                  <button type="button" class="close close-full-modal">✕</button>
-                </div>
-                <%= render_user_content(@album.text.to_s) %>
-              </div>
-            </div>
+  <div class="album-cover album-editorial-hero" style="background-image: url('<%= @album.get_cover_photo&.image&.url(:f) %>')">
+    <div class="overlay"></div>
+    <div class="cover-content">
+      <% if @album.category_list.any? %>
+        <div class="album-hero-categories">
+          <% @album.category_list.each do |cat| %>
+            <span class="album-cat-chip"><%= cat %></span>
           <% end %>
-        <% end %>
-
-        <div class="album-hero-meta">
-          <span class="meta-item"><%= fa_icon('camera') %> <%= t('.photos', count: @album.photos_count.to_i) %></span>
-          <span class="meta-dot">·</span>
-          <span class="meta-item"><%= fa_icon('eye') %> <%= t('.views', count: @album.view_count.to_i) %></span>
-          <% if @extension && @extension.show_author? && @album.user %>
-            <span class="meta-dot">·</span>
-            <span class="meta-item"><%= t("posted_by") %> <strong><%= @album.user.name_or_login %></strong></span>
-          <% end %>
-          <% if @extension && @extension.show_created_at? %>
-            <span class="meta-dot">·</span>
-            <span class="meta-item"><%= localize @album.created_at, format: :short %></span>
-          <% end %>
-        </div>
-
-        <div class="album-badges">
-          <% if @album.album_photos.any? %>
-            <%= button_tag type: 'button',
-                           class: 'album-badge album-download-btn',
-                           title: t('.download_all', default: 'Baixar álbum completo (.zip)'),
-                           data: {
-                             prepare_url: prepare_download_site_album_path(@album.slug),
-                             status_url: download_status_site_album_path(@album.slug),
-                             idle_label: t('.download_all_short', default: 'Baixar álbum (.zip)'),
-                             preparing_label: t('.preparing_zip', default: 'Preparando ZIP...'),
-                             ready_label: t('.download_ready', default: 'Download iniciado!'),
-                             error_label: t('.download_error', default: 'Erro ao preparar ZIP. Tentar novamente')
-                           } do %>
-              <%= fa_icon('download') %> <span class="album-download-label"><%= t('.download_all_short', default: 'Baixar álbum (.zip)') %></span>
-            <% end %>
-          <% end %>
-          <%= link_to site_albums_path, class: 'album-badge album-secondary-btn' do %>
-            <%= fa_icon('th-large') %> <%= t("list_all") %>
-          <% end %>
-        </div>
-      </div>
-
-      <% if @album.video_url.present? %>
-        <div class="album-hero-media album-hero-video">
-          <iframe class="embed-ifr" width="640" height="360" src="<%= @album.embed_url %>" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-        </div>
-      <% elsif @album.get_cover_photo.present? %>
-        <div class="album-hero-media">
-          <button type="button" class="album-hero-cover-trigger" title="<%= t('.view_cover', default: 'Ampliar fotos do álbum') %>">
-            <%= image_tag @album.get_cover_photo.image.url(:f), alt: @album.title, class: 'album-hero-cover-img' %>
-          </button>
         </div>
       <% end %>
+
+      <h1><%= @album.title %></h1>
+
+      <% if @album.text.present? %>
+        <div class="album-desc">
+          <%= render_user_content(strip_tags(@album.text.to_s)[0..260]) %>
+          <% if strip_tags(@album.text.to_s).length > 260 %>
+            <%= link_to t('.show_more', default: 'Ler tudo'), '#', class: 'open-full-modal' %>
+          <% end %>
+        </div>
+        <% content_for :javascripts do %>
+          <div class="full-modal">
+            <div class="content">
+              <div class="pull-right">
+                <button type="button" class="close close-full-modal">✕</button>
+              </div>
+              <%= render_user_content(@album.text.to_s) %>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @album.video_url.present? %>
+        <div class="album-hero-video">
+          <iframe class="embed-ifr" width="640" height="360" src="<%= @album.embed_url %>" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      <% end %>
+
+      <div class="album-hero-meta">
+        <span class="meta-item"><%= fa_icon('camera') %> <%= t('.photos', count: @album.photos_count.to_i) %></span>
+        <span class="meta-dot">·</span>
+        <span class="meta-item"><%= fa_icon('eye') %> <%= t('.views', count: @album.view_count.to_i) %></span>
+        <% if @extension && @extension.show_author? && @album.user %>
+          <span class="meta-dot">·</span>
+          <span class="meta-item"><%= t("posted_by") %> <strong><%= @album.user.name_or_login %></strong></span>
+        <% end %>
+        <% if @extension && @extension.show_created_at? %>
+          <span class="meta-dot">·</span>
+          <span class="meta-item"><%= localize @album.created_at, format: :short %></span>
+        <% end %>
+      </div>
+
+      <div class="album-badges">
+        <% if @album.album_photos.any? %>
+          <%= button_tag type: 'button',
+                         class: 'album-badge album-download-btn',
+                         title: t('.download_all', default: 'Baixar álbum completo (.zip)'),
+                         data: {
+                           prepare_url: prepare_download_site_album_path(@album.slug),
+                           status_url: download_status_site_album_path(@album.slug),
+                           idle_label: t('.download_all_short', default: 'Baixar álbum (.zip)'),
+                           preparing_label: t('.preparing_zip', default: 'Preparando ZIP...'),
+                           ready_label: t('.download_ready', default: 'Download iniciado!'),
+                           error_label: t('.download_error', default: 'Erro ao preparar ZIP. Tentar novamente')
+                         } do %>
+            <%= fa_icon('download') %> <span class="album-download-label"><%= t('.download_all_short', default: 'Baixar álbum (.zip)') %></span>
+          <% end %>
+        <% end %>
+        <%= link_to site_albums_path, class: 'album-badge album-secondary-btn' do %>
+          <%= fa_icon('th-large') %> <%= t("list_all") %>
+        <% end %>
+      </div>
     </div>
   </div>
 
