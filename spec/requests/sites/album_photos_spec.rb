@@ -57,6 +57,20 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
       expect(response.body).to include('photo-card-download-btn')
     end
 
+    it 'renders menu_i18n translator without inline jQuery ($) calls before base.js loads' do
+      skin = site.skins.create!(theme: 'level3', name: 'L3', active: true)
+      comp = MenuI18nComponent.new(skin: skin, place_holder: 'top', publish: true)
+      comp.use_translator = '1'
+      comp.save!
+
+      host! 'photos-site.lvh.me'
+      get "/a/#{album.slug}"
+      expect(response).to have_http_status(:ok)
+      before_base = response.body.split('/assets/base').first
+      expect(before_base).not_to include('$(')
+      expect(before_base).to include('translateOnInit')
+    end
+
     it 'renders album json format with all photos manifest' do
       host! 'photos-site.lvh.me'
       get "/a/#{album.slug}.json"
