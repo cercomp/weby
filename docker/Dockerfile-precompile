@@ -21,6 +21,12 @@ ARG STORAGE_BUCKET_ALBUM
 ARG STORAGE_ACCESS_KEY_ALBUM
 ARG STORAGE_ACCESS_SECRET_ALBUM
 ARG STORAGE_HOST_ALBUM
+ARG ASSETS_LOCAL
+ARG STORAGE_BUCKET_ASSETS
+ARG STORAGE_ACCESS_KEY_ASSETS
+ARG STORAGE_ACCESS_SECRET_ASSETS
+ARG STORAGE_HOST_ASSETS
+ARG STORAGE_REGION_ASSETS
 
 ENV RAILS_ENV $RAILS_ENV
 ENV SECRET_KEY_BASE $SECRET_KEY_BASE
@@ -32,17 +38,25 @@ ENV STORAGE_BUCKET_ALBUM $STORAGE_BUCKET_ALBUM
 ENV STORAGE_ACCESS_KEY_ALBUM $STORAGE_ACCESS_KEY_ALBUM
 ENV STORAGE_ACCESS_SECRET_ALBUM $STORAGE_ACCESS_SECRET_ALBUM
 ENV STORAGE_HOST_ALBUM $STORAGE_HOST_ALBUM
+ENV ASSETS_LOCAL $ASSETS_LOCAL
+ENV STORAGE_BUCKET_ASSETS $STORAGE_BUCKET_ASSETS
+ENV STORAGE_ACCESS_KEY_ASSETS $STORAGE_ACCESS_KEY_ASSETS
+ENV STORAGE_ACCESS_SECRET_ASSETS $STORAGE_ACCESS_SECRET_ASSETS
+ENV STORAGE_HOST_ASSETS $STORAGE_HOST_ASSETS
+ENV STORAGE_REGION_ASSETS $STORAGE_REGION_ASSETS
 
 # Move file to not acess db
 RUN mv config/initializers/email.rb config/
 # Assets precompile
 RUN bundle exec rake assets:precompile --trace
 RUN bundle exec rake assets:clean
-# Cleanup
-RUN cp public/assets/.sprockets-manifest-*.json .
-RUN bundle exec rake assets:clobber
-RUN mkdir public/assets
-RUN cp .sprockets-manifest-*.json public/assets/
+# Cleanup (mantem public/assets quando ASSETS_LOCAL=true)
+RUN cp public/assets/.sprockets-manifest-*.json . && \
+    if [ "${ASSETS_LOCAL:-false}" != "true" ]; then \
+      bundle exec rake assets:clobber && \
+      mkdir -p public/assets && \
+      cp .sprockets-manifest-*.json public/assets/; \
+    fi
 # Init before system up
 RUN mv config/email.rb config/initializers/
 

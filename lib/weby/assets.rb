@@ -1,23 +1,24 @@
 module Weby
   class Assets
     def self.asset_host_for(source, request)
-      if ENV['STORAGE_HOST'].present?
-        host = if ENV['STORAGE_HOST'].to_s.include?('aws')
-          "//#{ENV['STORAGE_BUCKET']}.#{ENV['STORAGE_HOST']}"
-        else
-          "//#{ENV['STORAGE_HOST']}/#{ENV['STORAGE_BUCKET']}"
-        end
+      if ENV['STORAGE_HOST'].present? || ENV['STORAGE_HOST_ASSETS'].present?
+        upload_host = s3_host_for(ENV['STORAGE_HOST'], ENV['STORAGE_BUCKET'])
         album_host = if ENV['STORAGE_HOST_ALBUM'].present?
-          if ENV['STORAGE_HOST_ALBUM'].to_s.include?('aws')
-            "//#{ENV['STORAGE_BUCKET_ALBUM']}.#{ENV['STORAGE_HOST_ALBUM']}"
-          else
-            "//#{ENV['STORAGE_HOST_ALBUM']}/#{ENV['STORAGE_BUCKET_ALBUM']}"
-          end
+          s3_host_for(ENV['STORAGE_HOST_ALBUM'], ENV['STORAGE_BUCKET_ALBUM'])
         else
-          host
+          upload_host
         end
 
-        source.to_s.match(/^\/up\/\d+\/albums\/\d+/) ? album_host : host
+        path = source.to_s
+        return album_host if path.match?(%r{\A/up/\d+/albums/\d+})
+        return upload_host if path.start_with?('/up/')
+        return nil if ENV['ASSETS_LOCAL'].to_s == 'true'
+
+        assets_host = ENV['STORAGE_HOST_ASSETS'].presence || ENV['STORAGE_HOST']
+        assets_bucket = ENV['STORAGE_BUCKET_ASSETS'].presence || ENV['STORAGE_BUCKET']
+        return nil if assets_host.blank? || assets_bucket.blank?
+
+        s3_host_for(assets_host, assets_bucket)
       else
         return nil if !request
 
@@ -26,6 +27,14 @@ module Weby
         return nil if request.ssl? && settings.disable_on_https
         return settings.assets_host if source.match(/^\/assets\//) && settings.assets_host.present?
         return settings.uploads_host if source.match(/^\/up\//) && settings.uploads_host.present?
+      end
+    end
+
+    def self.s3_host_for(host, bucket)
+      if host.to_s.include?('aws')
+        "//#{bucket}.#{host}"
+      else
+        "//#{host}/#{bucket}"
       end
     end
 
