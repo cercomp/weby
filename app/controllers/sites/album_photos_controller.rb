@@ -3,18 +3,18 @@ require 'open-uri'
 class Sites::AlbumPhotosController < ApplicationController
   layout :choose_layout
 
-  before_action :find_album, only: [:show, :download]
+  before_action :find_album, only: [:show, :download, :register_view]
+  before_action :find_visible_album_photo, only: [:show, :download, :register_view]
+  skip_after_action :count_view, only: [:register_view]
 
   respond_to :html, :js, :json
 
   def show
-    raise ActiveRecord::RecordNotFound if !@album.publish && @album.user != current_user && !current_user&.is_admin?
-    @album_photo = @album.album_photos.find_by(id: params[:id]) || @album.album_photos.find_by(slug: params[:id])
-    raise ActiveRecord::RecordNotFound unless @album_photo
-
     all_photos = @album.album_photos.order(:position, :id).to_a
     @total_photos = all_photos.size
     @current_photo_index = (all_photos.index(@album_photo) || 0) + 1
+    @pending_photo_views = Weby::ViewsSyncService.pending_counts('weby:views:album_photos', all_photos.map(&:id))
+    @current_photo_views = @album_photo.view_count.to_i + @pending_photo_views[@album_photo.id].to_i
 
     # Prepara manifesto com todas as fotos do álbum para navegação contínua na galeria
     @all_photos_json = all_photos.map do |p|
@@ -26,17 +26,23 @@ class Sites::AlbumPhotosController < ApplicationController
         title: @album.title,
         description: p.description.to_s,
         downloadUrl: download_site_album_album_photo_path(@album.slug, p),
-        views: p.view_count.to_i,
+        viewUrl: register_view_site_album_album_photo_path(@album.slug, p),
+        views: p.view_count.to_i + @pending_photo_views[p.id].to_i,
         categories: @album.category_list.to_a
       }
     end
   end
 
-  def download
-    raise ActiveRecord::RecordNotFound if !@album.publish && @album.user != current_user && !current_user&.is_admin?
-    @album_photo = @album.album_photos.find_by(id: params[:id]) || @album.album_photos.find_by(slug: params[:id])
-    raise ActiveRecord::RecordNotFound unless @album_photo
+  def register_view
+    if request.user_agent.blank? || Weby::Bots.is_a_bot?(request.user_agent)
+      return head :forbidden
+    end
 
+    total_views = Weby::ViewsSyncService.increment_photo_view!(@album_photo)
+    render json: { views: total_views }
+  end
+
+  def download
     image = @album_photo.image
     filename = image.original_filename || "foto_#{@album_photo.id}.jpg"
 
@@ -67,5 +73,11 @@ class Sites::AlbumPhotosController < ApplicationController
     @album = current_site.albums.find_by(slug: _id) || current_site.albums.find_by(id: _id)
     raise ActiveRecord::RecordNotFound unless @album
   end
-end
 
+  def find_visible_album_photo
+    raise ActiveRecord::RecordNotFound if !@album.publish && @album.user != current_user && !current_user&.is_admin?
+
+    @album_photo = @album.album_photos.find_by(id: params[:id]) || @album.album_photos.find_by(slug: params[:id])
+    raise ActiveRecord::RecordNotFound unless @album_photo
+  end
+end

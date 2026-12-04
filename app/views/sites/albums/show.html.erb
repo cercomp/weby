@@ -40,7 +40,7 @@
       <div class="album-hero-meta">
         <span class="meta-item"><%= fa_icon('camera') %> <%= t('.photos', count: @album.photos_count.to_i) %></span>
         <span class="meta-dot">·</span>
-        <span class="meta-item"><%= fa_icon('eye') %> <%= t('.views', count: @album.view_count.to_i) %></span>
+        <span class="meta-item"><%= fa_icon('eye') %> <%= t('.views', count: (@album_view_count || @album.view_count.to_i)) %></span>
         <% if @extension && @extension.show_author? && @album.user %>
           <span class="meta-dot">·</span>
           <span class="meta-item"><%= t("posted_by") %> <strong><%= @album.user.name_or_login %></strong></span>

@@ -5,7 +5,36 @@
 //= require moment/es.js
 //= require_self
 
-var WEBY = {};
+WEBY.viewedPhotoIds = WEBY.viewedPhotoIds || {};
+
+WEBY.extractGridPhoto = function($el, albumTitle){
+  return {
+    id: $el.data('photo-id'),
+    fullUrl: $el.data('full-url') || $el.attr('href'),
+    previewUrl: $el.data('preview-url') || $el.find('img').attr('src'),
+    thumbUrl: $el.data('thumb-url'),
+    title: $el.data('title') || albumTitle || '',
+    description: $el.data('description') || '',
+    downloadUrl: $el.data('download-url') || '#',
+    viewUrl: $el.data('view-url') || '',
+    views: $el.data('views') || 0,
+    categories: $el.data('categories') ? $el.data('categories').toString().split(', ') : []
+  };
+};
+
+WEBY.readAlbumManifestPhotos = function(){
+  if (WEBY._cachedAlbumPhotos) return WEBY._cachedAlbumPhotos;
+  var $manifest = $('#album-all-photos-data');
+  if ($manifest.length && $manifest.text().trim() !== '') {
+    try {
+      WEBY._cachedAlbumPhotos = JSON.parse($manifest.text());
+      return WEBY._cachedAlbumPhotos;
+    } catch(err) {
+      return null;
+    }
+  }
+  return null;
+};
 
 WEBY.toggleContrast = function(){
   var flag = localStorage.getItem('contrast') == 1 ? 0 : 1;
@@ -85,13 +114,7 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
 
   var $img = $frame.find('img.viewer-img');
 
-  var photos = photosData || null;
-  if (!photos) {
-    var $manifest = $('#album-all-photos-data');
-    if ($manifest.length && $manifest.text().trim() !== '') {
-      try { photos = JSON.parse($manifest.text()); } catch(e) { photos = null; }
-    }
-  }
+  var photos = photosData || WEBY.readAlbumManifestPhotos();
   if (!photos) {
     var $overlayManifest = $overlay.find('.album-photos-manifest');
     if ($overlayManifest.length && $overlayManifest.text().trim() !== '') {
@@ -100,19 +123,9 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
   }
   if (!photos && $('.modern-photos-grid .photo-card-link').length > 0) {
     photos = [];
+    var albumTitle = $('.modern-photos-grid').data('album-title') || '';
     $('.modern-photos-grid .photo-card-link').each(function(){
-      var $link = $(this);
-      photos.push({
-        id: $link.data('photo-id'),
-        fullUrl: $link.data('full-url') || $link.attr('href'),
-        previewUrl: $link.data('preview-url') || $link.find('img').attr('src'),
-        thumbUrl: $link.data('thumb-url'),
-        title: $link.data('title') || $('.modern-photos-grid').data('album-title') || '',
-        description: $link.data('description') || '',
-        downloadUrl: $link.data('download-url') || '#',
-        views: $link.data('views') || 0,
-        categories: $link.data('categories') ? $link.data('categories').toString().split(', ') : []
-      });
+      photos.push(WEBY.extractGridPhoto($(this), albumTitle));
     });
   }
 
@@ -211,6 +224,31 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
     $overlay.find('.ctrl-next').toggleClass('disabled', idx === photos.length - 1);
   }
 
+  function registerPhotoView(idx) {
+    if (!photos || !photos[idx]) return;
+    var photo = photos[idx];
+    if (!photo.viewUrl || WEBY.viewedPhotoIds[photo.id]) return;
+    WEBY.viewedPhotoIds[photo.id] = true;
+
+    var csrfToken = $('meta[name="csrf-token"]').attr('content');
+    $.ajax({
+      url: photo.viewUrl,
+      type: 'POST',
+      dataType: 'json',
+      headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {}
+    }).done(function(res){
+      if (res && typeof res.views === 'number') {
+        photo.views = res.views;
+        if (currentIndex === idx) {
+          $caption.find('.views-count').text(res.views);
+        }
+        var $cardLink = $('.modern-photos-grid .photo-card-link[data-photo-id="' + photo.id + '"]');
+        $cardLink.data('views', res.views);
+        $cardLink.find('.card-views-count').text(res.views);
+      }
+    });
+  }
+
   function loadImageForIndex(idx) {
     var photo = photos[idx];
     $img.attr('src', photo.previewUrl || photo.fullUrl);
@@ -223,6 +261,7 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
       highRes.src = photo.fullUrl;
     }
     preloadAdjacent(idx);
+    registerPhotoView(idx);
   }
 
   function transitionTo(targetIdx, direction) {
@@ -549,21 +588,9 @@ $(document).ready(function(){
     }
   });
 
-  function readAlbumManifestPhotos() {
-    var $manifest = $('#album-all-photos-data');
-    if ($manifest.length && $manifest.text().trim() !== '') {
-      try {
-        return JSON.parse($manifest.text());
-      } catch(err) {
-        return null;
-      }
-    }
-    return null;
-  }
-
   $(document).on('click', '.album-hero-cover-trigger', function(e){
     e.preventDefault();
-    var photos = readAlbumManifestPhotos();
+    var photos = WEBY.readAlbumManifestPhotos();
     if (photos && photos.length > 0) {
       WEBY.openUnsplashViewer(photos, 0);
     } else {
@@ -578,7 +605,7 @@ $(document).ready(function(){
 
     var $link = $(this);
     var clickedPhotoId = $link.data('photo-id');
-    var photos = readAlbumManifestPhotos();
+    var photos = WEBY.readAlbumManifestPhotos();
     var clickedIdx = 0;
 
     if (photos && photos.length > 0) {
@@ -592,23 +619,13 @@ $(document).ready(function(){
       }
     } else {
       var $grid = $link.closest('.modern-photos-grid');
+      var albumTitle = $grid.data('album-title') || '';
       photos = [];
       clickedIdx = $link.data('index');
       if (typeof clickedIdx !== 'number') clickedIdx = 0;
 
       $grid.find('.photo-card-link').each(function(){
-        var $el = $(this);
-        photos.push({
-          id: $el.data('photo-id'),
-          fullUrl: $el.data('full-url') || $el.attr('href'),
-          previewUrl: $el.data('preview-url') || $el.find('img').attr('src'),
-          thumbUrl: $el.data('thumb-url'),
-          title: $el.data('title') || $grid.data('album-title') || '',
-          description: $el.data('description') || '',
-          downloadUrl: $el.data('download-url') || '#',
-          views: $el.data('views') || 0,
-          categories: $el.data('categories') ? $el.data('categories').toString().split(', ') : []
-        });
+        photos.push(WEBY.extractGridPhoto($(this), albumTitle));
       });
     }
 

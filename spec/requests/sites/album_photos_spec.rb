@@ -57,6 +57,7 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
       expect(response.body).to include('modern-photos-grid')
       expect(response.body).to include('unsplash-masonry')
       expect(response.body).to include('photo-card-download-btn')
+      expect(response.body).to include("/a/#{album.slug}/album_photos/#{photo.id}/register_view")
     end
 
     it 'renders menu_i18n translator without inline jQuery ($) calls before base.js loads' do
@@ -82,6 +83,51 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
       expect(json['total_photos']).to eq(1)
       expect(json['photos']).to be_an(Array)
       expect(json['photos'].first['id']).to eq(photo.id)
+    end
+  end
+
+  describe 'POST /a/:album_id/album_photos/:id/register_view' do
+    it 'increments photo views in Redis buffer and reflects updated count immediately on album show' do
+      host! 'photos-site.lvh.me'
+      Weby.redis&.hdel('weby:views:album_photos', photo.id.to_s)
+      initial_views = photo.view_count.to_i
+
+      post "/a/#{album.slug}/album_photos/#{photo.id}/register_view",
+           headers: { 'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36' }
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)['views']).to eq(initial_views + 1)
+
+      get "/a/#{album.slug}"
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("\"views\":#{initial_views + 1}")
+    ensure
+      Weby.redis&.hdel('weby:views:album_photos', photo.id.to_s)
+    end
+
+    it 'increments photo views in DB when Redis is unavailable' do
+      allow(Weby).to receive(:redis).and_return(nil)
+      host! 'photos-site.lvh.me'
+
+      expect {
+        post "/a/#{album.slug}/album_photos/#{photo.id}/register_view",
+             headers: { 'User-Agent' => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36' }
+      }.to change { photo.reload.view_count.to_i }.by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(JSON.parse(response.body)['views']).to eq(photo.view_count)
+    end
+
+    it 'returns 403 Forbidden for bot user-agents without incrementing' do
+      allow(Weby).to receive(:redis).and_return(nil)
+      host! 'photos-site.lvh.me'
+
+      expect {
+        post "/a/#{album.slug}/album_photos/#{photo.id}/register_view",
+             headers: { 'User-Agent' => 'Googlebot/2.1' }
+      }.not_to change { photo.reload.view_count.to_i }
+
+      expect(response).to have_http_status(:forbidden)
     end
   end
 end

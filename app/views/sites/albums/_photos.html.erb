@@ -2,6 +2,7 @@
   <% if @photos.present? %>
     <div class="modern-photos-grid unsplash-masonry" data-album-title="<%= @album.title %>">
       <% @photos.each_with_index do |photo, index| %>
+        <% photo_views = photo.view_count.to_i + (@pending_photo_views&.dig(photo.id).to_i) %>
         <figure class="photo-card-item">
           <%= link_to site_album_album_photo_path(photo.album.slug, photo),
                 remote: true,
@@ -15,14 +16,15 @@
                   title: photo.album.title,
                   description: photo.description.to_s,
                   download_url: download_site_album_album_photo_path(photo.album.slug, photo),
-                  views: photo.view_count.to_i,
+                  view_url: register_view_site_album_album_photo_path(photo.album.slug, photo),
+                  views: photo_views,
                   categories: photo.album.category_list.to_a.join(', ')
                 } do %>
             <div class="photo-card-image-wrap">
               <%= image_tag photo.image.url(:f), alt: photo.description.presence || photo.album.title, loading: "lazy", class: "photo-thumb" %>
               <div class="photo-card-overlay">
                 <div class="overlay-top">
-                  <span class="overlay-views-pill"><%= fa_icon('eye') %> <%= photo.view_count.to_i %></span>
+                  <span class="overlay-views-pill"><%= fa_icon('eye') %> <span class="card-views-count"><%= photo_views %></span></span>
                 </div>
                 <div class="overlay-bottom">
                   <% if photo.description.present? %>

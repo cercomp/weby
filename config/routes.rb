@@ -166,6 +166,7 @@ Rails.application.routes.draw do
         resources :album_photos, only: [:show] do
           member do
             get :download
+            post :register_view
           end
         end
         member do

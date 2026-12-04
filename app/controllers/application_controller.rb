@@ -212,33 +212,39 @@ class ApplicationController < ActionController::Base
     end
 
     if current_site
+      photo_only_xhr = (controller_name == 'album_photos' && request.xhr?)
       if Weby.redis
         begin
           Weby.redis.pipelined do |pipeline|
-            pipeline.hincrby('weby:views:sites', current_site.id.to_s, 1)
-            pipeline.hincrby('weby:views:pages', @page.id.to_s, 1) if @page
-            pipeline.hincrby('weby:views:albums', @album.id.to_s, 1) if @album
+            unless photo_only_xhr
+              pipeline.hincrby('weby:views:sites', current_site.id.to_s, 1)
+              pipeline.hincrby('weby:views:pages', @page.id.to_s, 1) if @page
+              pipeline.hincrby('weby:views:albums', @album.id.to_s, 1) if @album
+              pipeline.hincrby('weby:views:news', @news.id.to_s, 1) if @news && @news.is_a?(Journal::News)
+              pipeline.hincrby('weby:views:events', @event.id.to_s, 1) if @event
+            end
             pipeline.hincrby('weby:views:album_photos', @album_photo.id.to_s, 1) if @album_photo
-            pipeline.hincrby('weby:views:news', @news.id.to_s, 1) if @news && @news.is_a?(Journal::News)
-            pipeline.hincrby('weby:views:events', @event.id.to_s, 1) if @event
           end
+          Weby::ViewsSyncService.schedule_periodic_sync!
         rescue StandardError => e
           Rails.logger.warn("Redis view count buffer error: #{e.message}. Falling back to DB.")
-          increment_views_in_db
+          increment_views_in_db(photo_only: photo_only_xhr)
         end
       else
-        increment_views_in_db
+        increment_views_in_db(photo_only: photo_only_xhr)
       end
     end
   end
 
-  def increment_views_in_db
-    Page.increment_counter :view_count, @page.id if @page
-    Album.increment_counter :view_count, @album.id if @album
+  def increment_views_in_db(photo_only: false)
+    unless photo_only
+      Page.increment_counter :view_count, @page.id if @page
+      Album.increment_counter :view_count, @album.id if @album
+      Site.increment_counter :view_count, current_site.id
+      Journal::News.increment_counter :view_count, @news.id if @news && @news.is_a?(Journal::News)
+      Calendar::Event.increment_counter :view_count, @event.id if @event
+    end
     AlbumPhoto.increment_counter :view_count, @album_photo.id if @album_photo
-    Site.increment_counter :view_count, current_site.id
-    Journal::News.increment_counter :view_count, @news.id if @news && @news.is_a?(Journal::News)
-    Calendar::Event.increment_counter :view_count, @event.id if @event
   end
 
   # NOTE Review this method to include the extensions
