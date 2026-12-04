@@ -9,3 +9,7 @@ Disallow: /password_sent
 Disallow: /reset_password
 Disallow: /activate
 Disallow: /components
+Disallow: /*/generate
+Disallow: /*/prepare_download
+Disallow: /*/download_status
+Disallow: /simple_captcha

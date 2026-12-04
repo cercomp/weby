@@ -1,11 +1,13 @@
 module LocalesHelper
   def flag(locale, options = {})
+    return ''.html_safe if locale.blank?
+
     size = options.delete(:size) || :regular
     options.reverse_merge!(title: t(locale.name), class: 'flag')
-    #image_tag "data:image/png;base64,#{FLAGS[size][locale.name]}", options
+    svg_path = SVGS[locale.name]
     [
-      image_tag(SVGS[locale.name], options),
-      (content_tag(:span, t(locale.name), class: 'lang-name') if options[:show_name])
+      (image_tag(svg_path, options) if svg_path.present?),
+      (content_tag(:span, locale.code.presence || t(locale.name), class: 'lang-name') if options[:show_name] || svg_path.blank?)
     ].compact.join(' ').html_safe
   end
 

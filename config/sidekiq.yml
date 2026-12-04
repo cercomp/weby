@@ -1,0 +1,4 @@
+:concurrency: <%= ENV.fetch('SIDEKIQ_CONCURRENCY', 3) %>
+:queues:
+  - [zip_downloads, 2]
+  - default

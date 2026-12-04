@@ -170,6 +170,8 @@ Rails.application.routes.draw do
         end
         member do
           get :generate
+          post :prepare_download
+          get :download_status
         end
       end
       get :albums, to: 'albums#index'

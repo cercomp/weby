@@ -222,11 +222,23 @@ img.flag {
       transition: all 0.2s ease;
     }
 
-    .album-download-btn:hover {
-      background: #0284c7;
-      border-color: #0284c7;
-      transform: translateY(-1px);
-      color: #fff;
+    .album-download-btn {
+      cursor: pointer;
+      font-family: inherit;
+
+      &:hover:not(:disabled) {
+        background: #0284c7;
+        border-color: #0284c7;
+        transform: translateY(-1px);
+        color: #fff;
+      }
+
+      &:disabled,
+      &.is-loading {
+        opacity: 0.78;
+        cursor: wait;
+        transform: none;
+      }
     }
   }
 

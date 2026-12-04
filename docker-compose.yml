@@ -1,5 +1,28 @@
 version: '3.7'
 
+x-weby-dev: &weby_dev
+  image: weby_weby:latest
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.dev
+  restart: unless-stopped
+  depends_on:
+    - db
+    - redis
+  volumes:
+    - .:/opt/weby
+    - bundle_cache:/usr/local/bundle
+  env_file:
+    - .env
+  environment:
+    - RAILS_ENV=development
+    - DB_HOST=db
+    - DB_USER=postgres
+    - DB_PASS=password
+    - DB_DB=weby_development
+    - DB_PORT=5432
+    - REDIS_URL=redis://redis:6379/0
+
 services:
   db:
     image: postgres:13-alpine
@@ -24,31 +47,16 @@ services:
       - redis_data:/data
 
   weby:
-    image: weby_weby:latest
-    build:
-      context: .
-      dockerfile: docker/Dockerfile.dev
+    <<: *weby_dev
     container_name: weby_app
-    restart: unless-stopped
-    depends_on:
-      - db
-      - redis
     ports:
       - "127.0.0.1:3000:3000"
-    volumes:
-      - .:/opt/weby
-      - bundle_cache:/usr/local/bundle
-    env_file:
-      - .env
-    environment:
-      - RAILS_ENV=development
-      - DB_HOST=db
-      - DB_USER=postgres
-      - DB_PASS=password
-      - DB_DB=weby_development
-      - DB_PORT=5432
-      - REDIS_URL=redis://redis:6379/0
     command: bash -c "rm -f tmp/pids/server.pid && (bundle check || bundle install) && bundle exec rails server -b 0.0.0.0 -p 3000"
+
+  worker:
+    <<: *weby_dev
+    container_name: weby_worker
+    command: bash -c "(bundle check || bundle install) && bundle exec sidekiq -C config/sidekiq.yml"
 
 volumes:
   postgres_data:

@@ -23,6 +23,7 @@ module PageElastic
       },
       mappings: {
         properties: {
+          id: {type: 'long'},
           site_id: {type: 'keyword', index: true},
           title_ptbr: {type: 'text', index: true, analyzer: 'title_index', search_analyzer: 'standard',
             fields: {
@@ -59,7 +60,7 @@ module PageElastic
     scope :search_import, -> { includes(:i18ns, :user) }
 
     def self.perform_search(term, opts={})
-      locale = I18n.locale.to_s.downcase.gsub('-', '')
+      locale = Weby::ElasticQueryHelper.search_locale
       search_type = opts.has_key?(:search_type) ? opts[:search_type].to_i : 1
       fields = ["title_#{locale}", "title_#{locale}.raw", "text_#{locale}", "user_name"]
       # 0 = "termo1 termo2"
@@ -98,14 +99,14 @@ module PageElastic
       }
 
       permitted_sort = {
-        'pages.id':    '_id',
+        'pages.id':    'id',
         'pages.created_at': 'created_at',
         'pages.updated_at': 'updated_at',
         'pages.title': "title_#{locale}"
       }
 
-      if opts[:sort] && permitted_sort.keys.include?(opts[:sort].to_sym)
-        body[:sort] = [{permitted_sort[opts[:sort].to_sym] => opts[:sort_direction]}]
+      if (sort_clause = Weby::ElasticQueryHelper.sort_clause(opts, permitted_sort))
+        body[:sort] = sort_clause
       end
 
       if opts[:filter]
@@ -122,7 +123,7 @@ module PageElastic
         end
       end
 
-      self.search({
+      Weby::ElasticQueryHelper.execute_search(self, {
         body: body,
         includes: [:i18ns, :user],
         #scope_results: ->(r) { r.joins(:news) },
@@ -143,6 +144,7 @@ module PageElastic
     i18n_es =   i18n_in('es')
     i18n_fr =   i18n_in('fr')
     {
+      id: id,
       site_id: site_id,
       title_ptbr: i18n_ptbr&.title,
       text_ptbr: i18n_ptbr&.text,
