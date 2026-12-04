@@ -5,7 +5,7 @@ class Sites::AlbumsController < ApplicationController
 
   helper_method :sort_column
   before_action :check_current_site, :load_extension
-  before_action :find_album, only: [:show, :generate]
+  before_action :find_album, :ensure_album_visible!, only: [:show, :generate]
 
   respond_to :html, :js, :json
 
@@ -18,8 +18,6 @@ class Sites::AlbumsController < ApplicationController
   end
 
   def show
-    raise ActiveRecord::RecordNotFound if !@album.publish && @album.user != current_user
-    
     # Lógica para garantir múltiplos de 3 por página, exceto na última
     all_photos = @album.album_photos.order(:position)
     total_photos = all_photos.count
@@ -74,17 +72,20 @@ class Sites::AlbumsController < ApplicationController
   end
 
   def generate
+    if bot_or_crawler_request?
+      return head :forbidden
+    end
+
     require 'zip/zip'
     require 'find'
     require 'fileutils'
+    require 'tmpdir'
 
-    dir = "tmp/#{@album.id}"
-    Dir.mkdir("#{dir}") unless Dir.exist?("#{dir}")
-
-    FileUtils.rm_r Dir.glob("#{dir}/*")
-
+    dir = Dir.mktmpdir("album_#{@album.id}_")
     zipname = "album_#{@album.title.parameterize}_#{Time.now.strftime('%d-%m-%Y')}.zip"
-    zip_dir = Rails.root.join(dir, zipname)
+    zip_dir = File.join(dir, zipname)
+    streaming_assigned = false
+
     begin
       Zip::ZipFile.open(zip_dir, Zip::ZipFile::CREATE) do |zipfile|
         read_files_for_zip(current_site).each do |file, entry_path|
@@ -100,11 +101,22 @@ class Sites::AlbumsController < ApplicationController
           end
         end
       end
-      zip_data = File.read("#{dir}/#{zipname}")
-      send_data(zip_data, type: 'application/zip', filename: zipname)
+
+      headers['Content-Type'] = 'application/zip'
+      headers['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: zipname)
+      headers['Content-Length'] = File.size(zip_dir).to_s if File.exist?(zip_dir)
+      self.response_body = Enumerator.new do |yielder|
+        File.open(zip_dir, 'rb') do |f|
+          while (chunk = f.read(64.kilobytes))
+            yielder << chunk
+          end
+        end
+      ensure
+        FileUtils.rm_rf(dir)
+      end
+      streaming_assigned = true
     ensure
-      # Clean up the directory after sending the data
-      FileUtils.rm_rf(dir)
+      FileUtils.rm_rf(dir) unless streaming_assigned
     end
   end
 
@@ -177,5 +189,16 @@ class Sites::AlbumsController < ApplicationController
 
   def check_current_site
     render_404 unless current_site
+  end
+
+  def ensure_album_visible!
+    raise ActiveRecord::RecordNotFound if @album.nil? || (!@album.publish && @album.user != current_user)
+  end
+
+  def bot_or_crawler_request?
+    ua = request.user_agent.to_s
+    return true if ua.blank? || Weby::Bots.is_a_bot?(ua)
+
+    ua.match?(/spider|scrapy|curl|wget|python-requests|go-http-client|bytespider|petalbot|semrush|ahrefs|mj12bot|dotbot|yandex/i)
   end
 end

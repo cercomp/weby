@@ -31,6 +31,7 @@ module Calendar
         },
         mappings: {
           properties: {
+            id: {type: 'long'},
             site_id: {type: 'keyword', index: true},
             name_ptbr: {type: 'text', index: true, analyzer: 'title_index', search_analyzer: 'standard',
               fields: {
@@ -74,7 +75,7 @@ module Calendar
       scope :search_import, -> { includes(:categories, :i18ns, :user) }
 
       def self.perform_search(term, opts={})
-        locale = I18n.locale.to_s.downcase.gsub('-', '')
+        locale = Weby::ElasticQueryHelper.search_locale
         search_type = opts.has_key?(:search_type) ? opts[:search_type].to_i : 1
         fields = ["name_#{locale}", "name_#{locale}.raw", "place_#{locale}", "information_#{locale}", "user_name"]
         # 0 = "termo1 termo2"
@@ -113,7 +114,7 @@ module Calendar
         }
 
         permitted_sort = {
-          'calendar_events.id':    '_id',
+          'calendar_events.id':    'id',
           'calendar_events.created_at': 'created_at',
           'calendar_events.updated_at': 'updated_at',
           'calendar_events.begin_at': 'begin_at',
@@ -121,8 +122,8 @@ module Calendar
           'calendar_events.name': "name_#{locale}"
         }
 
-        if opts[:sort] && permitted_sort.keys.include?(opts[:sort].to_sym)
-          body[:sort] = [{permitted_sort[opts[:sort].to_sym] => opts[:sort_direction]}]
+        if (sort_clause = Weby::ElasticQueryHelper.sort_clause(opts, permitted_sort))
+          body[:sort] = sort_clause
         end
 
         if opts[:filter]
@@ -139,7 +140,7 @@ module Calendar
           end
         end
 
-        self.search({
+        Weby::ElasticQueryHelper.execute_search(self, {
           body: body,
           includes: [:categories, :i18ns, :user],
           #scope_results: ->(r) { r.joins(:news) },
@@ -160,6 +161,7 @@ module Calendar
       i18n_es = i18n_in('es')
       i18n_fr = i18n_in('fr')
       {
+        id: id,
         site_id: site_id,
         name_ptbr: i18n_ptbr&.name,
         place_ptbr: i18n_ptbr&.place,

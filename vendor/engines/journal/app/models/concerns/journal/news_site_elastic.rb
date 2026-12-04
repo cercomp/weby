@@ -79,7 +79,7 @@ module Journal
       scope :search_import, -> { includes(:categories, {news: [:i18ns, :user]}) }
 
       def self.perform_search(term, opts={})
-        locale = I18n.locale.to_s.downcase.gsub('-', '')
+        locale = Weby::ElasticQueryHelper.search_locale
         search_type = opts.has_key?(:search_type) ? opts[:search_type].to_i : 1
         fields = ["title_#{locale}", "title_#{locale}.raw", "summary_#{locale}", "text_#{locale}", "user_name"]
         # 0 = "termo1 termo2"
@@ -124,8 +124,8 @@ module Journal
           'journal_news.title': "title_#{locale}"
         }
 
-        if opts[:sort] && permitted_sort.keys.include?(opts[:sort].to_sym)
-          body[:sort] = [{permitted_sort[opts[:sort].to_sym] => opts[:sort_direction]}]
+        if (sort_clause = Weby::ElasticQueryHelper.sort_clause(opts, permitted_sort))
+          body[:sort] = sort_clause
         end
 
         if opts[:filter]
@@ -142,7 +142,7 @@ module Journal
           end
         end
 
-        self.search({
+        Weby::ElasticQueryHelper.execute_search(self, {
           body: body,
           includes: [:categories, {news: :i18ns}],
           scope_results: ->(r) { r.joins(:news) },

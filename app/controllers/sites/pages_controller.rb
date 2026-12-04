@@ -18,7 +18,7 @@ class Sites::PagesController < ApplicationController
   end
 
   def show
-    raise ActiveRecord::RecordNotFound if !@page.publish && @page.user != current_user
+    raise ActiveRecord::RecordNotFound if @page.nil? || (!@page.publish && @page.user != current_user)
     if request.path != site_page_path(@page)
       redirect_to site_page_path(@page), status: :moved_permanently
       return

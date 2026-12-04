@@ -44,6 +44,10 @@ describe Sites::PagesController do
       draft = create(:page, site: site, user: user, publish: false)
       expect { get :show, params: { id: draft.to_param } }.to raise_error(ActiveRecord::RecordNotFound)
     end
+
+    it "raises RecordNotFound when page slug does not exist" do
+      expect { get :show, params: { id: 'pagina-inexistente-slug' } }.to raise_error(ActiveRecord::RecordNotFound)
+    end
   end
 
   describe "GET #redirect" do
