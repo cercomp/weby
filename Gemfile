@@ -13,6 +13,7 @@ gem 'pg', '~> 1.5'
 gem 'redis', '~> 4.2'
 gem 'hiredis', '~> 0.6.3'
 gem 'connection_pool', '~> 2.4'
+gem 'sidekiq', '~> 7.3'
 
 gem 'bootsnap', '~> 1.18', require: false
 

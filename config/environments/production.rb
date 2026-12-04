@@ -117,8 +117,8 @@ Rails.application.configure do
     config.cache_store = :file_store, Rails.root.join('tmp/cache')
   end
 
-  # Use a real queuing backend for Active Job (and separate queues per environment)
-  # config.active_job.queue_adapter     = :resque
+  # Use a real queuing backend for Active Job
+  config.active_job.queue_adapter = ENV['REDIS_URL'].present? ? :sidekiq : :async
   # config.active_job.queue_name_prefix = "weby_#{Rails.env}"
 
   config.action_mailer.perform_caching = false

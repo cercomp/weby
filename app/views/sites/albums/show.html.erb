@@ -26,8 +26,18 @@
         <span class="album-badge"><%= fa_icon('camera') %> <%= t('.photos', count: @album.photos_count.to_i) %></span>
         <span class="album-badge"><%= fa_icon('eye') %> <%= t('.views', count: @album.view_count.to_i) %></span>
         <% if @album.album_photos.any? %>
-          <%= link_to generate_site_album_path(@album.slug), rel: 'nofollow', class: 'album-badge album-download-btn', title: t('.download_all', default: 'Baixar álbum completo (.zip)') do %>
-            <%= fa_icon('download') %> <%= t('.download_all_short', default: 'Baixar Álbum') %>
+          <%= button_tag type: 'button',
+                         class: 'album-badge album-download-btn',
+                         title: t('.download_all', default: 'Baixar álbum completo (.zip)'),
+                         data: {
+                           prepare_url: prepare_download_site_album_path(@album.slug),
+                           status_url: download_status_site_album_path(@album.slug),
+                           idle_label: t('.download_all_short', default: 'Baixar Álbum'),
+                           preparing_label: t('.preparing_zip', default: 'Preparando ZIP...'),
+                           ready_label: t('.download_ready', default: 'Download iniciado!'),
+                           error_label: t('.download_error', default: 'Erro ao preparar ZIP. Tentar novamente')
+                         } do %>
+            <%= fa_icon('download') %> <span class="album-download-label"><%= t('.download_all_short', default: 'Baixar Álbum') %></span>
           <% end %>
         <% end %>
       </div>

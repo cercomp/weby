@@ -1,4 +1,18 @@
 version: '3.4'
+
+x-weby-common: &weby_common
+  image: ${CI_REGISTRY_IMAGE:-registry.cercomp.ufg.br/sysadmin/weby}/${CI_PROJECT_ENV:-weby_develop}:latest
+  restart: always
+  depends_on:
+    - redis
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  env_file:
+    - .env
+  environment: &weby_common_env
+    REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    RAILS_LOG_TO_STDOUT: "true"
+
 services:
   redis:
     image: redis:7-alpine
@@ -9,10 +23,7 @@ services:
     command: redis-server --appendonly yes
 
   weby:
-    image: ${CI_REGISTRY_IMAGE:-registry.cercomp.ufg.br/sysadmin/weby}/${CI_PROJECT_ENV:-weby_develop}:latest
-    restart: always
-    depends_on:
-      - redis
+    <<: *weby_common
     deploy:
       replicas: ${APP_REPLICAS:-1}
     build:
@@ -34,13 +45,6 @@ services:
       - "${APP_PORT_RANGE:-${APP_PORT:-3000}}:3000"
     volumes:
       - weby_ssl:/etc/weby/ssl
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-    env_file:
-      - .env
-    environment:
-      - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
-      - RAILS_LOG_TO_STDOUT=true
     healthcheck:
       test:
         [
@@ -55,6 +59,27 @@ services:
       timeout: 3s
       retries: 12
       start_period: 15s
+
+  worker:
+    <<: *weby_common
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
+    environment:
+      <<: *weby_common_env
+      PUMA_SSL_ENABLED: "false"
+    command: ["/opt/weby/docker/entrypoint.sh", "bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "ruby",
+          "-e",
+          "exit(Dir.glob('/proc/[0-9]*/cmdline').any? { |f| File.read(f).include?('sidekiq') } ? 0 : 1)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   redis_data:

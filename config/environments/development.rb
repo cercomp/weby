@@ -76,6 +76,8 @@ Rails.application.configure do
 
   AssetSync.config.enabled = false
 
+  config.active_job.queue_adapter = ENV['REDIS_URL'].present? ? :sidekiq : :async
+
   config.after_initialize do
     Bullet.enable = true
     #Bullet.alert = true

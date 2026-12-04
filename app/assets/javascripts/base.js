@@ -903,4 +903,80 @@ $(document).ready(function(){
 
     WEBY.openGooglePhotosViewer(photos, clickedIdx);
   });
+
+  // Async album ZIP download trigger and status polling
+  $(document).on('click', '.album-download-btn', function(e){
+    e.preventDefault();
+    var $btn = $(this);
+    if ($btn.prop('disabled') || $btn.hasClass('is-loading')) return;
+
+    var prepareUrl = $btn.data('prepareUrl');
+    var statusUrl = $btn.data('statusUrl');
+    if (!prepareUrl || !statusUrl) return;
+
+    var idleLabel = $btn.data('idleLabel') || 'Baixar Álbum';
+    var preparingLabel = $btn.data('preparingLabel') || 'Preparando ZIP...';
+    var readyLabel = $btn.data('readyLabel') || 'Download iniciado!';
+    var errorLabel = $btn.data('errorLabel') || 'Erro ao preparar ZIP. Tentar novamente';
+    var csrfToken = $('meta[name="csrf-token"]').attr('content');
+    var pollAttempts = 0;
+    var maxPollAttempts = 90;
+
+    function setBtnState(loading, iconClass, labelText) {
+      $btn.prop('disabled', loading).toggleClass('is-loading', loading);
+      $btn.find('i.fa').attr('class', 'fa ' + iconClass);
+      $btn.find('.album-download-label').text(labelText);
+    }
+
+    function finishReady(downloadUrl) {
+      setBtnState(false, 'fa-check', readyLabel);
+      window.location.assign(downloadUrl);
+      setTimeout(function(){
+        setBtnState(false, 'fa-download', idleLabel);
+      }, 2500);
+    }
+
+    function failState() {
+      setBtnState(false, 'fa-exclamation-triangle', errorLabel);
+    }
+
+    function pollStatus() {
+      pollAttempts += 1;
+      if (pollAttempts > maxPollAttempts) {
+        failState();
+        return;
+      }
+
+      $.ajax({
+        url: statusUrl,
+        type: 'GET',
+        dataType: 'json'
+      }).done(function(res){
+        if (res && res.status === 'ready' && res.download_url) {
+          finishReady(res.download_url);
+        } else if (res && res.status === 'failed') {
+          failState();
+        } else {
+          setTimeout(pollStatus, 2000);
+        }
+      }).fail(failState);
+    }
+
+    setBtnState(true, 'fa-spinner fa-spin', preparingLabel);
+
+    $.ajax({
+      url: prepareUrl,
+      type: 'POST',
+      dataType: 'json',
+      headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {}
+    }).done(function(res){
+      if (res && res.status === 'ready' && res.download_url) {
+        finishReady(res.download_url);
+      } else if (res && res.status === 'failed') {
+        failState();
+      } else {
+        setTimeout(pollStatus, 1500);
+      }
+    }).fail(failState);
+  });
 });

@@ -5,7 +5,7 @@ class Sites::AlbumsController < ApplicationController
 
   helper_method :sort_column
   before_action :check_current_site, :load_extension
-  before_action :find_album, :ensure_album_visible!, only: [:show, :generate]
+  before_action :find_album, :ensure_album_visible!, only: [:show, :generate, :prepare_download, :download_status]
 
   respond_to :html, :js, :json
 
@@ -72,52 +72,38 @@ class Sites::AlbumsController < ApplicationController
   end
 
   def generate
-    if bot_or_crawler_request?
-      return head :forbidden
-    end
+    return head :forbidden if bot_or_crawler_request?
 
-    require 'zip/zip'
-    require 'find'
-    require 'fileutils'
-    require 'tmpdir'
-
-    dir = Dir.mktmpdir("album_#{@album.id}_")
-    zipname = "album_#{@album.title.parameterize}_#{Time.now.strftime('%d-%m-%Y')}.zip"
-    zip_dir = File.join(dir, zipname)
-    streaming_assigned = false
-
-    begin
-      Zip::ZipFile.open(zip_dir, Zip::ZipFile::CREATE) do |zipfile|
-        read_files_for_zip(current_site).each do |file, entry_path|
-          begin
-            if file.is_a?(String)
-              zipfile.add(entry_path, file) if entry_path
-            elsif file.is_a?(Aws::S3::Object)
-              zipfile.get_output_stream(entry_path) do |f|
-                f.write(file.get.body.read)
-              end
-            end
-          rescue Zip::ZipEntryExistsError
-          end
-        end
+    service = album_zip_service
+    if service.cached_ready?
+      if service.s3_configured?
+        return redirect_to(service.presigned_download_url, allow_other_host: true)
       end
 
-      headers['Content-Type'] = 'application/zip'
-      headers['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: zipname)
-      headers['Content-Length'] = File.size(zip_dir).to_s if File.exist?(zip_dir)
-      self.response_body = Enumerator.new do |yielder|
-        File.open(zip_dir, 'rb') do |f|
-          while (chunk = f.read(64.kilobytes))
-            yielder << chunk
-          end
-        end
-      ensure
-        FileUtils.rm_rf(dir)
-      end
-      streaming_assigned = true
-    ensure
-      FileUtils.rm_rf(dir) unless streaming_assigned
+      return send_file(
+        service.local_cache_path,
+        filename: service.zip_filename,
+        type: 'application/zip',
+        disposition: 'attachment'
+      )
     end
+
+    stream_generated_zip(service)
+  end
+
+  def prepare_download
+    return head :forbidden if bot_or_crawler_request?
+    return render json: { status: 'empty', error: 'album_empty' }, status: :unprocessable_entity if @album.album_photos.none?
+
+    result = album_zip_service.enqueue_if_needed!
+    render json: download_status_payload(result[:status])
+  end
+
+  def download_status
+    return head :forbidden if bot_or_crawler_request?
+
+    result = album_zip_service.status
+    render json: download_status_payload(result[:status], error: result[:error])
   end
 
   private
@@ -146,41 +132,54 @@ class Sites::AlbumsController < ApplicationController
     end
   end
 
-  def read_files_for_zip site
-    if ENV['STORAGE_HOST_ALBUM'].present?
-      s3 = Aws::S3::Resource.new(
-        credentials: Aws::Credentials.new(ENV['STORAGE_ACCESS_KEY_ALBUM'], ENV['STORAGE_ACCESS_SECRET_ALBUM']),
-        region: 'us-east-1',
-        endpoint: "https://#{ENV['STORAGE_HOST_ALBUM']}",
-        force_path_style: true
-      )
-      bucket = s3.bucket(ENV['STORAGE_BUCKET_ALBUM'])
-      prefix = "up/#{site.id}/albums/#{@album.id}/o"
-      bucket.objects(prefix: prefix).map do |obj|
-        file = bucket.object(obj.key)
-        [file, obj.key.gsub(prefix, 'album/')]
-      end
-    elsif ENV['STORAGE_HOST'].present?
-      s3 = Aws::S3::Resource.new(
-        credentials: Aws::Credentials.new(ENV['STORAGE_ACCESS_KEY'], ENV['STORAGE_ACCESS_SECRET']),
-        region: 'us-east-1',
-        endpoint: "https://#{ENV['STORAGE_HOST']}",
-        force_path_style: true
-      )
-      bucket = s3.bucket(ENV['STORAGE_BUCKET'])
-      prefix = "up/#{site.id}/albums/#{@album.id}/o"
-      bucket.objects(prefix: prefix).map do |obj|
-        file = bucket.object(obj.key)
-        [file, obj.key.gsub(prefix, 'album/')]
-      end
-    else
-      repository = "public/up/#{site.id}/albums/#{@album.id}/o"
-      Find.find(repository).map do |path|
-        Find.prune if File.basename(path)[0] == '.'
-        dest = /#{repository}\/(\w.*)/.match(path)
-        [path, dest ? "album/#{dest[1]}" : nil]
-      end
+  def album_zip_service
+    @album_zip_service ||= Weby::AlbumZipService.new(@album)
+  end
+
+  def download_status_payload(status, error: nil)
+    payload = { status: status }
+    if status == 'ready'
+      payload[:download_url] = album_zip_service.s3_configured? ? album_zip_service.presigned_download_url : generate_site_album_path(@album.slug)
+    elsif error.present?
+      payload[:error] = error
     end
+    payload
+  end
+
+  def stream_generated_zip(service)
+    require 'zip/zip'
+    require 'tmpdir'
+
+    dir = Dir.mktmpdir("album_#{@album.id}_")
+    zipname = service.zip_filename
+    zip_dir = File.join(dir, zipname)
+    streaming_assigned = false
+
+    begin
+      Zip::ZipFile.open(zip_dir, Zip::ZipFile::CREATE) do |zipfile|
+        service.write_entries_to_zip(zipfile, read_files_for_zip(current_site))
+      end
+
+      headers['Content-Type'] = 'application/zip'
+      headers['Content-Disposition'] = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: zipname)
+      headers['Content-Length'] = File.size(zip_dir).to_s if File.exist?(zip_dir)
+      self.response_body = Enumerator.new do |yielder|
+        File.open(zip_dir, 'rb') do |f|
+          while (chunk = f.read(64.kilobytes))
+            yielder << chunk
+          end
+        end
+      ensure
+        FileUtils.rm_rf(dir)
+      end
+      streaming_assigned = true
+    ensure
+      FileUtils.rm_rf(dir) unless streaming_assigned
+    end
+  end
+
+  def read_files_for_zip(_site = current_site)
+    album_zip_service.source_entries
   end
 
   def load_extension
