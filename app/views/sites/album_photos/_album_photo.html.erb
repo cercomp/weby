@@ -1,10 +1,38 @@
-<div class="photo-viewer-overlay google-photos-viewer" role="dialog" aria-modal="true">
+<div class="photo-viewer-overlay unsplash-viewer" role="dialog" aria-modal="true">
   <% if @all_photos_json.present? %>
     <script type="application/json" class="album-photos-manifest">
       <%= raw @all_photos_json.to_json %>
     </script>
   <% end %>
   <div class="photo-viewer-backdrop"></div>
+  <button type="button" class="viewer-outside-close close" title="<%= t('close', default: 'Fechar') %>" aria-label="Fechar">
+    <%= fa_icon('times') %>
+  </button>
+
+  <div class="ctrl ctrl-prev <%= 'disabled' if @current_photo_index == 1 %>">
+    <% if @album_photo.prev_photo %>
+      <%= link_to site_album_album_photo_path(@album_photo.album.slug, @album_photo.prev_photo), class: 'nav-arrow nav-prev', remote: true, title: t('.previous', default: 'Anterior') do %>
+        <%= fa_icon('chevron-left') %>
+      <% end %>
+    <% else %>
+      <a href="#" class="nav-arrow nav-prev disabled" title="<%= t('.previous', default: 'Anterior') %>">
+        <%= fa_icon('chevron-left') %>
+      </a>
+    <% end %>
+  </div>
+
+  <div class="ctrl ctrl-next <%= 'disabled' if @current_photo_index == @total_photos %>">
+    <% if @album_photo.next_photo %>
+      <%= link_to site_album_album_photo_path(@album_photo.album.slug, @album_photo.next_photo), class: 'nav-arrow nav-next', remote: true, title: t('.next', default: 'Próxima') do %>
+        <%= fa_icon('chevron-right') %>
+      <% end %>
+    <% else %>
+      <a href="#" class="nav-arrow nav-next disabled" title="<%= t('.next', default: 'Próxima') %>">
+        <%= fa_icon('chevron-right') %>
+      </a>
+    <% end %>
+  </div>
+
   <div class="photo-viewer">
     <div class="photo-viewer-header">
       <div class="photo-viewer-meta">
@@ -22,72 +50,43 @@
         <button type="button" class="action-btn zoom-btn" title="<%= t('.zoom', default: 'Ampliar / Reduzir') %>" aria-label="Ampliar">
           <%= fa_icon('search-plus') %>
         </button>
-        <%= link_to download_site_album_album_photo_path(@album.slug, @album_photo), class: 'action-btn download-btn', title: t('.download', default: 'Baixar imagem') do %>
-          <%= fa_icon('download') %>
+        <%= link_to download_site_album_album_photo_path(@album.slug, @album_photo), class: 'action-btn download-btn', title: t('.download', default: 'Baixar imagem original'), download: '' do %>
+          <%= fa_icon('download') %> <span class="download-text"><%= t('.download_short', default: 'Baixar') %></span>
         <% end %>
         <button type="button" class="action-btn close-btn close" title="<%= t('close', default: 'Fechar') %>" aria-label="Fechar">
           <%= fa_icon('times') %>
         </button>
       </div>
     </div>
+
     <div class="photo-viewer-content">
-      <div class="ctrl ctrl-prev <%= 'disabled' if @current_photo_index == 1 %>">
-        <% if @album_photo.prev_photo %>
-          <%= link_to site_album_album_photo_path(@album_photo.album.slug, @album_photo.prev_photo), class: 'nav-arrow nav-prev', remote: true, title: t('.previous', default: 'Anterior') do %>
-            <%= fa_icon('chevron-left') %>
-          <% end %>
-        <% else %>
-          <a href="#" class="nav-arrow nav-prev disabled" title="<%= t('.previous', default: 'Anterior') %>">
-            <%= fa_icon('chevron-left') %>
-          </a>
-        <% end %>
-      </div>
-      <div class="photo-cube-stage photo-viewer-photo"
+      <div class="photo-stage photo-viewer-photo"
            data-full-url="<%= @album_photo.image.url(:o) %>"
            data-photo-id="<%= @album_photo.id %>"
            data-prev-url="<%= site_album_album_photo_path(@album_photo.album.slug, @album_photo.prev_photo) if @album_photo.prev_photo %>"
            data-next-url="<%= site_album_album_photo_path(@album_photo.album.slug, @album_photo.next_photo) if @album_photo.next_photo %>">
-        <div class="photo-cube-viewport">
-          <div class="photo-cube-face face-active">
-            <%= image_tag @album_photo.image.url(:o), alt: @album_photo.description.presence || @album.title, class: "viewer-img", draggable: false %>
-            <div class="cube-face-shadow"></div>
-          </div>
-          <div class="photo-cube-face face-incoming" style="display: none;">
-            <img class="viewer-img-incoming" src="" alt="" draggable="false" />
-            <div class="cube-face-shadow"></div>
-          </div>
+        <div class="photo-stage-frame">
+          <%= image_tag @album_photo.image.url(:o), alt: @album_photo.description.presence || @album.title, class: "viewer-img", draggable: false %>
         </div>
-      </div>
-      <div class="ctrl ctrl-next <%= 'disabled' if @current_photo_index == @total_photos %>">
-        <% if @album_photo.next_photo %>
-          <%= link_to site_album_album_photo_path(@album_photo.album.slug, @album_photo.next_photo), class: 'nav-arrow nav-next', remote: true, title: t('.next', default: 'Próxima') do %>
-            <%= fa_icon('chevron-right') %>
-          <% end %>
-        <% else %>
-          <a href="#" class="nav-arrow nav-next disabled" title="<%= t('.next', default: 'Próxima') %>">
-            <%= fa_icon('chevron-right') %>
-          </a>
-        <% end %>
       </div>
     </div>
-    <% if @album_photo.description.present? || @album.category_list.any? || @album_photo.view_count.to_i > 0 %>
-      <div class="photo-viewer-caption">
-        <% if @album_photo.description.present? %>
-          <div class="caption-description"><%= @album_photo.description %></div>
-        <% end %>
-        <div class="caption-footer">
-          <% if @album.category_list.any? %>
-            <div class="caption-categories">
-              <% @album.category_list.each do |category| %>
-                <span class="cat-pill"><%= category %></span>
-              <% end %>
-            </div>
+
+    <div class="photo-viewer-caption">
+      <% if @album_photo.description.present? %>
+        <div class="caption-description"><%= @album_photo.description %></div>
+      <% else %>
+        <div class="caption-description" style="display:none;"></div>
+      <% end %>
+      <div class="caption-footer">
+        <div class="caption-categories">
+          <% @album.category_list.each do |category| %>
+            <span class="cat-pill"><%= category %></span>
           <% end %>
-          <div class="caption-views">
-            <%= fa_icon('eye') %> <%= t('.views', count: @album_photo.view_count.to_i) %>
-          </div>
+        </div>
+        <div class="caption-views">
+          <%= fa_icon('eye') %> <span class="views-count"><%= @album_photo.view_count.to_i %></span>
         </div>
       </div>
-    <% end %>
+    </div>
   </div>
 </div>

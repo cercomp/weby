@@ -62,71 +62,42 @@ WEBY.applyContrast = function(){
 
 WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
   var $overlay = $(elem);
-  var $photoStage = $overlay.find('.photo-viewer-content');
-  var $stage = $overlay.find('.photo-cube-stage, .photo-viewer-photo');
-  var $viewport = $stage.find('.photo-cube-viewport');
-  var $faceActive = $stage.find('.photo-cube-face.face-active');
-  var $faceIncoming = $stage.find('.photo-cube-face.face-incoming');
-  var $header = $overlay.find('.photo-viewer-header');
-  var $caption = $overlay.find('.photo-viewer-caption');
+  var $stage = $overlay.find('.photo-stage, .photo-viewer-photo');
+  var $frame = $stage.find('.photo-stage-frame');
   var $backdrop = $overlay.find('.photo-viewer-backdrop');
   var $counter = $overlay.find('.photo-counter-badge');
   var $title = $overlay.find('.photo-album-title');
   var $downloadBtn = $overlay.find('.download-btn');
   var $zoomBtn = $overlay.find('.zoom-btn');
+  var $caption = $overlay.find('.photo-viewer-caption');
 
-  // Garante que o container possua a estrutura de cubo 3D
-  if (!$viewport.length) {
+  if (!$frame.length) {
     var $existingImg = $stage.find('img');
     var existingSrc = $existingImg.attr('src') || '';
     var existingAlt = $existingImg.attr('alt') || '';
-    $stage.addClass('photo-cube-stage').empty().append([
-      '<div class="photo-cube-viewport">',
-        '<div class="photo-cube-face face-active">',
-          '<img class="viewer-img" src="' + existingSrc + '" alt="' + existingAlt + '" draggable="false" />',
-          '<div class="cube-face-shadow"></div>',
-        '</div>',
-        '<div class="photo-cube-face face-incoming" style="display: none;">',
-          '<img class="viewer-img-incoming" src="" alt="" draggable="false" />',
-          '<div class="cube-face-shadow"></div>',
-        '</div>',
+    $stage.empty().append(
+      '<div class="photo-stage-frame">' +
+        '<img class="viewer-img" src="' + existingSrc + '" alt="' + $('<div>').text(existingAlt).html() + '" draggable="false" />' +
       '</div>'
-    ].join(''));
-    $viewport = $stage.find('.photo-cube-viewport');
-    $faceActive = $stage.find('.photo-cube-face.face-active');
-    $faceIncoming = $stage.find('.photo-cube-face.face-incoming');
+    );
+    $frame = $stage.find('.photo-stage-frame');
   }
 
-  var $img = $faceActive.find('img');
+  var $img = $frame.find('img.viewer-img');
 
-  // 1. Obter a coleção completa de todas as fotos do álbum para navegação irrestrita
   var photos = photosData || null;
-
   if (!photos) {
-    // Tenta ler do manifesto geral do álbum na página
     var $manifest = $('#album-all-photos-data');
     if ($manifest.length && $manifest.text().trim() !== '') {
-      try {
-        photos = JSON.parse($manifest.text());
-      } catch(e) {
-        photos = null;
-      }
+      try { photos = JSON.parse($manifest.text()); } catch(e) { photos = null; }
     }
   }
-
   if (!photos) {
-    // Tenta ler do manifesto embutido no elemento do viewer
     var $overlayManifest = $overlay.find('.album-photos-manifest');
     if ($overlayManifest.length && $overlayManifest.text().trim() !== '') {
-      try {
-        photos = JSON.parse($overlayManifest.text());
-      } catch(e) {
-        photos = null;
-      }
+      try { photos = JSON.parse($overlayManifest.text()); } catch(e) { photos = null; }
     }
   }
-
-  // Fallback: extrai da grade da página atual se não houver manifesto
   if (!photos && $('.modern-photos-grid .photo-card-link').length > 0) {
     photos = [];
     $('.modern-photos-grid .photo-card-link').each(function(){
@@ -157,19 +128,17 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
   }
 
   var isZoomed = false;
-  var zoomScale = 2.2;
+  var zoomScale = 2.1;
+  var panX = 0, panY = 0;
+  var startPanX = 0, startPanY = 0;
   var isDragging = false;
+  var didMove = false;
   var startX = 0, startY = 0;
-  var currentX = 0, currentY = 0;
   var deltaX = 0, deltaY = 0;
   var startTime = 0;
   var swipeDirection = null;
   var isClosing = false;
   var isAnimating = false;
-  var lastTapTime = 0;
-  var panX = 0, panY = 0;
-  var startPanX = 0, startPanY = 0;
-  var dragIncomingPrepared = null;
 
   function resetZoom() {
     isZoomed = false;
@@ -177,59 +146,41 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
     panY = 0;
     $zoomBtn.html('<i class="fa fa-search-plus"></i>').attr('title', 'Ampliar');
     $stage.removeClass('is-zoomed');
-    $faceActive.find('img').css({
-      transition: 'transform 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
-      transform: 'translate3d(0, 0, 0) scale(1)',
-      cursor: ''
+    $img.css({
+      transition: 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1)',
+      transform: 'translate3d(0, 0, 0) scale(1)'
     });
   }
 
   function toggleZoom() {
     isZoomed = !isZoomed;
-    var $activeImg = $faceActive.find('img');
     if (isZoomed) {
       $zoomBtn.html('<i class="fa fa-search-minus"></i>').attr('title', 'Reduzir');
       $stage.addClass('is-zoomed');
       panX = 0;
       panY = 0;
-      $activeImg.css({
-        transition: 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
-        transform: 'translate3d(0, 0, 0) scale(' + zoomScale + ')',
-        cursor: 'grab'
+      $img.css({
+        transition: 'transform 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
+        transform: 'translate3d(0, 0, 0) scale(' + zoomScale + ')'
       });
     } else {
       resetZoom();
     }
   }
 
-  function toggleChrome() {
-    $overlay.toggleClass('chrome-hidden');
-  }
-
   function preloadAdjacent(idx) {
     if (!photos) return;
-    if (photos[idx + 1]) {
-      new Image().src = photos[idx + 1].previewUrl || photos[idx + 1].fullUrl;
-    }
-    if (photos[idx - 1]) {
-      new Image().src = photos[idx - 1].previewUrl || photos[idx - 1].fullUrl;
-    }
+    if (photos[idx + 1]) new Image().src = photos[idx + 1].previewUrl || photos[idx + 1].fullUrl;
+    if (photos[idx - 1]) new Image().src = photos[idx - 1].previewUrl || photos[idx - 1].fullUrl;
   }
 
   function updateMeta(idx) {
     if (!photos || photos.length === 0) return;
     var photo = photos[idx];
 
-    // Atualiza contador: "1 / 150", "25 / 150", etc.
-    if ($counter.length) {
-      $counter.text((idx + 1) + ' / ' + photos.length);
-    }
-    if (photo.title && $title.length) {
-      $title.text(photo.title);
-    }
-    if (photo.downloadUrl && $downloadBtn.length) {
-      $downloadBtn.attr('href', photo.downloadUrl);
-    }
+    if ($counter.length) $counter.text((idx + 1) + ' / ' + photos.length);
+    if (photo.title && $title.length) $title.text(photo.title);
+    if (photo.downloadUrl && $downloadBtn.length) $downloadBtn.attr('href', photo.downloadUrl);
 
     if ($caption.length) {
       var $desc = $caption.find('.caption-description');
@@ -240,9 +191,9 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
         $desc.hide();
       }
 
-      var $views = $caption.find('.views-count, .caption-views');
+      var $views = $caption.find('.views-count');
       if (photo.views !== undefined && $views.length) {
-        $views.html('<i class="fa fa-eye"></i> ' + photo.views);
+        $views.text(photo.views);
       }
 
       var $cats = $caption.find('.caption-categories');
@@ -256,157 +207,14 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
       }
     }
 
-    // Controle de setas de navegação (continua até a última foto do álbum)
-    if (idx === 0) {
-      $overlay.find('.ctrl-prev').addClass('disabled').css('opacity', '0.25');
-    } else {
-      $overlay.find('.ctrl-prev').removeClass('disabled').css('opacity', '');
-    }
-
-    if (idx === photos.length - 1) {
-      $overlay.find('.ctrl-next').addClass('disabled').css('opacity', '0.25');
-    } else {
-      $overlay.find('.ctrl-next').removeClass('disabled').css('opacity', '');
-    }
+    $overlay.find('.ctrl-prev').toggleClass('disabled', idx === 0);
+    $overlay.find('.ctrl-next').toggleClass('disabled', idx === photos.length - 1);
   }
 
-  // --- Transição em Cubo 3D Estilizado ---
-  function rotateCube(targetIdx, direction) {
-    if (!photos || photos.length === 0) return;
-    if (isAnimating || targetIdx === currentIndex) return;
-    if (targetIdx < 0 || targetIdx >= photos.length) return;
-
-    resetZoom();
-    isAnimating = true;
-
-    currentIndex = targetIdx;
-    var nextPhoto = photos[currentIndex];
-
-    updateMeta(currentIndex);
-
-    var stageWidth = $stage.width() || window.innerWidth;
-    var depth = Math.round(stageWidth / 2);
-
-    var $incomingImg = $faceIncoming.find('img');
-    $incomingImg.attr('src', nextPhoto.previewUrl || nextPhoto.fullUrl);
-    $incomingImg.attr('alt', nextPhoto.description || nextPhoto.title || '');
-
-    if (nextPhoto.fullUrl && nextPhoto.fullUrl !== nextPhoto.previewUrl) {
-      var highRes = new Image();
-      highRes.onload = function() {
-        if (currentIndex === targetIdx) $incomingImg.attr('src', nextPhoto.fullUrl);
-      };
-      highRes.src = nextPhoto.fullUrl;
-    }
-
-    var startActiveAngle = 0;
-    var endActiveAngle = (direction === 'next') ? -90 : 90;
-    var startIncomingAngle = (direction === 'next') ? 90 : -90;
-    var endIncomingAngle = 0;
-
-    // Posiciona as faces no espaço tridimensional com ponto de rotação (pivô) no centro do cubo
-    $faceActive.css({
-      transition: 'none',
-      transformOrigin: '50% 50% -' + depth + 'px',
-      transform: 'rotateY(' + startActiveAngle + 'deg)',
-      zIndex: 2,
-      display: 'flex'
-    });
-    $faceActive.find('.cube-face-shadow').css({
-      transition: 'none',
-      opacity: 0
-    });
-
-    $faceIncoming.css({
-      transition: 'none',
-      transformOrigin: '50% 50% -' + depth + 'px',
-      transform: 'rotateY(' + startIncomingAngle + 'deg)',
-      zIndex: 1,
-      display: 'flex'
-    });
-    $faceIncoming.find('.cube-face-shadow').css({
-      transition: 'none',
-      opacity: 0.75
-    });
-
-    // Força reflow do navegador para engajar animação de cubo 3D
-    if ($faceIncoming[0]) $faceIncoming[0].offsetHeight;
-
-    var animDuration = '420ms';
-    var animEasing = 'cubic-bezier(0.25, 1, 0.4, 1)';
-
-    $faceActive.css({
-      transition: 'transform ' + animDuration + ' ' + animEasing,
-      transform: 'rotateY(' + endActiveAngle + 'deg)'
-    });
-    $faceActive.find('.cube-face-shadow').css({
-      transition: 'opacity ' + animDuration + ' ' + animEasing,
-      opacity: 0.75
-    });
-
-    $faceIncoming.css({
-      transition: 'transform ' + animDuration + ' ' + animEasing,
-      transform: 'rotateY(' + endIncomingAngle + 'deg)'
-    });
-    $faceIncoming.find('.cube-face-shadow').css({
-      transition: 'opacity ' + animDuration + ' ' + animEasing,
-      opacity: 0
-    });
-
-    setTimeout(function(){
-      // Inverte referências das faces para o próximo ciclo
-      var $temp = $faceActive;
-      $faceActive = $faceIncoming;
-      $faceIncoming = $temp;
-      $img = $faceActive.find('img');
-
-      $faceActive.removeClass('face-incoming').addClass('face-active').css({
-        transition: 'none',
-        transformOrigin: '50% 50% -' + depth + 'px',
-        transform: 'rotateY(0deg)',
-        zIndex: 2
-      });
-      $faceIncoming.removeClass('face-active').addClass('face-incoming').css({
-        transition: 'none',
-        display: 'none',
-        zIndex: 1
-      });
-
-      isAnimating = false;
-      preloadAdjacent(currentIndex);
-    }, 440);
-  }
-
-  function initSlide(idx) {
-    if (!photos || photos.length === 0) return;
-    if (idx < 0) idx = 0;
-    if (idx >= photos.length) idx = photos.length - 1;
-    currentIndex = idx;
+  function loadImageForIndex(idx) {
     var photo = photos[idx];
-
-    updateMeta(currentIndex);
-
-    var stageWidth = $stage.width() || window.innerWidth;
-    var depth = Math.round(stageWidth / 2);
-
-    $img = $faceActive.find('img');
     $img.attr('src', photo.previewUrl || photo.fullUrl);
     $img.attr('alt', photo.description || photo.title || '');
-
-    $faceActive.css({
-      transition: 'none',
-      transformOrigin: '50% 50% -' + depth + 'px',
-      transform: 'rotateY(0deg)',
-      display: 'flex',
-      zIndex: 2
-    });
-    $faceActive.find('.cube-face-shadow').css({ opacity: 0 });
-
-    $faceIncoming.css({
-      display: 'none',
-      zIndex: 1
-    });
-
     if (photo.fullUrl && photo.fullUrl !== photo.previewUrl) {
       var highRes = new Image();
       highRes.onload = function(){
@@ -414,45 +222,68 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
       };
       highRes.src = photo.fullUrl;
     }
-
-    preloadAdjacent(currentIndex);
+    preloadAdjacent(idx);
   }
 
-  function closeViewer(flyDirection) {
-    if (isClosing) return;
-    isClosing = true;
-    $(document).off('keydown.photoViewer');
+  function transitionTo(targetIdx, direction) {
+    if (!photos || photos.length === 0) return;
+    if (isAnimating || targetIdx === currentIndex) return;
+    if (targetIdx < 0 || targetIdx >= photos.length) return;
 
-    var flyY = flyDirection === 'down' ? '70vh' : (flyDirection === 'up' ? '-70vh' : '0');
-    var flyScale = flyDirection ? 0.75 : 0.94;
+    resetZoom();
+    isAnimating = true;
+    currentIndex = targetIdx;
+    updateMeta(currentIndex);
 
-    $faceActive.css({
-      transition: 'transform 0.22s ease-in, opacity 0.22s ease-in',
-      transform: 'translate3d(0, ' + flyY + ', 0) scale(' + flyScale + ')',
+    var outOffset = (direction === 'next') ? '-24px' : '24px';
+    var inOffset = (direction === 'next') ? '24px' : '-24px';
+
+    $frame.css({
+      transition: 'transform 0.14s ease-out, opacity 0.14s ease-out',
+      transform: 'translate3d(' + outOffset + ', 0, 0)',
       opacity: 0
     });
 
-    $overlay.fadeOut(200, function(){
+    setTimeout(function(){
+      loadImageForIndex(currentIndex);
+      $frame.css({
+        transition: 'none',
+        transform: 'translate3d(' + inOffset + ', 0, 0)',
+        opacity: 0
+      });
+      if ($frame[0]) $frame[0].offsetHeight;
+      $frame.css({
+        transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease',
+        transform: 'translate3d(0, 0, 0)',
+        opacity: 1
+      });
+      setTimeout(function(){ isAnimating = false; }, 210);
+    }, 145);
+  }
+
+  function closeViewer() {
+    if (isClosing) return;
+    isClosing = true;
+    $(document).off('.photoViewerDrag');
+    $(document).off('keydown.photoViewer');
+    $overlay.fadeOut(180, function(){
       $overlay.remove();
       $('body').css({overflow: ''});
     });
   }
 
-  // --- Handlers de Gestos Touch e Arrastar no Celular (Cubo 3D Interativo) ---
   function onGestureStart(e) {
     if (isClosing || isAnimating) return;
+    if (e.type === 'mousedown' && e.which !== 1) return;
     var touch = e.touches ? e.touches[0] : e;
     startX = touch.clientX;
     startY = touch.clientY;
-    currentX = startX;
-    currentY = startY;
     deltaX = 0;
     deltaY = 0;
     startTime = Date.now();
     isDragging = true;
+    didMove = false;
     swipeDirection = null;
-    dragIncomingPrepared = null;
-
     if (isZoomed) {
       startPanX = panX;
       startPanY = panY;
@@ -462,204 +293,85 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
   function onGestureMove(e) {
     if (!isDragging || isClosing || isAnimating) return;
     var touch = e.touches ? e.touches[0] : e;
-    currentX = touch.clientX;
-    currentY = touch.clientY;
-    deltaX = currentX - startX;
-    deltaY = currentY - startY;
+    deltaX = touch.clientX - startX;
+    deltaY = touch.clientY - startY;
+    if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) didMove = true;
 
     if (isZoomed) {
       if (e.cancelable) e.preventDefault();
       panX = startPanX + deltaX;
       panY = startPanY + deltaY;
-      $faceActive.find('img').css({
+      $img.css({
         transition: 'none',
         transform: 'translate3d(' + panX + 'px, ' + panY + 'px, 0) scale(' + zoomScale + ')'
       });
       return;
     }
 
-    if (!swipeDirection) {
-      if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
-        swipeDirection = (Math.abs(deltaX) > Math.abs(deltaY)) ? 'horizontal' : 'vertical';
-      }
+    if (!e.touches) return;
+
+    if (!swipeDirection && (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8)) {
+      swipeDirection = (Math.abs(deltaX) > Math.abs(deltaY)) ? 'horizontal' : 'vertical';
     }
 
     if (swipeDirection === 'horizontal') {
       if (e.cancelable) e.preventDefault();
-
-      var stageWidth = $stage.width() || window.innerWidth;
-      var depth = Math.round(stageWidth / 2);
-      var isFirst = (currentIndex === 0 && deltaX > 0);
-      var isLast = (currentIndex === (photos.length - 1) && deltaX < 0);
-      var resistance = (isFirst || isLast) ? 0.25 : 1;
-      var moveX = deltaX * resistance;
-
-      var ratio = Math.max(-1, Math.min(1, moveX / stageWidth));
-      var activeAngle = ratio * 90;
-
-      if (deltaX < 0 && currentIndex < photos.length - 1) {
-        // Puxando cubo para a esquerda (foto seguinte entrando pela direita)
-        var targetPhoto = photos[currentIndex + 1];
-        if (dragIncomingPrepared !== currentIndex + 1) {
-          dragIncomingPrepared = currentIndex + 1;
-          var $incImg = $faceIncoming.find('img');
-          $incImg.attr('src', targetPhoto.previewUrl || targetPhoto.fullUrl);
-          $faceIncoming.css('display', 'flex');
-        }
-        var incomingAngle = 90 + activeAngle;
-        $faceActive.css({
-          transition: 'none',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(' + activeAngle + 'deg)'
-        });
-        $faceActive.find('.cube-face-shadow').css({
-          transition: 'none',
-          opacity: Math.abs(ratio) * 0.75
-        });
-        $faceIncoming.css({
-          transition: 'none',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(' + incomingAngle + 'deg)'
-        });
-        $faceIncoming.find('.cube-face-shadow').css({
-          transition: 'none',
-          opacity: Math.max(0, (1 - Math.abs(ratio)) * 0.75)
-        });
-      } else if (deltaX > 0 && currentIndex > 0) {
-        // Puxando cubo para a direita (foto anterior entrando pela esquerda)
-        var targetPhoto = photos[currentIndex - 1];
-        if (dragIncomingPrepared !== currentIndex - 1) {
-          dragIncomingPrepared = currentIndex - 1;
-          var $incImg = $faceIncoming.find('img');
-          $incImg.attr('src', targetPhoto.previewUrl || targetPhoto.fullUrl);
-          $faceIncoming.css('display', 'flex');
-        }
-        var incomingAngle = -90 + activeAngle;
-        $faceActive.css({
-          transition: 'none',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(' + activeAngle + 'deg)'
-        });
-        $faceActive.find('.cube-face-shadow').css({
-          transition: 'none',
-          opacity: Math.abs(ratio) * 0.75
-        });
-        $faceIncoming.css({
-          transition: 'none',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(' + incomingAngle + 'deg)'
-        });
-        $faceIncoming.find('.cube-face-shadow').css({
-          transition: 'none',
-          opacity: Math.max(0, (1 - Math.abs(ratio)) * 0.75)
-        });
-      } else {
-        // Primeira ou última foto (resistência elástica)
-        $faceActive.css({
-          transition: 'none',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(' + activeAngle + 'deg)'
-        });
-      }
+      $frame.css({
+        transition: 'none',
+        transform: 'translate3d(' + (deltaX * 0.45) + 'px, 0, 0)'
+      });
     } else if (swipeDirection === 'vertical') {
       if (e.cancelable) e.preventDefault();
-      // Pull to dismiss
-      var progress = Math.min(Math.abs(deltaY) / 350, 0.85);
-      var scale = Math.max(0.72, 1 - progress * 0.28);
-      var opacity = Math.max(0.15, 1 - progress);
-
-      $faceActive.css({
+      var progress = Math.min(Math.abs(deltaY) / 300, 0.8);
+      $frame.css({
         transition: 'none',
-        transform: 'translate3d(0, ' + deltaY + 'px, 0) scale(' + scale + ')'
+        transform: 'translate3d(0, ' + deltaY + 'px, 0) scale(' + (1 - progress * 0.15) + ')'
       });
-      $backdrop.css('opacity', opacity);
-      $header.css('opacity', Math.max(0, 1 - progress * 2.5));
-      $caption.css('opacity', Math.max(0, 1 - progress * 2.5));
+      $backdrop.css('opacity', Math.max(0.2, 1 - progress));
     }
   }
 
-  function onGestureEnd() {
+  function onGestureEnd(e) {
     if (!isDragging) return;
     isDragging = false;
-    dragIncomingPrepared = null;
     var duration = Date.now() - startTime;
     var vx = Math.abs(deltaX) / Math.max(duration, 1);
     var vy = Math.abs(deltaY) / Math.max(duration, 1);
 
-    if (isZoomed || isAnimating) return;
-
-    // Detecta toque rápido (Tap ou Double Tap)
-    if (Math.abs(deltaX) < 10 && Math.abs(deltaY) < 10 && duration < 300) {
-      var now = Date.now();
-      if (now - lastTapTime < 320) {
+    if (!didMove && duration < 300) {
+      if ($(e.target).closest('img.viewer-img').length) {
         toggleZoom();
-        lastTapTime = 0;
-        return;
       }
-      lastTapTime = now;
-      setTimeout(function(){
-        if (lastTapTime > 0) {
-          toggleChrome();
-        }
-      }, 320);
       return;
     }
 
-    var stageWidth = $stage.width() || window.innerWidth;
-    var depth = Math.round(stageWidth / 2);
+    if (isZoomed || isAnimating) return;
 
     if (swipeDirection === 'horizontal') {
       if ((deltaX < -50 || (deltaX < -25 && vx > 0.35)) && currentIndex < photos.length - 1) {
-        rotateCube(currentIndex + 1, 'next');
+        transitionTo(currentIndex + 1, 'next');
       } else if ((deltaX > 50 || (deltaX > 25 && vx > 0.35)) && currentIndex > 0) {
-        rotateCube(currentIndex - 1, 'prev');
+        transitionTo(currentIndex - 1, 'prev');
       } else {
-        // Retorna suavemente o cubo para a posição inicial (0 graus)
-        $faceActive.css({
-          transition: 'transform 0.26s cubic-bezier(0.25, 1, 0.4, 1)',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(0deg)'
-        });
-        $faceActive.find('.cube-face-shadow').css({
-          transition: 'opacity 0.26s ease',
-          opacity: 0
-        });
-        $faceIncoming.css({
-          transition: 'transform 0.26s cubic-bezier(0.25, 1, 0.4, 1), opacity 0.26s ease',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          opacity: 0
-        });
-        setTimeout(function(){
-          $faceIncoming.css({ display: 'none', opacity: '' });
-        }, 260);
+        $frame.css({ transition: 'transform 0.2s ease', transform: 'translate3d(0, 0, 0)' });
       }
     } else if (swipeDirection === 'vertical') {
-      // Pull to dismiss
-      if (Math.abs(deltaY) > 75 || (Math.abs(deltaY) > 35 && vy > 0.35)) {
-        closeViewer(deltaY > 0 ? 'down' : 'up');
+      if (Math.abs(deltaY) > 80 || (Math.abs(deltaY) > 35 && vy > 0.35)) {
+        closeViewer();
       } else {
-        $faceActive.css({
-          transition: 'transform 0.26s cubic-bezier(0.16, 1, 0.3, 1)',
-          transformOrigin: '50% 50% -' + depth + 'px',
-          transform: 'rotateY(0deg) scale(1)'
-        });
-        $backdrop.css({ transition: 'opacity 0.26s ease', opacity: '' });
-        $header.css({ transition: 'opacity 0.26s ease', opacity: '' });
-        $caption.css({ transition: 'opacity 0.26s ease', opacity: '' });
+        $frame.css({ transition: 'transform 0.2s ease', transform: 'translate3d(0, 0, 0)' });
+        $backdrop.css({ transition: 'opacity 0.2s ease', opacity: '' });
       }
     }
   }
 
-  // Vincular eventos de toque e mouse
   $stage.on('touchstart', onGestureStart);
   $stage.on('touchmove', onGestureMove);
   $stage.on('touchend touchcancel', onGestureEnd);
-
   $stage.on('mousedown', onGestureStart);
   $(document).on('mousemove.photoViewerDrag', onGestureMove);
   $(document).on('mouseup.photoViewerDrag', onGestureEnd);
 
-  // Botões de ação
   $overlay.on('click', '.close, .back-btn', function(e){
     e.preventDefault();
     closeViewer();
@@ -672,51 +384,40 @@ WEBY.initAlbumPhoto = function(elem, photosData, initialIdx){
 
   $overlay.on('click', '.ctrl-prev a, .nav-prev', function(e){
     e.preventDefault();
-    if (photos && currentIndex > 0) {
-      rotateCube(currentIndex - 1, 'prev');
-    }
+    if (photos && currentIndex > 0) transitionTo(currentIndex - 1, 'prev');
   });
 
   $overlay.on('click', '.ctrl-next a, .nav-next', function(e){
     e.preventDefault();
-    if (photos && currentIndex < photos.length - 1) {
-      rotateCube(currentIndex + 1, 'next');
-    }
+    if (photos && currentIndex < photos.length - 1) transitionTo(currentIndex + 1, 'next');
   });
 
-  // Fechar ao clicar no backdrop externo
   $backdrop.on('click', function(){
     closeViewer();
   });
 
-  // Navegação por teclado
   $(document).off('keydown.photoViewer').on('keydown.photoViewer', function(e){
     if (e.key === 'Escape' || e.keyCode === 27) {
       closeViewer();
     } else if (e.key === 'ArrowLeft' || e.keyCode === 37) {
-      if (photos && currentIndex > 0) {
-        rotateCube(currentIndex - 1, 'prev');
-      }
+      if (photos && currentIndex > 0) transitionTo(currentIndex - 1, 'prev');
     } else if (e.key === 'ArrowRight' || e.keyCode === 39) {
-      if (photos && currentIndex < photos.length - 1) {
-        rotateCube(currentIndex + 1, 'next');
-      }
+      if (photos && currentIndex < photos.length - 1) transitionTo(currentIndex + 1, 'next');
     }
   });
 
-  // Limpeza de eventos globais ao destruir
   $overlay.on('remove', function(){
     $(document).off('.photoViewerDrag');
     $(document).off('keydown.photoViewer');
   });
 
-  // Inicializa o primeiro slide
   if (photos && photos.length > 0) {
-    initSlide(currentIndex);
+    updateMeta(currentIndex);
+    loadImageForIndex(currentIndex);
   }
 };
 
-WEBY.openGooglePhotosViewer = function(photos, initialIdx){
+WEBY.openUnsplashViewer = function(photos, initialIdx){
   if (!photos || photos.length === 0) return;
   initialIdx = initialIdx || 0;
   var currentPhoto = photos[initialIdx];
@@ -724,8 +425,21 @@ WEBY.openGooglePhotosViewer = function(photos, initialIdx){
   $('.photo-viewer-overlay').remove();
 
   var html = [
-    '<div class="photo-viewer-overlay google-photos-viewer" role="dialog" aria-modal="true">',
+    '<div class="photo-viewer-overlay unsplash-viewer" role="dialog" aria-modal="true">',
       '<div class="photo-viewer-backdrop"></div>',
+      '<button type="button" class="viewer-outside-close close" title="Fechar" aria-label="Fechar">',
+        '<i class="fa fa-times"></i>',
+      '</button>',
+      '<div class="ctrl ctrl-prev' + (initialIdx === 0 ? ' disabled' : '') + '">',
+        '<a href="#" class="nav-arrow nav-prev" title="Foto anterior" aria-label="Anterior">',
+          '<i class="fa fa-chevron-left"></i>',
+        '</a>',
+      '</div>',
+      '<div class="ctrl ctrl-next' + (initialIdx === (photos.length - 1) ? ' disabled' : '') + '">',
+        '<a href="#" class="nav-arrow nav-next" title="Próxima foto" aria-label="Próxima">',
+          '<i class="fa fa-chevron-right"></i>',
+        '</a>',
+      '</div>',
       '<div class="photo-viewer">',
         '<div class="photo-viewer-header">',
           '<div class="photo-viewer-meta">',
@@ -742,7 +456,7 @@ WEBY.openGooglePhotosViewer = function(photos, initialIdx){
               '<i class="fa fa-search-plus"></i>',
             '</button>',
             '<a class="action-btn download-btn" title="Baixar imagem original" href="' + (currentPhoto.downloadUrl || '#') + '" download>',
-              '<i class="fa fa-download"></i>',
+              '<i class="fa fa-download"></i> <span class="download-text">Baixar</span>',
             '</a>',
             '<button type="button" class="action-btn close-btn close" title="Fechar" aria-label="Fechar">',
               '<i class="fa fa-times"></i>',
@@ -750,27 +464,10 @@ WEBY.openGooglePhotosViewer = function(photos, initialIdx){
           '</div>',
         '</div>',
         '<div class="photo-viewer-content">',
-          '<div class="ctrl ctrl-prev' + (initialIdx === 0 ? ' disabled' : '') + '">',
-            '<a href="#" class="nav-arrow nav-prev" title="Foto anterior" aria-label="Anterior">',
-              '<i class="fa fa-chevron-left"></i>',
-            '</a>',
-          '</div>',
-          '<div class="photo-cube-stage photo-viewer-photo">',
-            '<div class="photo-cube-viewport">',
-              '<div class="photo-cube-face face-active">',
-                '<img class="viewer-img" src="' + (currentPhoto.previewUrl || currentPhoto.fullUrl) + '" alt="' + $('<div>').text(currentPhoto.description || currentPhoto.title || '').html() + '" draggable="false" />',
-                '<div class="cube-face-shadow"></div>',
-              '</div>',
-              '<div class="photo-cube-face face-incoming" style="display: none;">',
-                '<img class="viewer-img-incoming" src="" alt="" draggable="false" />',
-                '<div class="cube-face-shadow"></div>',
-              '</div>',
+          '<div class="photo-stage photo-viewer-photo">',
+            '<div class="photo-stage-frame">',
+              '<img class="viewer-img" src="' + (currentPhoto.previewUrl || currentPhoto.fullUrl) + '" alt="' + $('<div>').text(currentPhoto.description || currentPhoto.title || '').html() + '" draggable="false" />',
             '</div>',
-          '</div>',
-          '<div class="ctrl ctrl-next' + (initialIdx === (photos.length - 1) ? ' disabled' : '') + '">',
-            '<a href="#" class="nav-arrow nav-next" title="Próxima foto" aria-label="Próxima">',
-              '<i class="fa fa-chevron-right"></i>',
-            '</a>',
           '</div>',
         '</div>',
         '<div class="photo-viewer-caption">',
@@ -789,6 +486,8 @@ WEBY.openGooglePhotosViewer = function(photos, initialIdx){
 
   WEBY.initAlbumPhoto($overlay, photos, initialIdx);
 };
+
+WEBY.openGooglePhotosViewer = WEBY.openUnsplashViewer;
 
 ////doc ready
 
@@ -833,41 +532,54 @@ $(document).ready(function(){
     });
   });
 
-  $('.open-full-modal').click(function(){
+  $('.open-full-modal').click(function(e){
+    e.preventDefault();
     if ($('.full-modal').is('.open')) {
-      $('.full-modal').removeClass('open')
-      $('body').css({overflow: ''})
+      $('.full-modal').removeClass('open');
+      $('body').css({overflow: ''});
     } else {
-      $('.full-modal').addClass('open')
-      $('body').css({overflow: 'hidden'})
+      $('.full-modal').addClass('open');
+      $('body').css({overflow: 'hidden'});
     }
-  })
+  });
   $('.close-full-modal, .full-modal').click(function(ev){
     if ($(ev.target).hasClass('close-full-modal') || $(ev.target).hasClass('full-modal')){
-      $('.full-modal').removeClass('open')
-      $('body').css({overflow: ''})
+      $('.full-modal').removeClass('open');
+      $('body').css({overflow: ''});
     }
   });
 
-  // Intercepta cliques na grade de fotos para abrir o visualizador estilo Google Photos instantaneamente
+  function readAlbumManifestPhotos() {
+    var $manifest = $('#album-all-photos-data');
+    if ($manifest.length && $manifest.text().trim() !== '') {
+      try {
+        return JSON.parse($manifest.text());
+      } catch(err) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  $(document).on('click', '.album-hero-cover-trigger', function(e){
+    e.preventDefault();
+    var photos = readAlbumManifestPhotos();
+    if (photos && photos.length > 0) {
+      WEBY.openUnsplashViewer(photos, 0);
+    } else {
+      $('.modern-photos-grid .photo-card-link').first().trigger('click');
+    }
+  });
+
+  // Intercepta cliques na grade de fotos para abrir o visualizador estilo Unsplash instantaneamente
   $(document).on('click', '.modern-photos-grid .photo-card-link', function(e){
     e.preventDefault();
     e.stopPropagation();
 
     var $link = $(this);
     var clickedPhotoId = $link.data('photo-id');
-    var photos = null;
+    var photos = readAlbumManifestPhotos();
     var clickedIdx = 0;
-
-    // 1. Tenta carregar todas as fotos do manifesto completo do álbum (permitindo navegar além da paginação)
-    var $manifest = $('#album-all-photos-data');
-    if ($manifest.length && $manifest.text().trim() !== '') {
-      try {
-        photos = JSON.parse($manifest.text());
-      } catch(err) {
-        photos = null;
-      }
-    }
 
     if (photos && photos.length > 0) {
       if (clickedPhotoId) {
@@ -879,13 +591,12 @@ $(document).ready(function(){
         }
       }
     } else {
-      // Fallback: extrai da grade da página atual
       var $grid = $link.closest('.modern-photos-grid');
       photos = [];
       clickedIdx = $link.data('index');
       if (typeof clickedIdx !== 'number') clickedIdx = 0;
 
-      $grid.find('.photo-card-link').each(function(i){
+      $grid.find('.photo-card-link').each(function(){
         var $el = $(this);
         photos.push({
           id: $el.data('photo-id'),
@@ -901,7 +612,7 @@ $(document).ready(function(){
       });
     }
 
-    WEBY.openGooglePhotosViewer(photos, clickedIdx);
+    WEBY.openUnsplashViewer(photos, clickedIdx);
   });
 
   // Async album ZIP download trigger and status polling
