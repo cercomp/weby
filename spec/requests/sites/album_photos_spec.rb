@@ -23,17 +23,17 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
   let!(:photo) { album.album_photos.first }
 
   describe 'GET /a/:album_id/album_photos/:id (JS)' do
-    it 'renders album photo popup as JS successfully with 3d cube markup and manifest' do
+    it 'renders album photo popup as JS successfully with Unsplash viewer markup and manifest' do
       host! 'photos-site.lvh.me'
       get "/a/#{album.slug}/album_photos/#{photo.id}", xhr: true
       expect(response).to have_http_status(:ok)
       expect(response.media_type).to eq('text/javascript')
       expect(response.body).to include('photo-viewer-overlay')
+      expect(response.body).to include('unsplash-viewer')
       expect(response.body).to include('photo-viewer-content')
-      expect(response.body).to include('photo-cube-stage')
-      expect(response.body).to include('photo-cube-viewport')
-      expect(response.body).to include('photo-cube-face')
-      expect(response.body).to include('cube-face-shadow')
+      expect(response.body).to include('photo-stage')
+      expect(response.body).to include('photo-stage-frame')
+      expect(response.body).to include('viewer-outside-close')
       expect(response.body).to include('album-photos-manifest')
       expect(response.body).to include('WEBY.initAlbumPhoto')
     end
@@ -46,12 +46,15 @@ RSpec.describe 'Sites AlbumPhotos', type: :request do
   end
 
   describe 'GET /a/:album_id (HTML & JSON)' do
-    it 'renders album show page with full album manifest' do
+    it 'renders album show page with Unsplash editorial hero, masonry grid, and manifest' do
       host! 'photos-site.lvh.me'
       get "/a/#{album.slug}"
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('id="album-all-photos-data"')
+      expect(response.body).to include('album-editorial-hero')
       expect(response.body).to include('modern-photos-grid')
+      expect(response.body).to include('unsplash-masonry')
+      expect(response.body).to include('photo-card-download-btn')
     end
 
     it 'renders album json format with all photos manifest' do
