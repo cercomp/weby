@@ -4,7 +4,7 @@ class Weby::Extension
   def initialize(name, options = {})
     @name = name
     @author = options[:author]
-    @version = eval(name.to_s.titleize)::VERSION
+    @version = Object.const_get(name.to_s.camelize)::VERSION
     @disabled = false
     @settings = options[:settings] || []
     @menu_position = options[:menu_position] || :last
@@ -13,7 +13,8 @@ class Weby::Extension
   # route matches ==========================
   def matches?(request)
     if !ApplicationController.is_external_site?(request)
-      site = Weby::Subdomain.find_site
+      domain = Weby::Subdomain.resolve_domain(request)
+      site = Weby::Subdomain.find_site(domain)
       site.has_extension(@name) if site
     else
       domain = ApplicationController.get_domain_external_site(request)

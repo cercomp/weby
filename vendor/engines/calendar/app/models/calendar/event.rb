@@ -69,14 +69,26 @@ module Calendar
       name
     end
 
+    ALLOWED_SORT_COLUMNS = %w[
+      calendar_events.id
+      calendar_events.created_at
+      calendar_events.updated_at
+      calendar_events.begin_at
+      calendar_events.end_at
+      calendar_events.view_count
+      calendar_events.kind
+    ].freeze
+
     def sync_fields
       value = read_attribute(:sync_fields)
       return [] if value.nil? || value.empty?
       return value if value.is_a?(Array)
       
       begin
-        YAML.load(value) || []
-      rescue
+        parsed = YAML.safe_load(value, permitted_classes: [])
+        parsed.is_a?(Array) && parsed.all? { |item| item.is_a?(String) } ? parsed : []
+      rescue Psych::Exception, StandardError => e
+        Rails.logger.warn("[Calendar::Event] Invalid sync_fields payload for event_id=#{id}: #{e.class}")
         []
       end
     end
@@ -86,14 +98,6 @@ module Calendar
       write_attribute(:sync_fields, value.is_a?(Array) ? value : [])
     end
     
-    def same_date?
-      if end_at
-        begin_at.to_date == end_at.to_date
-      else
-        true
-      end
-    end
-
     def same_date?
       if end_at
         begin_at.to_date == end_at.to_date
@@ -114,14 +118,15 @@ module Calendar
 
       attrs.except!('id', 'type', '@type', 'created_at', 'updated_at', 'site_id')
 
+      import_context = options[:import_context] || Weby::ImportContext.new
       attrs['user_id'] = options[:user] unless User.unscoped.find_by(id: attrs['user_id'])
-      attrs['repository_id'] = Import::Application::CONVAR["repository"]["#{attrs['repository_id']}"]
+      attrs['repository_id'] = import_context.resolve_repository(attrs['repository_id'])
       attrs['i18ns'] = attrs['i18ns'].map do |i18n|
         i18n['information'] = i18n['information'].gsub(/\/up\/[0-9]+/) {|x| "/up/#{options[:site_id]}"} if i18n['information']
         self::I18ns.new(i18n.except('id', '@type', 'type', 'created_at', 'updated_at', 'calendar_event_id'))
       end
       attrs['category_list'] = attrs.delete('categories').to_a.map { |category| category['name'] }
-      attrs['related_file_ids'] = attrs.delete('related_files').to_a.map {|repo| Import::Application::CONVAR["repository"]["#{repo['id']}"] }
+      attrs['related_file_ids'] = attrs.delete('related_files').to_a.map { |repo| import_context.resolve_repository(repo['id']) }
 
       self.create!(attrs)
     end
@@ -229,7 +234,7 @@ module Calendar
       # tags e locales
       events = site.events.
         with_search(params[:search], params.fetch(:search_type, 1).to_i).
-        order(params[:sort_column] + ' ' + params[:sort_direction])
+        order(Weby::SortSanitizer.sanitize(params[:sort_column], params[:sort_direction], allowed: ALLOWED_SORT_COLUMNS, default_column: 'calendar_events.created_at', default_direction: 'desc'))
 
       events = events.page(params[:page]).per(params[:per_page]) unless params[:fetch_all]
       if params[:start] && params[:end]

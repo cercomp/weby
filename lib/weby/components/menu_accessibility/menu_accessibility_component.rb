@@ -8,9 +8,9 @@ class MenuAccessibilityComponent < Component
   after_initialize do
     if new_record?
       if default = Weby::Settings::Weby.accessibility_text
-        self.additional_information = default.match(/^{/) ?
-          eval(default) :
-          {I18n.locale.to_s => default}
+        self.additional_information = default.to_s.lstrip.start_with?('{') ?
+          Weby::SafeHashSerializer.parse(default) :
+          { I18n.locale.to_s => default }
       end
     end
   end

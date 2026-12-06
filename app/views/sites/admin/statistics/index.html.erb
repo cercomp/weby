@@ -37,7 +37,7 @@
           <%= select_tag :filter_year, options_for_select(@years), class: 'form-control' %>
         </div>
       </div>
-      <input type="hidden" name="month_names" value="<%= t('date.abbr_month_names').to_s.gsub('nil', 'null') %>"/>
+      <input type="hidden" name="month_names" value="<%= t('date.abbr_month_names').to_json %>"/>
       <div id="monthly_stats" class="stats" style="display: none"></div>
     </div>
   </div>

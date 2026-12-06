@@ -54,9 +54,18 @@ class Page < ApplicationRecord
     end
   }
 
+  ALLOWED_SORT_COLUMNS = %w[
+    pages.id
+    pages.created_at
+    pages.updated_at
+    pages.view_count
+    pages.publish
+  ].freeze
+
   def self.import(attrs, options = {})
     return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+    import_context = options[:import_context] || Weby::ImportContext.new
     attrs = attrs.dup
     attrs = attrs['page'] if attrs.key? 'page'
 
@@ -68,7 +77,7 @@ class Page < ApplicationRecord
       i18n['text'] = i18n['text'].gsub(/\/up\/[0-9]+/) { |x| "/up/#{options[:site_id]}" } if i18n['text']
       self::I18ns.new(i18n.except('id', 'type', '@type', 'created_at', 'updated_at', 'page_id'))
     end
-    attrs['related_file_ids'] = attrs.delete('related_files').to_a.map { |repo| Import::Application::CONVAR["repository"]["#{repo['id']}"] }
+    attrs['related_file_ids'] = attrs.delete('related_files').to_a.map { |repo| import_context.resolve_repository(repo['id']) }
 
     self.create!(attrs)
   end
@@ -133,7 +142,7 @@ class Page < ApplicationRecord
 
     pages = site.pages.published.
       with_search(params[:search], params.fetch(:search_type, 1).to_i).
-      order(params[:sort_column] + ' ' + params[:sort_direction]).
+      order(Weby::SortSanitizer.sanitize(params[:sort_column], params[:sort_direction], allowed: ALLOWED_SORT_COLUMNS, default_column: 'pages.created_at', default_direction: 'desc')).
       page(params[:page]).per(params[:per_page])
   end
 

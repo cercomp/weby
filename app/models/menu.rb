@@ -18,9 +18,10 @@ class Menu < ApplicationRecord
     end
   end
 
-  def self.import(attrs, _options = {})
-    return attrs.each { |attr| import attr } if attrs.is_a? Array
+  def self.import(attrs, options = {})
+    return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+    import_context = options[:import_context] || Weby::ImportContext.new
     attrs = attrs.dup
     attrs = attrs['menu'] if attrs.key? 'menu'
     id = attrs['id']
@@ -30,7 +31,7 @@ class Menu < ApplicationRecord
     menu = self.create!(attrs)
 
     if menu.persisted?
-      Import::Application::CONVAR["menu"]["#{id}"] ||= "#{menu.id}"
+      import_context.register_menu(id, menu.id)
     end
 
     menu.menu_items.import items if menu.persisted?

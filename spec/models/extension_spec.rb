@@ -29,8 +29,17 @@ describe Extension do
         site.extensions.import([
           { 'extension' => { 'name' => 'calendar' } },
           { 'name' => 'feedback' }
-        ])
+        ], site_id: site.id)
       end.to change(Extension, :count).by(2)
+    end
+
+    it 'allows importing an extension already installed on another site (DT-05)' do
+      other_site = create(:site, locales: [locale])
+      other_site.extensions.create!(name: 'journal')
+
+      expect do
+        site.extensions.import({ 'name' => 'journal' }, site_id: site.id)
+      end.to change { site.extensions.count }.by(1)
     end
   end
 end

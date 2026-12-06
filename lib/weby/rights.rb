@@ -30,16 +30,16 @@ module Weby
       end
 
       def seed_roles(site_id = nil)
-        roles  = YAML.load(ERB.new(File.read(Rails.root.join('lib', 'weby', 'config', 'roles.yml'))).result)
+        roles = YAML.load(ERB.new(File.read(Rails.root.join('lib', 'weby', 'config', 'roles.yml'))).result)
 
         roles.each do |name, values|
-          permissions = {}.to_s
+          permissions = Weby::SafeHashSerializer.dump({})
           case values['permissions']
           when Hash
-            permissions = values['permissions'].to_s
+            permissions = Weby::SafeHashSerializer.dump(values['permissions'])
           when String
             if values['permissions'] == 'all'
-              permissions = Hash[Weby::Rights.permissions.map { |controller, actions| [controller, actions.keys] }].to_s
+              permissions = Weby::SafeHashSerializer.dump(Hash[Weby::Rights.permissions.map { |controller, actions| [controller, actions.keys] }])
             end
           end
           Role.create(name: name, permissions: permissions, site_id: site_id)

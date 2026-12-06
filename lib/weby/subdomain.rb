@@ -14,34 +14,49 @@ module Weby
       end
     end
 
-    def self.matches?(request)
+    def self.resolve_domain(request)
+      return nil unless request
+
+      if request.respond_to?(:env) && request.env.key?('weby.site_domain')
+        return request.env['weby.site_domain']
+      end
+
       settings = Weby::Settings::Weby
-      @site_domain = nil
-
-      # Suporte a multidomínio: aceita qualquer domínio externo cadastrado
-      if ApplicationController.is_external_site?(request)
-        @site_domain = request.host.gsub(/^www\./, '')
-        return true
-      end
-
-      subdomain = extract_subdomain(request, settings)
-
-      if subdomain.present? && subdomain != 'www'
-        if settings.sites_index.present?
-          return false if subdomain == settings.sites_index
-        end
-        @site_domain = subdomain and return true
+      resolved = if ApplicationController.is_external_site?(request)
+        request.host.gsub(/^www\./, '')
       else
-        @site_domain = settings.root_site and return true if settings.root_site.present?
+        subdomain = extract_subdomain(request, settings)
+        if subdomain.present? && subdomain != 'www'
+          if settings.sites_index.present? && subdomain == settings.sites_index
+            nil
+          else
+            subdomain
+          end
+        elsif settings.root_site.present?
+          settings.root_site
+        end
       end
+
+      request.env['weby.site_domain'] = resolved if request.respond_to?(:env)
+      resolved
     end
 
-    def self.site_id
-      @site_domain
+    def self.matches?(request)
+      resolved = resolve_domain(request)
+      Weby::Current.site_domain = resolved
+      resolved.present?
+    end
+
+    def self.site_id(request = nil)
+      if request && request.respond_to?(:env) && request.env.key?('weby.site_domain')
+        return request.env['weby.site_domain']
+      end
+
+      Weby::Current.site_domain
     end
 
     def self.find_site(domain = nil)
-      domain = @site_domain unless domain
+      domain = site_id unless domain
       return nil if domain.blank?
       domain = domain.gsub(/^www\./, '')
       sites = domain.split('.')
@@ -56,7 +71,7 @@ module Weby
     end
 
     def self.find_external_site(domain = nil)
-      domain = @site_domain unless domain
+      domain = site_id unless domain
       return nil if domain.blank?
       domain = domain.gsub(/^www\./, '')
       sites = domain.split('.')

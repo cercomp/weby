@@ -54,11 +54,12 @@ module Journal
     def self.import(attrs, options = {})
       return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+      import_context = options[:import_context] || Weby::ImportContext.new
       attrs = attrs.dup
       attrs = attrs['news-site'] if attrs.key? 'news-site'
       attrs['category_list'] = attrs.delete('categories').to_a.map { |category| category['name'] }
       attrs.except!('id', '@type', 'type', 'site_id') # 'created_at', 'updated_at'
-      attrs['journal_news_id'] = Import::Application::CONVAR["news"]["#{attrs['journal_news_id']}"]
+      attrs['journal_news_id'] = import_context.resolve_news(attrs['journal_news_id'])
 
       self.create!(attrs) if attrs['journal_news_id']
     end

@@ -5,7 +5,7 @@ module Weby
     end
 
     def self.request
-      @ritems ||= {}
+      Weby::Current.request_cache
     end
   end
 end

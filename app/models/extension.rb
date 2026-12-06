@@ -17,13 +17,18 @@ class Extension < ApplicationRecord
     end if extension
   end
 
-  def self.import(attrs, _options = {})
-    return attrs.each { |attr| import attr } if attrs.is_a? Array
+  def self.import(attrs, options = {})
+    return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
     attrs = attrs.dup
     attrs = attrs['extension'] if attrs.key? 'extension'
 
-    return if Extension.unscoped.find_by_name(attrs['name'])
+    existing = if options[:site_id].present?
+      Extension.where(site_id: options[:site_id]).find_by(name: attrs['name'])
+    else
+      find_by(name: attrs['name'])
+    end
+    return if existing
 
     attrs.except!('id', 'created_at', 'updated_at', 'site_id', '@type', 'type')
 

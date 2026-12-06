@@ -13,7 +13,8 @@ class Sites::Admin::RolesController < ApplicationController
     if request.put? # && params[:role]
       params[:role] ||= {}
       @roles.each do |role| # params[:role].each do |role, right|
-        role.update(permissions: params[:role][role.id.to_s] ? params[:role][role.id.to_s]['permissions'].to_s : '{}')
+        raw_permissions = params[:role][role.id.to_s] ? params[:role][role.id.to_s]['permissions'] : {}
+        role.update(permissions: Weby::SafeHashSerializer.dump(raw_permissions || {}))
       end
       flash[:success] = t('successfully_updated')
       redirect_to site_admin_roles_path

@@ -20,56 +20,47 @@ class Component < ApplicationRecord
   def self.import(attrs, options = {})
     return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+    import_context = options[:import_context] || Weby::ImportContext.new
     attrs = attrs.dup
     attrs = attrs['component'] if attrs.key? 'component'
-    id = attrs['id']
     attrs.except!('id', 'created_at', 'updated_at', 'skin_id', '@type', 'type')
 
-    settings = eval(attrs['settings'])
-    if settings[:body]
+    settings = Weby::SafeHashSerializer.parse(attrs['settings'], indifferent: true)
+
+    if settings[:body].is_a?(Hash)
       body = settings[:body]
-      body["pt-BR"].gsub!(/\/up\/[0-9]+/) { |x| "/up/#{options[:site_id]}" } if body["pt-BR"]
-      body["en"].gsub!(/\/up\/[0-9]+/) { |x| "/up/#{options[:site_id]}" } if body["en"]
+      body['pt-BR'].gsub!(/\/up\/[0-9]+/) { "/up/#{options[:site_id]}" } if body['pt-BR']
+      body['en'].gsub!(/\/up\/[0-9]+/) { "/up/#{options[:site_id]}" } if body['en']
       settings[:body] = body
-      attrs['settings'] = settings.to_s
     end
 
-    settings = eval(attrs['settings'])
     if settings[:repository_id]
       repository = settings[:repository_id]
-      if repository.is_a? Hash
-        repository["pt-BR"] = Import::Application::CONVAR["repository"]["#{repository["pt-BR"]}"]
-        repository["en"] = Import::Application::CONVAR["repository"]["#{repository["en"]}"]
+      if repository.is_a?(Hash)
+        repository['pt-BR'] = import_context.resolve_repository(repository['pt-BR'])
+        repository['en'] = import_context.resolve_repository(repository['en'])
       else
-        repository = Import::Application::CONVAR["repository"][repository]
+        repository = import_context.resolve_repository(repository)
       end
       settings[:repository_id] = repository
-      attrs['settings'] = settings.to_s
     end
 
-    settings = eval(attrs['settings'])
-    if settings[:photo_ids]
-      photos = settings[:photo_ids]
-      photos.each_with_index do |photo, index|
-        photos[index] = Import::Application::CONVAR["repository"]["#{photo}"]
-      end
-      settings[:photo_ids] = photos
-      attrs['settings'] = settings.to_s
+    if settings[:photo_ids].is_a?(Array)
+      settings[:photo_ids] = settings[:photo_ids].map { |photo| import_context.resolve_repository(photo) }
     end
 
-    settings = eval(attrs['settings'])
     if settings[:menu_id]
-      settings[:menu_id] = Import::Application::CONVAR["menu"][settings[:menu_id]]
-      attrs['settings'] = settings.to_s
+      settings[:menu_id] = import_context.resolve_menu(settings[:menu_id])
     end
 
+    attrs['settings'] = Weby::SafeHashSerializer.dump(settings)
     attrs['place_holder'] = options[:place_holder] if options[:place_holder]
-    components_children = attrs.delete('children')
+    components_children = attrs.delete('children') || []
 
     component = self.create!(attrs)
     if component.persisted?
       components_children.each do |child|
-        import child, place_holder: component.id, site_id: options[:site_id]
+        import child, place_holder: component.id, site_id: options[:site_id], import_context: import_context
       end
     end
   end
@@ -102,12 +93,12 @@ class Component < ApplicationRecord
     end
   end
 
-  protected
-
   def settings_map
-    @settings_map = settings ? eval(settings) : {} if @settings_map.nil?
+    @settings_map = Weby::SafeHashSerializer.parse(settings, indifferent: true) if @settings_map.nil?
     @settings_map
   end
+
+  protected
 
   def self.update_positions(positions, place_holder)
     positions.to_a.each_with_index do |comp_id, idx|
@@ -131,7 +122,7 @@ class Component < ApplicationRecord
 
   def prepare_variables
     self.publish = true if publish.nil?
-    self.settings = settings_map.to_s
+    self.settings = Weby::SafeHashSerializer.dump(settings_map)
     self.position = Component.where('skin_id = ? AND place_holder = ?', skin_id, place_holder).maximum(:position).to_i + 1 if position.blank?
   end
 

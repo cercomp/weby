@@ -37,7 +37,7 @@ end
 Dir.children(Rails.root.join('lib', 'weby', 'extensions')).each do |file|
   file.gsub!('.rb', '')
   require "weby/extensions/#{file}"
-  ::Weby::register_extension(Weby::Extension.new(file.to_sym, author: 'Cercomp - Equipe Web', menu_position: eval(file.to_s.titleize)::POSITION, settings: [:from_core, :photos_limit, :show_author, :show_created_at, :limit_photo_size]))
+  ::Weby::register_extension(Weby::Extension.new(file.to_sym, author: 'Cercomp - Equipe Web', menu_position: Object.const_get(file.to_s.camelize)::POSITION, settings: [:from_core, :photos_limit, :show_author, :show_created_at, :limit_photo_size]))
 end
 
 

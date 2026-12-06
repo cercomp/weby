@@ -80,11 +80,20 @@ module Calendar
       redirect_back(fallback_location: admin_events_path)
     end
 
+    RECYCLE_BIN_SORT_COLUMNS = %w[
+      calendar_events.deleted_at
+      calendar_events.created_at
+      calendar_events.id
+      calendar_events.kind
+      tags.name
+    ].freeze
+
     def recycle_bin
       params[:sort] ||= 'calendar_events.deleted_at'
       params[:direction] ||= 'desc'
+      safe_order = Weby::SortSanitizer.sanitize(params[:sort], sort_direction, allowed: RECYCLE_BIN_SORT_COLUMNS, default_column: 'calendar_events.deleted_at', default_direction: 'desc')
       @events = current_site.events.trashed.includes(:user).
-        order("#{params[:sort]} #{sort_direction}").
+        order(safe_order).
         page(params[:page]).per(params[:per_page])
     end
 

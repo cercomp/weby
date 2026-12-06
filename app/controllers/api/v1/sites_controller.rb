@@ -28,20 +28,39 @@ module API
       end
 
       def update
-        site = Site.find(params[:id])
+        site = Site.find_by(id: params[:id])
+        return not_found :site, params[:id] unless site
 
-        if (params.has_key?(:managers))
-          site.roles.local_admin.destroy_all
+        updated = false
+        ActiveRecord::Base.transaction do
+          if params.key?(:managers)
+            requested_ids = Array(params[:managers]).reject(&:blank?).map(&:to_i).uniq
+            if requested_ids.blank?
+              site.errors.add(:base, 'Nenhum gestor informado')
+              raise ActiveRecord::Rollback
+            end
+
+            managers = User.where(id: requested_ids)
+            if managers.blank? || managers.size != requested_ids.size
+              site.errors.add(:base, 'Gestor não encontrado')
+              raise ActiveRecord::Rollback
+            end
+
+            site.roles.local_admin.destroy_all
+            admin_role = site.find_or_create_local_admin_role!
+            managers.each do |user|
+              user.roles << admin_role
+            end
+          end
+
+          unless site.update(site_params)
+            raise ActiveRecord::Rollback
+          end
+
+          updated = true
         end
 
-        managers = User.where(id: params[:managers])
-        # Assign site admins
-        admin_role = site.find_or_create_local_admin_role!
-        managers.each do |user|
-          user.roles << admin_role
-        end
-
-        if site.update(site_params)
+        if updated
           render json: site, root: 'data'
         else
           render json: {error: t('api.site_not_created'), message: site.errors.full_messages}, status: 403
