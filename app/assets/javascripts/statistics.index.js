@@ -85,7 +85,7 @@ function monthly_chart(data){
         .attr("text-anchor", "middle")
         .text(function(d) { return d.views;});
 
-    var month_names = eval($('input[name=month_names]').val());
+    var month_names = JSON.parse($('input[name=month_names]').val() || '[]');
 
     svg.selectAll("text.yAxis")
        .data(data)

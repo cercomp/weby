@@ -19,11 +19,19 @@ class Sites::Admin::PagesController < ApplicationController
     end
   end
 
+  RECYCLE_BIN_SORT_COLUMNS = %w[
+    pages.deleted_at
+    pages.created_at
+    pages.id
+    users.first_name
+  ].freeze
+
   def recycle_bin
     params[:sort] ||= 'pages.deleted_at'
     params[:direction] ||= 'desc'
+    safe_order = Weby::SortSanitizer.sanitize(params[:sort], sort_direction, allowed: RECYCLE_BIN_SORT_COLUMNS, default_column: 'pages.deleted_at', default_direction: 'desc')
     @pages = current_site.pages.trashed.includes(:user).
-      order("#{params[:sort]} #{sort_direction}").
+      order(safe_order).
       page(params[:page]).per(params[:per_page])
   end
 

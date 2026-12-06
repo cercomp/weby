@@ -46,13 +46,13 @@ describe Component do
     let(:locale) { create(:locale) }
     let(:site) { create(:site, locales: [locale]) }
     let(:skin) { create(:skin, site_id: site.id) }
-
-    before do
-      ApplicationController
-      Import::Application::CONVAR['menu'] = { 10 => 99 }
+    let(:import_context) do
+      ctx = Weby::ImportContext.new
+      ctx.register_menu(10, 99)
+      ctx
     end
 
-    it 'imports component, rewrites body upload paths, maps menu_id, and imports children' do
+    it 'imports component, rewrites body upload paths, maps menu_id, persists JSON, and imports children' do
       expect do
         skin.components.import(
           {
@@ -64,16 +64,51 @@ describe Component do
               { 'name' => 'blank', 'place_holder' => '50', 'settings' => {}.to_s, 'children' => [] }
             ]
           },
-          site_id: site.id
+          site_id: site.id,
+          import_context: import_context
         )
       end.to change(Component, :count).by(2)
 
       imported_group = skin.components.find_by!(name: 'components_group')
-      expect(imported_group.settings).to include("/up/#{site.id}/o/a.png")
-      expect(imported_group.settings).to include('99')
+      expect(Weby::SafeHashSerializer.json_object?(imported_group.settings)).to be(true)
+      expect(imported_group.settings_map[:body]['pt-BR']).to include("/up/#{site.id}/o/a.png")
+      expect(imported_group.settings_map[:menu_id]).to eq('99')
 
       imported_child = skin.components.find_by!(name: 'blank')
       expect(imported_child.place_holder).to eq(imported_group.id.to_s)
+    end
+
+    it 'blocks malicious RCE payloads in imported component settings without executing code' do
+      expect do
+        skin.components.import(
+          {
+            'name' => 'blank',
+            'place_holder' => 'top',
+            'settings' => 'system("echo pwned")',
+            'children' => []
+          },
+          site_id: site.id,
+          import_context: import_context
+        )
+      end.to raise_error(Weby::SafeHashSerializer::UnsafePayloadError)
+    end
+  end
+
+  describe 'DT-01 safe serialization' do
+    let(:locale) { create(:locale) }
+    let(:site) { create(:site, locales: [locale]) }
+    let(:skin) { create(:skin, site_id: site.id) }
+
+    it 'reads legacy Ruby Hash settings and writes canonical JSON on save' do
+      comp = skin.components.create!(name: 'blank', place_holder: 'top')
+      comp.update_column(:settings, '{:menu_id=>"15", :body=>{"pt-BR"=>"Olá"}}')
+
+      reloaded = Component.find(comp.id)
+      expect(reloaded.settings_map[:menu_id]).to eq('15')
+      expect(reloaded.settings_map[:body]['pt-BR']).to eq('Olá')
+
+      reloaded.save!
+      expect(Weby::SafeHashSerializer.json_object?(reloaded.reload.settings)).to be(true)
     end
   end
 end

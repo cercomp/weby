@@ -30,7 +30,7 @@
                         </div>
                       <% else %>
                         <% front_comps.each do |comp| %>
-                          <% settings = eval(comp.settings) %>
+                          <% settings = comp.settings_map %>
                           <% tag = settings[:filter_by] %>
                           <div class="thumbnail">
                             <h5 class="text-center"><%= link_to "#{t("components.#{comp.name}.name")}  - #{comp.alias.present? ? comp.alias : comp.default_alias}",

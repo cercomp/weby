@@ -73,8 +73,7 @@ class Sites::Admin::BackupsController < ApplicationController
 
   def import
     uploaded_io = params[:upload]
-    Import::Application::CONVAR["repository"] = {}
-    Import::Application::CONVAR["menu"] = {}
+    import_context = Weby::ImportContext.new
     case uploaded_io.original_filename
     when /\.xml/
       parser = Nori.new
@@ -83,27 +82,27 @@ class Sites::Admin::BackupsController < ApplicationController
       attrs = JSON.parse uploaded_io.read
     end
 
-    attrs = attrs['site'] if attrs['site']
+    attrs = attrs['site'] if attrs && attrs['site']
 
     if attrs
-      current_site.repositories.import(attrs['repositories'], user: current_user.id, site_id: current_site.id) if attrs['repositories']
-      current_site.own_banners.import(attrs['own_banners'], user: current_user.id, site_id: current_site.id) if attrs['own_banners']
-      current_site.pages.import(attrs['pages'], user: current_user.id, site_id: current_site.id) if attrs['pages']
-      current_site.own_news.import(attrs['own_news'], user: current_user.id, site_id: current_site.id) if attrs['own_news']
-      #current_site.news_sites.import(attrs['news_sites'], user: current_user.id, site_id: current_site.id) if attrs['own_news']
-      current_site.events.import(attrs['events'], user: current_user.id, site_id: current_site.id) if attrs['events']
-      current_site.menus.import(attrs['menus']) if attrs['menus']
-      #current_site.components.import(attrs['root_components'], site_id: current_site.id) if attrs['root_components']
-      #current_site.styles.import(attrs['styles']) if attrs['styles']
-      current_site.skins.import(attrs['skins'], site_id: current_site.id) if attrs['skins']
-      current_site.extensions.import(attrs['extensions']) if attrs['extensions']
-      current_site.messages.import(attrs['messages']) if attrs['messages']
+      ActiveRecord::Base.transaction do
+        current_site.repositories.import(attrs['repositories'], user: current_user.id, site_id: current_site.id, import_context: import_context) if attrs['repositories']
+        current_site.own_banners.import(attrs['own_banners'], user: current_user.id, site_id: current_site.id, import_context: import_context) if attrs['own_banners']
+        current_site.pages.import(attrs['pages'], user: current_user.id, site_id: current_site.id, import_context: import_context) if attrs['pages']
+        current_site.own_news.import(attrs['own_news'], user: current_user.id, site_id: current_site.id, import_context: import_context) if attrs['own_news']
+        current_site.events.import(attrs['events'], user: current_user.id, site_id: current_site.id, import_context: import_context) if attrs['events']
+        current_site.menus.import(attrs['menus'], import_context: import_context) if attrs['menus']
+        current_site.skins.import(attrs['skins'], site_id: current_site.id, import_context: import_context) if attrs['skins']
+        current_site.extensions.import(attrs['extensions'], site_id: current_site.id) if attrs['extensions']
+        current_site.messages.import(attrs['messages']) if attrs['messages']
+      end
     end
-    #    File.open(Rails.root.join('public', "uploads/#{current_site.id}", uploaded_io.original_filename), 'wb') do |file|
-    #      file.write(uploaded_io.read)
-    #    end
-    #    flash[:error] = 'Houve algum erro na importaçao' Colocar mensagens de erro e sucesso
+
     flash[:success] = "Processo concluído"
+    redirect_back(fallback_location: site_admin_backups_path)
+  rescue Weby::SafeHashSerializer::UnsafePayloadError => e
+    Rails.logger.warn("[Weby::Security] Rejected unsafe backup payload for site_id=#{current_site&.id}: #{e.message}")
+    flash[:error] = t('invalid_backup_payload', default: 'Arquivo de backup contém configuração inválida ou não permitida.')
     redirect_back(fallback_location: site_admin_backups_path)
   end
 

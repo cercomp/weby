@@ -10,6 +10,8 @@ class Role < ApplicationRecord
   scope :local_admin, -> { where("permissions = 'Admin'") }
 
   def permissions_hash
-    permissions.present? ? eval(permissions.to_s) : {}
+    return {} if permissions.blank? || permissions.to_s == 'Admin'
+
+    Weby::SafeHashSerializer.parse(permissions)
   end
 end

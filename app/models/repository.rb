@@ -174,6 +174,7 @@ class Repository < ApplicationRecord
   def self.import(attrs, options = {})
     return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+    import_context = options[:import_context] || Weby::ImportContext.new
     attrs = attrs.dup
     attrs = attrs['repository'] if attrs.key? 'repository'
     id = attrs['id']
@@ -183,7 +184,7 @@ class Repository < ApplicationRecord
 
     repo = self.find_by(archive_file_name: attrs['archive_file_name'], site_id: options[:site_id]) || self.create!(attrs)
     if repo.persisted?
-      Import::Application::CONVAR["repository"]["#{id}"] ||= "#{repo.id}"
+      import_context.register_repository(id, repo.id)
     end
   end
 

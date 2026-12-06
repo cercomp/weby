@@ -72,9 +72,21 @@ module Journal
     end
     private :reindex_news_site
 
+    ALLOWED_SORT_COLUMNS = %w[
+      journal_news.id
+      journal_news.created_at
+      journal_news.updated_at
+      journal_news.date_begin_at
+      journal_news.view_count
+      journal_news.front
+      journal_news.status
+      journal_news_sites.position
+    ].freeze
+
     def self.import(attrs, options = {})
       return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+      import_context = options[:import_context] || Weby::ImportContext.new
       attrs = attrs.dup
       attrs = attrs['news'] if attrs.key? 'news'
       attrs = attrs['own_news'] if attrs.key? 'own_news'
@@ -83,7 +95,7 @@ module Journal
       attrs.except!('id', '@type', 'type', 'site_id') # 'created_at', 'updated_at'
 
       attrs['user_id'] = options[:user] unless User.unscoped.find_by(id: attrs['user_id'])
-      repo_id = Import::Application::CONVAR["repository"]["#{attrs['repository_id']}"]
+      repo_id = import_context.resolve_repository(attrs['repository_id'])
       repo = Repository.find(repo_id) if !repo_id.blank?
       attrs.except!('repository_id')
       if repo && repo.archive_content_type
@@ -102,11 +114,11 @@ module Journal
 
       attrs['own_news_site'] = Journal::NewsSite.new(news_site_attrs)
 
-      attrs['related_file_ids'] = attrs.delete('related_files').to_a.map {|repo| Import::Application::CONVAR["repository"]["#{repo['id']}"] }
+      attrs['related_file_ids'] = attrs.delete('related_files').to_a.map { |repo| import_context.resolve_repository(repo['id']) }
 
       news = self.create!(attrs)
       if news.persisted?
-        Import::Application::CONVAR["news"]["#{id}"] ||= "#{news.id}"
+        import_context.register_news(id, news.id)
       end
     end
 
@@ -203,16 +215,17 @@ module Journal
     def self.get_news_db site, params
       params[:direction] = 'desc' if params[:direction].blank?
       params[:page] = 1 if params[:page].blank?
+      safe_order = Weby::SortSanitizer.sanitize(params[:sort_column], params[:sort_direction], allowed: ALLOWED_SORT_COLUMNS, default_column: 'journal_news.created_at', default_direction: 'desc')
       if params[:tags].present?
         result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns]).
           tagged_with(normalize_tags(params[:tags]), any: true).
           with_search(params[:search], params.fetch(:search_type, 1).to_i).
-          order(params[:sort_column] + ' ' + params[:sort_direction]).
+          order(safe_order).
           page(params[:page]).per(params[:per_page])
       else
         result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns]).
           with_search(params[:search], params.fetch(:search_type, 1).to_i).
-          order(params[:sort_column] + ' ' + params[:sort_direction]).
+          order(safe_order).
           page(params[:page]).per(params[:per_page])
       end
       result

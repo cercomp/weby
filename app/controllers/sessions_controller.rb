@@ -95,10 +95,11 @@ class SessionsController < Devise::SessionsController
           else
             if ldap.attr_eduperson.present?
               eduperson = ldap_user.first[ldap.attr_eduperson].first.to_s
-              best_email = ldap_email if ldap_email.match("@#{ldap.email_domain}")
-              best_email = eduperson if best_email.blank? && eduperson.match("@#{ldap.email_domain}")
-              best_email = ldap_email if best_email.blank? && mail.match("#{ldap.email_domain}")
-              best_email = eduperson if best_email.blank? && eduperson.match("#{ldap.email_domain}")
+              escaped_domain = Regexp.escape(ldap.email_domain.to_s)
+              best_email = ldap_email if ldap_email.match?("@#{escaped_domain}")
+              best_email = eduperson if best_email.blank? && eduperson.match?("@#{escaped_domain}")
+              best_email = ldap_email if best_email.blank? && ldap_email.match?(escaped_domain)
+              best_email = eduperson if best_email.blank? && eduperson.match?(escaped_domain)
             end
             best_email ||= ldap_email
           end
