@@ -60,6 +60,7 @@ class AlbumPhoto < ApplicationRecord
 
   after_save    :refresh_photos_count
   after_destroy :refresh_photos_count
+  after_commit  :enqueue_album_zip_cache_cleanup, on: %i[create update destroy]
 
   scope :cover, -> { where is_cover: true }
 
@@ -135,5 +136,17 @@ class AlbumPhoto < ApplicationRecord
 
   def refresh_photos_count
     album&.refresh_photos_count!
+  end
+
+  def enqueue_album_zip_cache_cleanup
+    return if destroyed_by_association.present?
+    return if album_id.blank?
+
+    target_site_id = album&.site_id
+    return if target_site_id.blank?
+
+    CleanupAlbumZipCacheJob.set(wait: Weby::AlbumZipService::PRESIGNED_URL_TTL).perform_later(target_site_id, album_id)
+  rescue StandardError => e
+    Rails.logger.warn("[AlbumPhoto] Failed to enqueue zip cache cleanup for album_id=#{album_id}: #{e.class} - #{e.message}")
   end
 end

@@ -94,12 +94,25 @@ RSpec.describe Weby::AlbumZipService do
       expect(fake_redis).to have_received(:del).at_least(:once)
     end
 
-    it 'uploads zip to S3 cache prefix when S3 is configured' do
+    it 'uploads zip to S3 cache prefix and cleans up stale S3 caches when S3 is configured' do
       fake_source_obj = instance_double(Aws::S3::Object)
       allow(fake_source_obj).to receive(:get).and_yield(File.binread(sample_file))
       fake_dest_obj = instance_double(Aws::S3::Object, upload_file: true)
+      old_cache_obj = instance_double(
+        Aws::S3::ObjectSummary,
+        key: "up/#{site.id}/albums/#{album.id}/cache/album_old_0_0.zip",
+        delete: true
+      )
+      current_cache_obj = instance_double(
+        Aws::S3::ObjectSummary,
+        key: service.s3_cache_key,
+        delete: true
+      )
       fake_bucket = instance_double(Aws::S3::Bucket)
       allow(fake_bucket).to receive(:object).with(service.s3_cache_key).and_return(fake_dest_obj)
+      allow(fake_bucket).to receive(:objects)
+        .with(prefix: "up/#{site.id}/albums/#{album.id}/cache/album_")
+        .and_return([old_cache_obj, current_cache_obj])
 
       allow(service).to receive(:s3_configured?).and_return(true)
       allow(service).to receive(:s3_bucket).and_return(fake_bucket)
@@ -110,6 +123,8 @@ RSpec.describe Weby::AlbumZipService do
         end_with(service.zip_filename),
         content_type: 'application/zip'
       )
+      expect(old_cache_obj).to have_received(:delete)
+      expect(current_cache_obj).not_to have_received(:delete)
     end
 
     it 'marks status as failed and releases lock on error' do
@@ -137,6 +152,63 @@ RSpec.describe Weby::AlbumZipService do
         expires_in: described_class::PRESIGNED_URL_TTL,
         response_content_disposition: include('attachment', 'album-zip-service.zip')
       )
+    end
+  end
+
+  describe '.purge_caches_for and #cleanup_stale_caches!' do
+    let(:old_local_zip) { described_class::LOCAL_CACHE_DIR.join("#{site.id}_#{album.id}_old_0_0.zip") }
+    let(:current_local_zip) { service.local_cache_path }
+
+    after do
+      FileUtils.rm_f(old_local_zip)
+      FileUtils.rm_f(current_local_zip)
+    end
+
+    it 'removes only obsolete local cache files while preserving the active version' do
+      FileUtils.mkdir_p(described_class::LOCAL_CACHE_DIR)
+      File.write(old_local_zip, 'old')
+      File.write(current_local_zip, 'current')
+
+      allow(service).to receive(:s3_configured?).and_return(false)
+
+      deleted = service.cleanup_stale_caches!
+
+      expect(deleted).to eq(1)
+      expect(File.exist?(old_local_zip)).to be(false)
+      expect(File.exist?(current_local_zip)).to be(true)
+    end
+
+    it 'purges all local cache files when keep_version is nil (album destroyed)' do
+      FileUtils.mkdir_p(described_class::LOCAL_CACHE_DIR)
+      File.write(old_local_zip, 'old')
+      File.write(current_local_zip, 'current')
+
+      deleted = described_class.purge_caches_for(
+        site_id: site.id,
+        album_id: album.id,
+        keep_version: nil,
+        use_s3: false
+      )
+
+      expect(deleted).to eq(2)
+      expect(File.exist?(old_local_zip)).to be(false)
+      expect(File.exist?(current_local_zip)).to be(false)
+    end
+
+    it 'does not raise when S3 cleanup encounters an error' do
+      fake_bucket = instance_double(Aws::S3::Bucket)
+      allow(fake_bucket).to receive(:objects).and_raise(Aws::S3::Errors::ServiceError.new(nil, 'transient'))
+
+      expect do
+        deleted = described_class.purge_caches_for(
+          site_id: site.id,
+          album_id: album.id,
+          keep_version: service.version,
+          bucket: fake_bucket,
+          use_s3: true
+        )
+        expect(deleted).to eq(0)
+      end.not_to raise_error
     end
   end
 end

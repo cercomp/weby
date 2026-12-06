@@ -31,16 +31,116 @@ module Weby
       end
     end
 
-    def s3_configured?
+    def self.s3_configured?
       ENV['STORAGE_HOST_ALBUM'].present? || ENV['STORAGE_HOST'].present?
     end
 
+    def self.s3_cache_prefix(site_id, album_id)
+      "up/#{site_id}/albums/#{album_id}/cache/"
+    end
+
+    def self.s3_cache_key_for(site_id, album_id, target_version)
+      "#{s3_cache_prefix(site_id, album_id)}album_#{target_version}.zip"
+    end
+
+    def self.local_cache_path_for(site_id, album_id, target_version)
+      LOCAL_CACHE_DIR.join("#{site_id}_#{album_id}_#{target_version}.zip")
+    end
+
+    def self.build_s3_bucket
+      return nil unless s3_configured?
+
+      cfg = if ENV['STORAGE_HOST_ALBUM'].present?
+              {
+                access_key: ENV['STORAGE_ACCESS_KEY_ALBUM'],
+                secret_key: ENV['STORAGE_ACCESS_SECRET_ALBUM'],
+                host: ENV['STORAGE_HOST_ALBUM'],
+                bucket: ENV['STORAGE_BUCKET_ALBUM']
+              }
+            else
+              {
+                access_key: ENV['STORAGE_ACCESS_KEY'],
+                secret_key: ENV['STORAGE_ACCESS_SECRET'],
+                host: ENV['STORAGE_HOST'],
+                bucket: ENV['STORAGE_BUCKET']
+              }
+            end
+
+      s3 = Aws::S3::Resource.new(
+        credentials: Aws::Credentials.new(cfg[:access_key], cfg[:secret_key]),
+        region: ENV['STORAGE_REGION'].presence || 'us-east-1',
+        endpoint: "https://#{cfg[:host]}",
+        force_path_style: !cfg[:host].to_s.include?('aws')
+      )
+      s3.bucket(cfg[:bucket])
+    end
+
+    # Deletes obsolete ZIP caches for an album in S3/Ceph or local disk.
+    # When keep_version is nil, removes all cached ZIPs for that album (e.g. on destroy).
+    def self.purge_caches_for(site_id:, album_id:, keep_version: nil, bucket: nil, use_s3: s3_configured?)
+      return 0 if site_id.blank? || album_id.blank?
+
+      deleted = 0
+      if use_s3
+        target_bucket = bucket || build_s3_bucket
+        return 0 unless target_bucket
+
+        prefix = "#{s3_cache_prefix(site_id, album_id)}album_"
+        keep_key = keep_version.present? ? s3_cache_key_for(site_id, album_id, keep_version) : nil
+
+        target_bucket.objects(prefix: prefix).each do |obj|
+          next unless obj.key.end_with?('.zip')
+          next if keep_key.present? && obj.key == keep_key
+
+          obj.delete
+          deleted += 1
+        end
+      else
+        pattern = LOCAL_CACHE_DIR.join("#{site_id}_#{album_id}_*.zip").to_s
+        keep_path = keep_version.present? ? local_cache_path_for(site_id, album_id, keep_version).to_s : nil
+
+        Dir.glob(pattern).each do |path|
+          next if keep_path.present? && path == keep_path
+
+          FileUtils.rm_f(path)
+          deleted += 1
+        end
+      end
+
+      if deleted.positive?
+        Rails.logger.info("[AlbumZipService] Purged #{deleted} obsolete ZIP cache(s) for site_id=#{site_id} album_id=#{album_id}")
+      end
+
+      deleted
+    rescue StandardError => e
+      Rails.logger.warn("[AlbumZipService] Cache cleanup failed for site_id=#{site_id} album_id=#{album_id}: #{e.class} - #{e.message}")
+      0
+    end
+
+    def s3_configured?
+      self.class.s3_configured?
+    end
+
     def s3_cache_key
-      "up/#{@site.id}/albums/#{@album.id}/cache/album_#{version}.zip"
+      self.class.s3_cache_key_for(@site.id, @album.id, version)
     end
 
     def local_cache_path
-      LOCAL_CACHE_DIR.join("#{@site.id}_#{@album.id}_#{version}.zip")
+      self.class.local_cache_path_for(@site.id, @album.id, version)
+    end
+
+    def cleanup_stale_caches!(keep_version: version)
+      self.class.purge_caches_for(
+        site_id: @site.id,
+        album_id: @album.id,
+        keep_version: keep_version,
+        bucket: (s3_configured? ? s3_bucket : nil),
+        use_s3: s3_configured?
+      )
+    end
+
+    def cleanup_all_caches!
+      cleanup_stale_caches!(keep_version: nil)
     end
 
     def cached_ready?
@@ -125,6 +225,7 @@ module Weby
         persist_zip(tmp_zip)
       end
 
+      cleanup_stale_caches!(keep_version: active_version)
       write_status('ready', target_version: active_version)
       true
     rescue StandardError => e
@@ -167,31 +268,7 @@ module Weby
     def s3_bucket
       return nil unless s3_configured?
 
-      @s3_bucket ||= begin
-        cfg = if ENV['STORAGE_HOST_ALBUM'].present?
-                {
-                  access_key: ENV['STORAGE_ACCESS_KEY_ALBUM'],
-                  secret_key: ENV['STORAGE_ACCESS_SECRET_ALBUM'],
-                  host: ENV['STORAGE_HOST_ALBUM'],
-                  bucket: ENV['STORAGE_BUCKET_ALBUM']
-                }
-              else
-                {
-                  access_key: ENV['STORAGE_ACCESS_KEY'],
-                  secret_key: ENV['STORAGE_ACCESS_SECRET'],
-                  host: ENV['STORAGE_HOST'],
-                  bucket: ENV['STORAGE_BUCKET']
-                }
-              end
-
-        s3 = Aws::S3::Resource.new(
-          credentials: Aws::Credentials.new(cfg[:access_key], cfg[:secret_key]),
-          region: ENV['STORAGE_REGION'].presence || 'us-east-1',
-          endpoint: "https://#{cfg[:host]}",
-          force_path_style: !cfg[:host].to_s.include?('aws')
-        )
-        s3.bucket(cfg[:bucket])
-      end
+      @s3_bucket ||= self.class.build_s3_bucket
     end
 
     def write_entries_to_zip(zipfile, entries)
