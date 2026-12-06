@@ -173,4 +173,14 @@ RSpec.describe Sites::AlbumsController, type: :controller do
       expect(body['download_url']).to end_with("/a/#{album.slug}/generate")
     end
   end
+
+  describe 'GET #index sorting whitelist (DT-03)' do
+    it 'ignores SQL injection sort params and falls back to safe default ordering without 500' do
+      build_album(publish: true, slug: 'album-safe-sort')
+
+      get :index, params: { sort: '(SELECT pg_sleep(5))', direction: 'desc; DROP TABLE users--' }
+
+      expect(response).to have_http_status(:ok)
+    end
+  end
 end

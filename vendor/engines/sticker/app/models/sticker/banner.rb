@@ -31,12 +31,14 @@ module Sticker
     def self.import(attrs, options = {})
       return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+      import_context = options[:import_context] || Weby::ImportContext.new
       attrs = attrs.dup
       attrs = attrs['banner'] if attrs.key? 'banner'
+      id = attrs['id']
 
       attrs.except!('id', 'type', '@type', 'created_at', 'updated_at', 'site_id')
 
-      attrs['repository_id'] = Import::Application::CONVAR["repository"]["#{attrs['repository_id']}"]
+      attrs['repository_id'] = import_context.resolve_repository(attrs['repository_id'])
       attrs['user_id'] = options[:user] unless User.unscoped.find_by(id: attrs['user_id'])
 
       banner_site_attrs = attrs.fetch('own_banner_site', {}).except('id', 'type', '@type', 'sticker_banner_id', 'site_id').merge({
@@ -45,7 +47,8 @@ module Sticker
       banner_site_attrs['category_list'] = banner_site_attrs.delete('categories').to_a.map { |category| category['name'] }
       attrs['own_banner_site'] = Sticker::BannerSite.new(banner_site_attrs)
 
-      self.create!(attrs)
+      banner = self.create!(attrs)
+      import_context.register_banner(id, banner.id) if banner.persisted?
     end
 
     def self.new_or_clone id, params={}

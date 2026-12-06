@@ -19,11 +19,12 @@ module Sticker
     def self.import(attrs, options = {})
       return attrs.each { |attr| import attr, options } if attrs.is_a? Array
 
+      import_context = options[:import_context] || Weby::ImportContext.new
       attrs = attrs.dup
       attrs = attrs['banner-site'] if attrs.key? 'banner-site'
       attrs['category_list'] = attrs.delete('categories').to_a.map { |category| category['name'] }
       attrs.except!('id', '@type', 'type', 'created_at', 'updated_at', 'site_id')
-      attrs['sticker_banner_id'] = Import::Application::CONVAR["banners"]["#{attrs['sticker_banner_id']}"]
+      attrs['sticker_banner_id'] = import_context.resolve_banner(attrs['sticker_banner_id'])
 
       self.create!(attrs) if attrs['sticker_banner_id']
     end

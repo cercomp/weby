@@ -50,12 +50,22 @@ class Sites::Admin::RepositoriesController < ApplicationController
     end
   end
 
+  RECYCLE_BIN_SORT_COLUMNS = %w[
+    repositories.deleted_at
+    repositories.created_at
+    repositories.id
+    repositories.description
+    repositories.archive_file_name
+    repositories.archive_content_type
+  ].freeze
+
   def recycle_bin
     params[:sort] ||= 'repositories.deleted_at'
     params[:direction] ||= 'desc'
+    safe_order = Weby::SortSanitizer.sanitize(params[:sort], sort_direction, allowed: RECYCLE_BIN_SORT_COLUMNS, default_column: 'repositories.deleted_at', default_direction: 'desc')
     @repositories = current_site.repositories.trashed.
-    order("#{params[:sort]} #{sort_direction}").
-    page(params[:page]).per(per_page)
+      order(safe_order).
+      page(params[:page]).per(per_page)
   end
 
   def show

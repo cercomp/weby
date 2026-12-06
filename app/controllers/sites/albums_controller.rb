@@ -112,8 +112,17 @@ class Sites::AlbumsController < ApplicationController
 
   private
 
+  ALLOWED_SORT_COLUMNS = %w[
+    albums.id
+    albums.created_at
+    albums.updated_at
+    albums.view_count
+    albums.photos_count
+    albums.publish
+  ].freeze
+
   def sort_column
-    params[:sort] || 'albums.id'
+    Weby::SortSanitizer.sanitize_column(params[:sort], allowed: ALLOWED_SORT_COLUMNS, default: 'albums.id')
   end
 
   def get_albums
@@ -122,7 +131,7 @@ class Sites::AlbumsController < ApplicationController
     find_album_tag
     (@album_tag || current_site).albums.published.
       with_search(params[:search], params.fetch(:search_type, 1).to_i).
-      order(sort_column + ' ' + sort_direction).
+      order(Weby::SortSanitizer.sanitize(sort_column, sort_direction, allowed: ALLOWED_SORT_COLUMNS, default_column: 'albums.id', default_direction: 'desc')).
       page(params[:page]).per(params[:per_page])
   end
 

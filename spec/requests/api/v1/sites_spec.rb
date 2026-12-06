@@ -160,4 +160,51 @@ RSpec.describe 'api/v1/sites', type: :request do
       end
     end
   end
+
+  describe 'PATCH /api/v1/sites/:id atomic update (DT-04)' do
+    let!(:api_app) { App.create!(name: 'API Consumer', code: 'api-consumer-dt04') }
+    let!(:manager_a) { FactoryBot.create(:user) }
+    let!(:manager_b) { FactoryBot.create(:user) }
+    let!(:target_site) do
+      s = FactoryBot.create(:site, locales: [locale])
+      admin_role = s.find_or_create_local_admin_role!
+      manager_a.roles << admin_role
+      s
+    end
+    let(:auth_headers) do
+      {
+        'weby-app-code' => api_app.code,
+        'weby-api-token' => api_app.api_token
+      }
+    end
+
+    it 'rolls back local_admin removal when site attributes fail validation' do
+      patch "/api/v1/sites/#{target_site.id}",
+            params: { managers: [manager_b.id], site: { name: '' } },
+            headers: auth_headers
+
+      expect(response).to have_http_status(:forbidden)
+      expect(target_site.reload.roles.local_admin.joins(:users).pluck('users.id')).to eq([manager_a.id])
+    end
+
+    it 'rolls back and preserves previous local_admin when managers list is invalid' do
+      patch "/api/v1/sites/#{target_site.id}",
+            params: { managers: [-999_999], site: { title: 'Should Not Persist' } },
+            headers: auth_headers
+
+      expect(response).to have_http_status(:forbidden)
+      expect(target_site.reload.title).not_to eq('Should Not Persist')
+      expect(target_site.roles.local_admin.joins(:users).pluck('users.id')).to eq([manager_a.id])
+    end
+
+    it 'updates site and replaces managers atomically using existing app auth' do
+      patch "/api/v1/sites/#{target_site.id}",
+            params: { managers: [manager_b.id], site: { title: 'Updated Atomically' } },
+            headers: auth_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(target_site.reload.title).to eq('Updated Atomically')
+      expect(target_site.roles.local_admin.joins(:users).pluck('users.id')).to eq([manager_b.id])
+    end
+  end
 end

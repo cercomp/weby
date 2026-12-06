@@ -44,7 +44,7 @@ class Skin < ApplicationRecord
     end
 
     newskin.styles.import(styles)
-    newskin.components.import(components, site_id: options[:site_id])
+    newskin.components.import(components, site_id: options[:site_id], import_context: options[:import_context])
   end
 
   def components_yml
@@ -61,9 +61,13 @@ class Skin < ApplicationRecord
     end.to_h.to_yaml
   end
 
-  def get_variable name
+  def variables_map
     self.variables = '{}' if self.variables.blank?
-    eval(variables)[name]
+    Weby::SafeHashSerializer.parse(variables)
+  end
+
+  def get_variable name
+    variables_map[name]
   end
 
   def get_variable_config name
@@ -71,22 +75,19 @@ class Skin < ApplicationRecord
   end
 
   def set_variable name, value
-    self.variables = '{}' if self.variables.blank?
-    vars = eval(self.variables)
+    vars = variables_map
     vars[name] = value
-    self.variables = vars.to_s
+    self.variables = Weby::SafeHashSerializer.dump(vars)
   end
 
   def get_custom_colors(variable_name)
-    self.variables = '{}' if self.variables.blank?
-    vars = eval(variables)
+    vars = variables_map
     vars["#{variable_name}_custom"] || {}
   end
 
   # Adiciona cor customizada na estrutura de custom_colors (persistida em variables)
   def add_custom_color(variable_name, color_value, custom_key = nil)
-    self.variables = '{}' if self.variables.blank?
-    vars = eval(self.variables)
+    vars = variables_map
     vars["#{variable_name}_custom"] ||= {}
     # Gera um id único se não fornecido
     custom_key ||= "#{variable_name}_custom"
@@ -95,16 +96,15 @@ class Skin < ApplicationRecord
       'sub' => color_value,
       'group' => 'custom'
     }
-    self.variables = vars.to_s
+    self.variables = Weby::SafeHashSerializer.dump(vars)
     save!
   end
 
   def remove_custom_color(_variable_name, color_name)
-    self.variables = '{}' if self.variables.blank?
-    vars = eval(self.variables)
+    vars = variables_map
     vars["#{_variable_name}_custom"] ||= {}
     vars["#{_variable_name}_custom"].delete(color_name)
-    self.variables = vars.to_s
+    self.variables = Weby::SafeHashSerializer.dump(vars)
     save!
   end
 
@@ -122,18 +122,18 @@ class Skin < ApplicationRecord
     json.delete('alias') if json['alias'].blank?
     case json['name']
     when 'menu'
-      sett = eval(json['settings'])
+      sett = Weby::SafeHashSerializer.parse(json['settings'], indifferent: true)
       sett[:menu_id] = "%{menu_id}"
-      json['settings'] = sett.to_s
+      json['settings'] = Weby::SafeHashSerializer.dump(sett)
       json['menu'] = {'name' => 'Principal'}
     when 'subsite_front_news'
-      sett = eval(json['settings'])
+      sett = Weby::SafeHashSerializer.parse(json['settings'], indifferent: true)
       sett.delete(:sel_site)
-      json['settings'] = sett.to_s
+      json['settings'] = Weby::SafeHashSerializer.dump(sett)
     when 'image'
-      sett = eval(json['settings'])
+      sett = Weby::SafeHashSerializer.parse(json['settings'], indifferent: true)
       sett.delete(:repository_id)
-      json['settings'] = sett.to_s
+      json['settings'] = Weby::SafeHashSerializer.dump(sett)
     when 'news_as_home'
       json['page'] = {'title' => 'Título', 'text' => 'Texto'}
     end

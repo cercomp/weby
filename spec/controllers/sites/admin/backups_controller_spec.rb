@@ -47,5 +47,35 @@ describe Sites::Admin::BackupsController do
       temp.close
       temp.unlink
     end
+
+    it "rejects adulterated backup with malicious component payload without executing code (DT-01)" do
+      payload = {
+        'site' => {
+          'skins' => [
+            {
+              'theme' => 'weby',
+              'name' => 'Malicious',
+              'root_components' => [
+                { 'name' => 'blank', 'place_holder' => 'top', 'settings' => 'system("echo pwned")', 'children' => [] }
+              ]
+            }
+          ]
+        }
+      }.to_json
+      temp = Tempfile.new(['malicious-backup', '.json'])
+      temp.write(payload)
+      temp.rewind
+      upload = Rack::Test::UploadedFile.new(temp.path, 'application/json')
+
+      expect do
+        post :import, params: { upload: upload }
+      end.not_to change(Component, :count)
+
+      expect(flash[:error]).to be_present
+      expect(response).to redirect_to(site_admin_backups_path)
+    ensure
+      temp.close
+      temp.unlink
+    end
   end
 end

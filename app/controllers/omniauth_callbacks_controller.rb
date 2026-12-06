@@ -5,7 +5,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
     user = User.find_by(email: auth_hash[:mail]) || User.new(
       login: "User#{rand(999999)}",
-      password: "User#{rand(999999)}",
+      password: "A#{SecureRandom.hex(32)}",
       email: auth_hash[:mail],
       first_name: auth_hash[:name],
       last_name: auth_hash[:last_name],

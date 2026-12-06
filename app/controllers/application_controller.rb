@@ -67,6 +67,10 @@ class ApplicationController < ActionController::Base
     session[:banners_view] = params[:banners_view] || session[:banners_view] || 'list'
   end
 
+  CLICKABLE_MODELS = {
+    'banner' => Sticker::Banner
+  }.freeze
+
   def current_site
     case
     when defined?(@current_site)
@@ -76,7 +80,7 @@ class ApplicationController < ActionController::Base
       @current_site = Weby::Subdomain.find_external_site(request.host)
     when Weby::Subdomain.matches?(request)
       # search subsites
-      @current_site = Weby::Subdomain.find_site
+      @current_site = Weby::Subdomain.find_site(Weby::Subdomain.site_id(request))
     end
   end
 
@@ -249,12 +253,16 @@ class ApplicationController < ActionController::Base
 
   # NOTE Review this method to include the extensions
   def count_click
-    case params[:model]
-    when 'banner'
-      Sticker::Banner.increment_counter :click_count, params[:id]
-    else
-      params[:model].titleize.constantize.increment_counter :click_count, params[:id]
+    model_key = params[:model].to_s
+    model_class = CLICKABLE_MODELS[model_key]
+    raw_id = params[:id].to_s
+
+    unless model_class && raw_id.match?(/\A\d+\z/)
+      Rails.logger.warn("[Weby::Security] Rejected count_click request model=#{model_key.truncate(40).inspect} id=#{raw_id.truncate(40).inspect}")
+      return head :bad_request
     end
+
+    model_class.increment_counter(:click_count, raw_id)
     head :ok
   end
 
@@ -535,13 +543,4 @@ class ApplicationController < ActionController::Base
     end
   end
 
-end
-
-module Import
-  class Application < Rails::Application
-    CONVAR ||= {} # conversion variable, to translate de old repository_id to a new
-    CONVAR["repository"] = {}
-    CONVAR["menu"] = {}
-    CONVAR["news"] = {}
-  end
 end

@@ -22,11 +22,20 @@ module Journal::Admin
       end
     end
 
+    RECYCLE_BIN_SORT_COLUMNS = %w[
+      journal_news.deleted_at
+      journal_news.created_at
+      journal_news.id
+      users.first_name
+      tags.name
+    ].freeze
+
     def recycle_bin
       params[:sort] ||= 'journal_news.deleted_at'
       params[:direction] ||= 'desc'
+      safe_order = Weby::SortSanitizer.sanitize(params[:sort], sort_direction, allowed: RECYCLE_BIN_SORT_COLUMNS, default_column: 'journal_news.deleted_at', default_direction: 'desc')
       @newslist = Journal::News.all.trashed.where(site_id: current_site.id).includes(:user, :news_sites).
-        order("#{params[:sort]} #{sort_direction}").
+        order(safe_order).
         page(params[:page]).per(params[:per_page])
     end
 

@@ -91,15 +91,15 @@ describe Page do
   end
 
   describe '.import' do
-    it 'imports page with i18ns, rewrites upload paths, and maps related_files via CONVAR' do
-      ApplicationController
+    it 'imports page with i18ns, rewrites upload paths, and maps related_files via ImportContext' do
       locale = create(:locale)
       site = create(:site, locales: [locale])
       user = create(:user)
       repo = File.open(Rails.root.join('app/assets/images/mime_list/png.png')) do |file|
         create(:repository, site: site, archive: file)
       end
-      Import::Application::CONVAR['repository'] = { '100' => repo.id }
+      import_context = Weby::ImportContext.new
+      import_context.register_repository('100', repo.id)
 
       expect do
         site.pages.import(
@@ -114,7 +114,8 @@ describe Page do
               'related_files' => [{ 'id' => 100 }]
             }
           },
-          site_id: site.id
+          site_id: site.id,
+          import_context: import_context
         )
       end.to change(Page, :count).by(1)
 
@@ -122,6 +123,26 @@ describe Page do
       expect(imported.id).not_to eq(999)
       expect(imported.i18ns.first.text).to include("/up/#{site.id}/o/pic.png")
       expect(imported.related_file_ids).to eq([repo.id])
+    end
+  end
+
+  describe '.get_pages_db (DT-03)' do
+    let(:locale) { create(:locale) }
+    let(:site) { create(:site, locales: [locale]) }
+
+    it 'orders by whitelisted column and direction' do
+      relation = Page.get_pages_db(site, sort_column: 'pages.view_count', sort_direction: 'asc', page: 1, per_page: 10)
+      expect(relation.to_sql).to include('pages.view_count asc')
+    end
+
+    it 'sanitizes SQL injection and blank sort inputs to safe defaults' do
+      relation = Page.get_pages_db(site, sort_column: '(SELECT pg_sleep(5))', sort_direction: 'desc; DROP TABLE users--', page: 1, per_page: 10)
+      expect(relation.to_sql).to include('pages.created_at desc')
+      expect(relation.to_sql).not_to include('pg_sleep')
+      expect(relation.to_sql).not_to include('DROP TABLE')
+
+      blank_relation = Page.get_pages_db(site, sort_column: nil, sort_direction: nil, page: 1, per_page: 10)
+      expect(blank_relation.to_sql).to include('pages.created_at desc')
     end
   end
 end
