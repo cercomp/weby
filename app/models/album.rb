@@ -26,6 +26,8 @@ class Album < ApplicationRecord
   accepts_nested_attributes_for :cover_photo, reject_if: proc { |attributes| attributes["image"].blank? }
 
   after_save :refresh_photos_count!
+  after_update_commit :enqueue_zip_cache_cleanup
+  after_destroy_commit :enqueue_zip_cache_purge
 
   scope :published, -> { where(publish: true) }
   scope :by_user, ->(id) { where(user_id: id) }
@@ -86,5 +88,22 @@ class Album < ApplicationRecord
     else
       999999999
     end
+  end
+
+  def enqueue_zip_cache_cleanup
+    return if site_id.blank?
+    return if (saved_changes.keys - %w[view_count]).empty?
+
+    CleanupAlbumZipCacheJob.set(wait: Weby::AlbumZipService::PRESIGNED_URL_TTL).perform_later(site_id, id)
+  rescue StandardError => e
+    Rails.logger.warn("[Album] Failed to enqueue zip cache cleanup for album_id=#{id}: #{e.class} - #{e.message}")
+  end
+
+  def enqueue_zip_cache_purge
+    return if site_id.blank?
+
+    CleanupAlbumZipCacheJob.perform_later(site_id, id)
+  rescue StandardError => e
+    Rails.logger.warn("[Album] Failed to enqueue zip cache purge for album_id=#{id}: #{e.class} - #{e.message}")
   end
 end
