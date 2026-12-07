@@ -6,6 +6,9 @@ if defined?(Sidekiq) && ENV['REDIS_URL'].present?
 
   Sidekiq.configure_server do |config|
     config.redis = redis_config
+    config.on(:startup) do
+      Weby::AlbumZipService.schedule_expired_cleanup! if defined?(Weby::AlbumZipService)
+    end
   end
 
   Sidekiq.configure_client do |config|

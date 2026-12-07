@@ -9,6 +9,10 @@ module Weby
     STATUS_TTL = 24.hours.to_i
     LOCK_TTL = 10.minutes.to_i
     PRESIGNED_URL_TTL = 5.minutes.to_i
+    DEFAULT_CACHE_TTL_DAYS = 1
+    CACHE_PREFIX_ROOT = 'cache/albums/'.freeze
+    SWEEP_LOCK_KEY = 'weby:album_zip:expired_sweep_scheduled'.freeze
+    DEFAULT_SWEEP_INTERVAL_SECONDS = 6.hours.to_i
     LOCAL_CACHE_DIR = Rails.root.join('tmp', 'album_zips')
 
     attr_reader :album, :site
@@ -31,11 +35,35 @@ module Weby
       end
     end
 
+    def self.cache_ttl_days
+      parsed = ENV['ALBUM_ZIP_CACHE_TTL_DAYS'].to_i
+      parsed.positive? ? parsed : DEFAULT_CACHE_TTL_DAYS
+    end
+
+    def self.cache_ttl_seconds
+      cache_ttl_days.days.to_i
+    end
+
+    def self.sweep_interval_seconds
+      parsed = ENV['ALBUM_ZIP_SWEEP_INTERVAL_SECONDS'].to_i
+      parsed.positive? ? parsed : DEFAULT_SWEEP_INTERVAL_SECONDS
+    end
+
+    def self.expired_timestamp?(timestamp, max_age: cache_ttl_seconds, now: Time.current)
+      return false if timestamp.nil?
+
+      timestamp < (now - max_age)
+    end
+
     def self.s3_configured?
       ENV['STORAGE_HOST_ALBUM'].present? || ENV['STORAGE_HOST'].present?
     end
 
     def self.s3_cache_prefix(site_id, album_id)
+      "#{CACHE_PREFIX_ROOT}#{site_id}/#{album_id}/"
+    end
+
+    def self.legacy_s3_cache_prefix(site_id, album_id)
       "up/#{site_id}/albums/#{album_id}/cache/"
     end
 
@@ -85,15 +113,20 @@ module Weby
         target_bucket = bucket || build_s3_bucket
         return 0 unless target_bucket
 
-        prefix = "#{s3_cache_prefix(site_id, album_id)}album_"
+        prefixes = [
+          "#{s3_cache_prefix(site_id, album_id)}album_",
+          "#{legacy_s3_cache_prefix(site_id, album_id)}album_"
+        ]
         keep_key = keep_version.present? ? s3_cache_key_for(site_id, album_id, keep_version) : nil
 
-        target_bucket.objects(prefix: prefix).each do |obj|
-          next unless obj.key.end_with?('.zip')
-          next if keep_key.present? && obj.key == keep_key
+        prefixes.each do |prefix|
+          target_bucket.objects(prefix: prefix).each do |obj|
+            next unless obj.key.end_with?('.zip')
+            next if keep_key.present? && obj.key == keep_key
 
-          obj.delete
-          deleted += 1
+            obj.delete
+            deleted += 1
+          end
         end
       else
         pattern = LOCAL_CACHE_DIR.join("#{site_id}_#{album_id}_*.zip").to_s
@@ -115,6 +148,81 @@ module Weby
     rescue StandardError => e
       Rails.logger.warn("[AlbumZipService] Cache cleanup failed for site_id=#{site_id} album_id=#{album_id}: #{e.class} - #{e.message}")
       0
+    end
+
+    # Scans cached ZIP archives under CACHE_PREFIX_ROOT (S3/MinIO/Ceph) or LOCAL_CACHE_DIR
+    # and removes any archive older than max_age (default: 1 day via ALBUM_ZIP_CACHE_TTL_DAYS).
+    def self.purge_expired_caches!(max_age: cache_ttl_seconds, now: Time.current, bucket: nil, use_s3: s3_configured?, dry_run: false)
+      stats = { scanned: 0, expired: 0, deleted: 0, errors: 0 }
+
+      if use_s3
+        target_bucket = bucket || build_s3_bucket
+        return stats unless target_bucket
+
+        target_bucket.objects(prefix: CACHE_PREFIX_ROOT).each do |obj|
+          next unless obj.key.end_with?('.zip')
+
+          stats[:scanned] += 1
+          next unless expired_timestamp?(obj.last_modified, max_age: max_age, now: now)
+
+          stats[:expired] += 1
+          next if dry_run
+
+          begin
+            obj.delete
+            stats[:deleted] += 1
+          rescue StandardError => e
+            stats[:errors] += 1
+            Rails.logger.warn("[AlbumZipService] Expired S3 ZIP delete failed for key=#{obj.key}: #{e.class} - #{e.message}")
+          end
+        end
+      else
+        pattern = LOCAL_CACHE_DIR.join('*_*_*.zip').to_s
+        Dir.glob(pattern).each do |path|
+          stats[:scanned] += 1
+          next unless expired_timestamp?(File.mtime(path), max_age: max_age, now: now)
+
+          stats[:expired] += 1
+          next if dry_run
+
+          begin
+            FileUtils.rm_f(path)
+            stats[:deleted] += 1
+          rescue StandardError => e
+            stats[:errors] += 1
+            Rails.logger.warn("[AlbumZipService] Expired local ZIP delete failed for path=#{File.basename(path)}: #{e.class} - #{e.message}")
+          end
+        end
+      end
+
+      if stats[:deleted].positive?
+        Rails.logger.info(
+          "[AlbumZipService] Purged #{stats[:deleted]} expired ZIP cache(s) " \
+          "(scanned=#{stats[:scanned]} expired=#{stats[:expired]} errors=#{stats[:errors]} max_age=#{max_age}s)"
+        )
+      end
+
+      stats
+    rescue StandardError => e
+      Rails.logger.warn("[AlbumZipService] Expired cache sweep failed: #{e.class} - #{e.message}")
+      stats
+    end
+
+    # Schedules a periodic Sidekiq sweep throttled via Redis SET NX EX (no external cron required).
+    def self.schedule_expired_cleanup!
+      redis = Weby.redis
+      return false unless redis
+      return false unless Rails.application.config.active_job.queue_adapter == :sidekiq
+
+      if redis.set(SWEEP_LOCK_KEY, '1', nx: true, ex: sweep_interval_seconds)
+        PurgeExpiredAlbumZipCachesJob.perform_later
+        return true
+      end
+
+      false
+    rescue StandardError => e
+      Rails.logger.warn("[AlbumZipService] Failed to schedule expired cache cleanup: #{e.class} - #{e.message}")
+      false
     end
 
     def s3_configured?
@@ -145,10 +253,18 @@ module Weby
 
     def cached_ready?
       if s3_configured?
-        s3_bucket.object(s3_cache_key).exists?
+        obj = s3_bucket.object(s3_cache_key)
+        return false unless obj.exists?
+
+        last_modified = obj.respond_to?(:last_modified) ? obj.last_modified : nil
+        !self.class.expired_timestamp?(last_modified)
       else
-        File.size?(local_cache_path).to_i.positive?
+        return false unless File.size?(local_cache_path).to_i.positive?
+
+        !self.class.expired_timestamp?(File.mtime(local_cache_path))
       end
+    rescue Aws::S3::Errors::NotFound, Aws::S3::Errors::NoSuchKey
+      false
     end
 
     def presigned_download_url
@@ -183,6 +299,8 @@ module Weby
     end
 
     def enqueue_if_needed!
+      self.class.schedule_expired_cleanup!
+
       if cached_ready?
         write_status('ready')
         return { status: 'ready', enqueued: false }
@@ -226,6 +344,7 @@ module Weby
       end
 
       cleanup_stale_caches!(keep_version: active_version)
+      self.class.schedule_expired_cleanup!
       write_status('ready', target_version: active_version)
       true
     rescue StandardError => e
