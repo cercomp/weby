@@ -179,10 +179,10 @@ module Calendar
     def self.get_events site, params
       return [] if site.blank?
       if ENV['ELASTICSEARCH_URL'].present?
-        get_events_es site, params
-      else
-        get_events_db site, params
+        es_result = Weby::ElasticQueryHelper.with_db_fallback('Calendar::Event.get_events') { get_events_es(site, params) }
+        return es_result unless es_result.nil?
       end
+      get_events_db site, params
     end
 
     def self.get_events_es site, params

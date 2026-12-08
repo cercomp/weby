@@ -185,10 +185,10 @@ module Journal
     def self.get_news site, params
       return [] if site.blank?
       if ENV['ELASTICSEARCH_URL'].present?
-        get_news_es site, params
-      else
-        get_news_db site, params
+        es_result = Weby::ElasticQueryHelper.with_db_fallback('Journal::News.get_news') { get_news_es(site, params) }
+        return es_result unless es_result.nil?
       end
+      get_news_db site, params
     end
 
     def self.get_news_es site, params

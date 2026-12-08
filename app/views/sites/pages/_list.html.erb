@@ -6,10 +6,10 @@
       <header class="<%= translate_class(page) %>"><%= link_to page.title, site_page_path(page) %></header>
       <div class="page-details details">
         <% if page.publish %>
-          <% if @site.show_pages_author %>
+          <% if @site&.show_pages_author && page.user %>
             <span class="author"><%= t("posted_by") %><%= page.user.name_or_login %></span>
           <% end %>
-          <% if @site.show_pages_created_at %>
+          <% if @site&.show_pages_created_at %>
             <span class="date"><%= t("posted_on") %><%= localize page.created_at, format: :short %></span>
           <% end %>
           <%# if @site.show_pages_updated_at %>
