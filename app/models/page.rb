@@ -112,10 +112,10 @@ class Page < ApplicationRecord
   def self.get_pages site, params
     return [] if site.blank?
     if ENV['ELASTICSEARCH_URL'].present?
-      get_pages_es site, params
-    else
-      get_pages_db site, params
+      es_result = Weby::ElasticQueryHelper.with_db_fallback('Page.get_pages') { get_pages_es(site, params) }
+      return es_result unless es_result.nil?
     end
+    get_pages_db site, params
   end
 
 
