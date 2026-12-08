@@ -7,6 +7,15 @@ class SimpleCaptchaController < ApplicationController
   include SimpleCaptcha::ImageHelpers
 
   def show
+    if Weby::FormGuard.rate_limited?(
+      scope: 'simple_captcha',
+      identifier: request.remote_ip,
+      limit: Weby::FormGuard.captcha_rate_limit,
+      window_seconds: Weby::FormGuard.captcha_rate_window
+    )
+      return head :too_many_requests
+    end
+
     if params[:code].present?
       code = params[:code].to_s.strip
       value = SimpleCaptcha::Utils.simple_captcha_value(code)
@@ -52,7 +61,9 @@ class SimpleCaptchaController < ApplicationController
       options[:field_value] = set_simple_captcha_data(key, options)
       url = simple_captcha_image_url(key, options)
 
-      id = params[:id]
+      id = params[:id].to_s
+      return head :bad_request unless id.match?(/\A[a-zA-Z0-9_-]+\z/)
+
       captcha_hidden_field_id = simple_captch_hidden_field_id(id)
       body = %Q{
         $("#%s").attr('src', '%s');
