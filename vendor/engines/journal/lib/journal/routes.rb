@@ -69,7 +69,7 @@ module Journal
         get :news, to: 'journal/news#index', as: :news_index
         get '/feed' => 'journal/news#index', as: :site_feed,
             defaults: { format: 'rss', per_page: 10 }
-        resources :newsletters, module: :journal, only: [:new, :show]
+        resources :newsletters, module: :journal, only: [:new, :create, :show]
       end
     end
   end
