@@ -1,5 +1,5 @@
 <section class='newsletter_component'>
-  <%= form_tag new_newsletter_path, id: 'newsletter', method: 'get' do %>
+  <%= form_tag newsletters_path, id: 'newsletter', method: :post do %>
     <%= flash_message modal: true %>
     <% if @comp.nil? || !@comp.publish %>
       <p><%= t('.message_error') %></p>
@@ -7,6 +7,9 @@
     <% else %>
       <label><%= params[:opt] == 'delete' ? Weby::Components.factory(@comp).delete_text : Weby::Components.factory(@comp).text %></label>
       <%= hidden_field_tag :opt, params[:opt] == 'delete' ? 'delete' : 'new' %>
+      <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+        <%= text_field_tag :website_url, nil, tabindex: -1, autocomplete: 'off' %>
+      </div>
       <%= email_field_tag :email, nil, placeholder: t('.email') %>
       <%= submit_tag params[:opt] == 'delete' ? t('.delete') : Weby::Components.factory(@comp).button_text, class: 'newsletter_submit' %>
     <% end %>

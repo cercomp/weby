@@ -8,16 +8,18 @@ SimpleCaptcha.setup do |sc|
   sc.image_size = '130x42'
 
   # default: 5
-  sc.length = 5
+  sc.length = 6
 
   # default: simply_blue
   sc.image_style = 'simply_blue'
 
   # default: low
-  sc.distortion = 'low'
+  sc.distortion = 'high'
 
   # default: medium
-  sc.implode = 'none'
+  sc.implode = 'medium'
+
+  sc.noise = 0.25 if sc.respond_to?(:noise=)
 
   # Bundled font so ImageMagick never fails on minimal environments without helvetica
   font_path = Rails.root.join('app/assets/fonts/myriad-regular/MYRIADPROREGULAR.ttf').to_s
