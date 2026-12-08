@@ -132,22 +132,16 @@ module Journal
           body[:query][:bool][:filter] = opts[:filter]
         end
 
-        if opts.has_key?(:per_page) && !opts[:per_page].nil?
-          size = opts[:per_page].to_i
-          body[:size] = size
-
-          if opts[:page].present?
-            from = (opts[:page].to_i - 1) * size
-            body[:from] = from
-          end
-        end
+        page, per_page = Weby::ElasticQueryHelper.normalize_pagination(opts)
+        body[:size] = per_page
+        body[:from] = (page - 1) * per_page
 
         Weby::ElasticQueryHelper.execute_search(self, {
           body: body,
           includes: [:categories, {news: :i18ns}],
           scope_results: ->(r) { r.joins(:news) },
-          page: opts[:page],
-          per_page: opts[:per_page].to_i
+          page: page,
+          per_page: per_page
         })
       end
 
