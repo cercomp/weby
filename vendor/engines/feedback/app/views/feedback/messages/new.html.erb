@@ -34,9 +34,8 @@
       </div>
     <% end %>
     <%= hidden_field_tag :form_token, @form_token %>
-    <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-      <label for="website_url">Website</label>
-      <%= text_field_tag :website_url, nil, id: 'website_url', tabindex: -1, autocomplete: 'off' %>
+    <div style="display:none !important;visibility:hidden !important;" hidden aria-hidden="true">
+      <%= text_field_tag :website_url, nil, id: 'website_url', tabindex: -1, autocomplete: 'off', style: 'display:none !important;' %>
     </div>
     <%= show_simple_captcha %>
     <div>
