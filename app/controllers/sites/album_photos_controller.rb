@@ -3,11 +3,12 @@ require 'open-uri'
 class Sites::AlbumPhotosController < ApplicationController
   layout :choose_layout
 
+  before_action :reject_non_js_show, only: [:show]
   before_action :find_album, only: [:show, :download, :register_view]
   before_action :find_visible_album_photo, only: [:show, :download, :register_view]
   skip_after_action :count_view, only: [:register_view]
 
-  respond_to :html, :js, :json
+  respond_to :js, :json
 
   def show
     all_photos = @album.album_photos.order(:position, :id).to_a
@@ -15,6 +16,7 @@ class Sites::AlbumPhotosController < ApplicationController
     @current_photo_index = (all_photos.index(@album_photo) || 0) + 1
     @pending_photo_views = Weby::ViewsSyncService.pending_counts('weby:views:album_photos', all_photos.map(&:id))
     @current_photo_views = @album_photo.view_count.to_i + @pending_photo_views[@album_photo.id].to_i
+    album_categories = @album.category_list.to_a
 
     # Prepara manifesto com todas as fotos do álbum para navegação contínua na galeria
     @all_photos_json = all_photos.map do |p|
@@ -28,7 +30,7 @@ class Sites::AlbumPhotosController < ApplicationController
         downloadUrl: download_site_album_album_photo_path(@album.slug, p),
         viewUrl: register_view_site_album_album_photo_path(@album.slug, p),
         views: p.view_count.to_i + @pending_photo_views[p.id].to_i,
-        categories: @album.category_list.to_a
+        categories: album_categories
       }
     end
   end
@@ -64,20 +66,36 @@ class Sites::AlbumPhotosController < ApplicationController
 
   private
 
+  def reject_non_js_show
+    if request.xhr? && (request.format.js? || request.format == Mime::ALL)
+      request.format = :js
+      return
+    end
+
+    if request.format.html?
+      render_404
+    else
+      head :not_found
+    end
+  end
+
   def find_album
     raise ActiveRecord::RecordNotFound unless current_site
 
     _id = params[:album_id] || params[:id]
     raise ActiveRecord::RecordNotFound unless _id.present?
 
-    @album = current_site.albums.find_by(slug: _id) || current_site.albums.find_by(id: _id)
+    @album = current_site.albums.find_by(slug: _id)
+    @album ||= current_site.albums.find_by(id: _id) if _id.to_s.match?(/\A\d+\z/)
     raise ActiveRecord::RecordNotFound unless @album
   end
 
   def find_visible_album_photo
     raise ActiveRecord::RecordNotFound if !@album.publish && @album.user != current_user && !current_user&.is_admin?
 
-    @album_photo = @album.album_photos.find_by(id: params[:id]) || @album.album_photos.find_by(slug: params[:id])
+    photo_id = params[:id].to_s
+    @album_photo = photo_id.match?(/\A\d+\z/) ? @album.album_photos.find_by(id: photo_id) : nil
+    @album_photo ||= @album.album_photos.find_by(slug: photo_id)
     raise ActiveRecord::RecordNotFound unless @album_photo
   end
 end

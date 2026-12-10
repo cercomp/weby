@@ -64,13 +64,24 @@ module Journal
       end
     }
 
-    after_trash :reindex_news_site
-    after_untrash :reindex_news_site
+    after_commit :reindex_news_sites, on: :update, unless: :previously_new_record?
 
-    def reindex_news_site
-      own_news_site.reindex if own_news_site.respond_to?(:reindex)
+    def reindex_news_sites
+      return unless defined?(Searchkick) && Searchkick.callbacks?
+      return unless Journal::NewsSite.respond_to?(:searchkick_index)
+
+      index = Journal::NewsSite.searchkick_index
+      Journal::NewsSite.search_import.where(journal_news_id: id).find_in_batches(batch_size: 200) do |batch|
+        to_index, to_delete = batch.partition(&:should_index?)
+        index.bulk_index(to_index) if to_index.any?
+        index.bulk_delete(to_delete) if to_delete.any?
+      end
+    rescue StandardError => e
+      raise unless Weby::ElasticQueryHelper.fallback_error?(e)
+
+      Rails.logger.warn("[Journal::News] Failed to reindex news_sites for news_id=#{id}: #{e.class}: #{e.message}")
     end
-    private :reindex_news_site
+    private :reindex_news_sites
 
     ALLOWED_SORT_COLUMNS = %w[
       journal_news.id

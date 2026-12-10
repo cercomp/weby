@@ -176,7 +176,7 @@ module Calendar
         end_at: end_at.to_i,
         kind: kind,
         user_id: user_id,
-        user_name: user.first_name
+        user_name: user&.first_name
       }
     end
 

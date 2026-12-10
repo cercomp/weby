@@ -183,7 +183,7 @@ module Journal
         front_end_at:   news.date_end_at.to_i > 0 ? news.date_end_at.to_i : nil,
         status: news.status,
         user_id: news.user_id,
-        user_name: news.user.first_name
+        user_name: news.user&.first_name
       }
     end
 
