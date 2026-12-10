@@ -152,7 +152,7 @@ module PageElastic
       updated_at: updated_at.to_i,
       publish: publish?,
       user_id: user_id,
-      user_name: user.first_name
+      user_name: user&.first_name
     }
   end
 
