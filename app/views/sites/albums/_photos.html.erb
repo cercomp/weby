@@ -6,6 +6,7 @@
         <figure class="photo-card-item">
           <%= link_to site_album_album_photo_path(photo.album.slug, photo),
                 remote: true,
+                rel: "nofollow",
                 class: "photo-card-link",
                 data: {
                   photo_id: photo.id,
@@ -35,6 +36,7 @@
             </div>
           <% end %>
           <%= link_to download_site_album_album_photo_path(photo.album.slug, photo),
+                rel: "nofollow",
                 class: "photo-card-download-btn",
                 title: t('.download_photo', default: 'Baixar imagem original'),
                 download: '' do %>
