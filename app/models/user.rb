@@ -37,11 +37,16 @@ class User < ApplicationRecord
 
   # Returns all user with the name similar to text.
   scope :login_or_name_like, ->(text) {
-    if text.present?
-      where('LOWER(login) like LOWER(:text) OR
-            LOWER(first_name) like LOWER(:text) OR
-            LOWER(last_name) like LOWER(:text) OR
-            LOWER(email) like LOWER(:text)',  text: "%#{text}%")
+    cleaned = text.to_s.strip
+    if cleaned.present?
+      where(
+        "LOWER(users.login) LIKE LOWER(:text) OR
+         LOWER(users.first_name) LIKE LOWER(:text) OR
+         LOWER(users.last_name) LIKE LOWER(:text) OR
+         LOWER(COALESCE(users.first_name, '') || ' ' || COALESCE(users.last_name, '')) LIKE LOWER(:text) OR
+         LOWER(users.email) LIKE LOWER(:text)",
+        text: "%#{cleaned}%"
+      )
     end
   }
 
