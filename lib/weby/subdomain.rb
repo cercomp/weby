@@ -78,5 +78,15 @@ module Weby
       
       site = Site.active.where(parent_id: nil).find_by_name_and_domain(sites[0], sites[1..-1].join('.'))
     end
+
+    # Rails 8 CookieJar#handle_options uses host.split('.').last(tld_length)
+    # (without +1), so external sites need domain_labels + 1 to scope the
+    # session cookie to the site host instead of a Public Suffix (e.g. go.gov.br).
+    def self.cookie_tld_length(site_domain)
+      labels = site_domain.to_s.strip.split('.').reject(&:empty?)
+      return nil if labels.empty?
+
+      labels.length + 1
+    end
   end
 end
