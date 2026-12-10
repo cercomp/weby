@@ -138,7 +138,8 @@ class ApplicationController < ActionController::Base
   def set_tld_length
     if current_site && request.domain
       if Weby::Settings::Weby.domain.present? && !request.host.end_with?(Weby::Settings::Weby.domain)
-        request.session_options[:tld_length] = current_site.domain.split('.').length if current_site.domain.present?
+        tld_len = Weby::Subdomain.cookie_tld_length(current_site.domain)
+        request.session_options[:tld_length] = tld_len if tld_len
       end
     end
   end
