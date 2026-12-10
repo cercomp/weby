@@ -56,14 +56,17 @@ class Admin::UsersController < ApplicationController
   end
 
   def index
-    @users = User.login_or_name_like(params[:search]).
-      includes(:roles).
-      order(sort_column + ' ' + sort_direction).page(params[:page]).
-      per((params[:per_page] || per_page_default))
+    @summary = Weby::AdminUsersFilter.summary_counts(User.all)
+    @sites_for_filter = Site.active.order(:title, :name).pluck(:title, :name, :id).map do |title, name, id|
+      ["#{title.presence || name} (#{name})", id]
+    end
+    @has_active_filters = Weby::AdminUsersFilter.active_filters?(params)
 
-    #if @site
-    # @users = @users.by_site(@site.id)
-    #end
+    filtered = Weby::AdminUsersFilter.apply(User.all, params)
+    @users = Weby::AdminUsersFilter.apply_sort(filtered, sort: sort_column, direction: sort_direction)
+      .includes(:roles, :auth_sources)
+      .page(params[:page])
+      .per(params[:per_page] || per_page_default)
   end
 
   def new
@@ -127,7 +130,7 @@ class Admin::UsersController < ApplicationController
   private
 
   def sort_column
-    User.column_names.include?(params[:sort]) ? params[:sort] : 'id'
+    Weby::AdminUsersFilter.sanitize_sort_column(params[:sort])
   end
 
   def user_params
@@ -135,7 +138,11 @@ class Admin::UsersController < ApplicationController
   end
 
   def toggle_attribute!
-    return false if resource.blank? && params[:field].blank?
+    return false unless Weby::AdminUsersFilter.can_toggle?(
+      target_user: resource,
+      current_user: current_user,
+      field: params[:field]
+    )
 
     if params[:field] == 'confirmed_at'
       resource.update(confirmed_at: (resource.confirmed_at ? nil : Time.current))

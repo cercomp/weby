@@ -294,7 +294,7 @@ module ApplicationHelper
   end
 
   def append_url_params _params
-    [:status_filter, :search, :mime_type, :begin_at, :end_at]
+    [:status_filter, :role_filter, :auth_filter, :site_id, :last_access_filter, :search, :mime_type, :begin_at, :end_at]
       .map{|key| [key, params[key]] }
       .to_h
       .merge(_params)

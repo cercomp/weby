@@ -1,24 +1,122 @@
-<div class="row">
-  <div class="col-md-5">
-    <%= form_tag admin_users_path, method: 'get', autocapitalize: "off", class: ' search' do %>
-      <%= search_input params[:search] %>
+<% if @summary.present? %>
+  <div class="admin-users-summary">
+    <%= link_to admin_users_path, class: "summary-card #{'active' unless @has_active_filters}" do %>
+      <span class="summary-label"><%= t('.summary_total') %></span>
+      <span class="summary-value"><%= @summary[:total] %></span>
+    <% end %>
+    <%= link_to admin_users_path(role_filter: 'admin'), class: "summary-card summary-card-admin #{'active' if params[:role_filter] == 'admin'}" do %>
+      <span class="summary-label"><%= t('.summary_admins') %></span>
+      <span class="summary-value"><%= @summary[:admins] %></span>
+    <% end %>
+    <%= link_to admin_users_path(status_filter: 'active'), class: "summary-card summary-card-active #{'active' if params[:status_filter] == 'active'}" do %>
+      <span class="summary-label"><%= t('.summary_active') %></span>
+      <span class="summary-value"><%= @summary[:active] %></span>
+    <% end %>
+    <%= link_to admin_users_path(status_filter: 'inactive'), class: "summary-card summary-card-inactive #{'active' if params[:status_filter] == 'inactive'}" do %>
+      <span class="summary-label"><%= t('.summary_inactive') %></span>
+      <span class="summary-value"><%= @summary[:inactive] %></span>
+    <% end %>
+    <%= link_to admin_users_path(status_filter: 'locked'), class: "summary-card summary-card-locked #{'active' if params[:status_filter] == 'locked'}" do %>
+      <span class="summary-label"><%= t('.summary_locked') %></span>
+      <span class="summary-value"><%= @summary[:locked] %></span>
     <% end %>
   </div>
-  <div class="col-md-7">
-    <div class="pull-right">
-      <% if current_user.is_admin? %>
-        <%= link_to t(".new_user"), new_admin_user_path, class: "btn btn-success" %>
-      <% end %>
-      <% if check_permission(Admin::UsersController, :change_roles) %>
-        <%= link_to t('.roles_permissions'), admin_roles_path, class: "btn btn-default" %>
-      <% end %>
-      <% if check_permission(Admin::UsersController, :manage_roles) %>
-        <%= link_to t('.manage_roles'), manage_roles_admin_users_path, class: "btn btn-default" %>
-      <% end %>
+<% end %>
+
+<div class="admin-users-toolbar">
+  <div class="row">
+    <div class="col-xs-12">
+      <div class="btn-group-responsive" style="margin-bottom: 14px;">
+        <% if current_user.is_admin? %>
+          <%= link_to t('.new_user'), new_admin_user_path, class: 'btn btn-success' %>
+        <% end %>
+        <% if check_permission(Admin::UsersController, :change_roles) %>
+          <%= link_to t('.roles_permissions'), admin_roles_path, class: 'btn btn-default' %>
+        <% end %>
+        <% if check_permission(Admin::UsersController, :manage_roles) %>
+          <%= link_to t('.manage_roles'), manage_roles_admin_users_path, class: 'btn btn-default' %>
+        <% end %>
+      </div>
     </div>
   </div>
+
+  <%= form_tag admin_users_path, method: 'get', autocapitalize: 'off', class: 'search admin-users-filters' do %>
+    <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+    <%= hidden_field_tag :direction, params[:direction] if params[:direction].present? %>
+    <%= hidden_field_tag :per_page, params[:per_page] if params[:per_page].present? %>
+
+    <div class="row">
+      <div class="col-xs-12 col-sm-6 col-md-4 form-group">
+        <%= search_input params[:search], placeholder: t('.search_placeholder').strip %>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 form-group">
+        <%= select_tag :role_filter,
+            options_for_select([
+              [t('.filter_admin').strip, 'admin'],
+              [t('.filter_global_role').strip, 'global_role'],
+              [t('.filter_site_role').strip, 'site_role'],
+              [t('.filter_no_role').strip, 'no_role']
+            ], params[:role_filter]),
+            include_blank: t('.all_roles').strip,
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 form-group">
+        <%= select_tag :status_filter,
+            options_for_select([
+              [t('.filter_active').strip, 'active'],
+              [t('.filter_inactive').strip, 'inactive'],
+              [t('.filter_locked').strip, 'locked']
+            ], params[:status_filter]),
+            include_blank: t('.all_statuses').strip,
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 form-group">
+        <%= select_tag :auth_filter,
+            options_for_select([
+              [t('.filter_ldap').strip, 'ldap'],
+              [t('.filter_shibboleth').strip, 'shibboleth'],
+              [t('.filter_local').strip, 'local']
+            ], params[:auth_filter]),
+            include_blank: t('.all_auth').strip,
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+
+      <div class="col-xs-12 col-sm-6 col-md-2 form-group">
+        <%= select_tag :last_access_filter,
+            options_for_select([
+              [t('.filter_never_accessed').strip, 'never'],
+              [t('.filter_recent_30d').strip, 'recent_30d'],
+              [t('.filter_inactive_90d').strip, 'inactive_90d']
+            ], params[:last_access_filter]),
+            include_blank: t('.all_last_access').strip,
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-xs-12 col-sm-8 col-md-6 form-group">
+        <%= select_tag :site_id,
+            options_for_select(@sites_for_filter || [], params[:site_id]),
+            include_blank: t('.all_sites').strip,
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+      <% if @has_active_filters %>
+        <div class="col-xs-12 col-sm-4 col-md-6 form-group">
+          <%= link_to icon('times', text: t('.clear_filters').strip), admin_users_path, class: 'btn btn-default' %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
 </div>
 
 <div id="list">
-  <%= render :partial => "list" %>
+  <%= render partial: 'list' %>
 </div>
