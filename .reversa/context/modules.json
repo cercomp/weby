@@ -1,0 +1,697 @@
+{
+  "generated_at": "2026-12-05T20:20:00-03:00",
+  "modules": [
+    {
+      "name": "multisite_core",
+      "path": "app/models/site.rb",
+      "purpose": "Resolução multi-tenant por subdomínio/domínio externo, skins/estilos, auditoria de atividades, backup/importação de sites e sincronização de visualizações via Redis.",
+      "primary_files": [
+        "app/models/site.rb",
+        "app/models/skin.rb",
+        "app/models/style.rb",
+        "app/models/activity_record.rb",
+        "app/controllers/application_controller.rb",
+        "app/controllers/sites/admin/backups_controller.rb",
+        "lib/weby/subdomain.rb",
+        "lib/weby/global_domain.rb",
+        "lib/weby/multisites.rb",
+        "lib/weby/views_sync_service.rb"
+      ],
+      "functions": [
+        {
+          "name": "Weby::Subdomain.matches?",
+          "file": "lib/weby/subdomain.rb",
+          "params": ["request: ActionDispatch::Request"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ApplicationController#current_site",
+          "file": "app/controllers/application_controller.rb",
+          "params": [],
+          "returns": "Site | nil",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ApplicationController#count_view",
+          "file": "app/controllers/application_controller.rb",
+          "params": [],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Weby::ViewsSyncService.sync_all!",
+          "file": "lib/weby/views_sync_service.rb",
+          "params": [],
+          "returns": "Hash<String, Integer>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ActivityRecord.extract_changes",
+          "file": "app/models/activity_record.rb",
+          "params": ["loggeable: ActiveRecord::Base"],
+          "returns": "Hash<String, Array>",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Sites::Admin::BackupsController#generate",
+          "file": "app/controllers/sites/admin/backups_controller.rb",
+          "params": ["params: ActionController::Parameters"],
+          "returns": "ZIP binary response",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Site",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "name", "type": "string", "required": true },
+            { "name": "title", "type": "string", "required": true },
+            { "name": "domain", "type": "string", "required": false },
+            { "name": "parent_id", "type": "integer", "required": false },
+            { "name": "status", "type": "string", "required": false },
+            { "name": "restrict_theme", "type": "boolean", "required": false },
+            { "name": "settings", "type": "jsonb", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Skin",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "theme", "type": "string", "required": false },
+            { "name": "variables", "type": "text", "required": false },
+            { "name": "active", "type": "boolean", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Style",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "skin_id", "type": "integer", "required": true },
+            { "name": "style_id", "type": "integer", "required": false },
+            { "name": "name", "type": "string", "required": false },
+            { "name": "css", "type": "text", "required": false },
+            { "name": "publish", "type": "boolean", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ActivityRecord",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "user_id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": false },
+            { "name": "controller", "type": "string", "required": false },
+            { "name": "action", "type": "string", "required": false },
+            { "name": "differences", "type": "jsonb", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Todo site exige ao menos um locale associado e name único por parent_id em [a-z0-9_-].",
+          "location": "app/models/site.rb:55-59",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Antes de destruir um site, seus estilos seguidos por outros sites são copiados para os seguidores.",
+          "location": "app/models/site.rb:44-47",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Contagem de views usa Redis com lock de 5 minutos para disparar SyncViewsJob e fallback síncrono para PostgreSQL.",
+          "location": "lib/weby/views_sync_service.rb:47-93",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Style não pode seguir estilo do próprio site nem seguir outro estilo que já é seguidor.",
+          "location": "app/models/style.rb:89-94",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["auth_rbac", "cms_pages_menus", "infra_assets_pipeline"],
+      "algorithms": [
+        "Resolução de tenant por domínio externo, subdomínio de 1 ou 2 níveis e root_site",
+        "Buffer de visualizações em Redis Hash com decremento atômico antes do flush em PostgreSQL",
+        "Extração recursiva de diffs em models, i18ns e associações join para auditoria JSONB"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "auth_rbac",
+      "path": "app/models/user.rb",
+      "purpose": "Autenticação via Devise, LDAP institucional e SSO Shibboleth/CAFe, além de controle de acesso RBAC multi-tenant.",
+      "primary_files": [
+        "app/models/user.rb",
+        "app/models/role.rb",
+        "app/models/auth_source.rb",
+        "app/models/user_login_history.rb",
+        "app/controllers/sessions_controller.rb",
+        "app/controllers/omniauth_callbacks_controller.rb",
+        "lib/weby/rights.rb",
+        "lib/weby/config/rights.yml"
+      ],
+      "functions": [
+        {
+          "name": "SessionsController#create",
+          "file": "app/controllers/sessions_controller.rb",
+          "params": ["params[:user][:auth]", "params[:user][:password]"],
+          "returns": "Redirect / Render",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "OmniauthCallbacksController#shibboleth",
+          "file": "app/controllers/omniauth_callbacks_controller.rb",
+          "params": ["request.headers[HTTP_SHIB_*]"],
+          "returns": "Redirect to shib_login_url",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "User#valid_password?",
+          "file": "app/models/user.rb",
+          "params": ["password: String"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "ApplicationController#test_permission",
+          "file": "app/controllers/application_controller.rb",
+          "params": ["ctrl: Controller|String", "action: String"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "User",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "login", "type": "string", "required": true },
+            { "name": "email", "type": "string", "required": true },
+            { "name": "is_admin", "type": "boolean", "required": false },
+            { "name": "confirmed_at", "type": "datetime", "required": false },
+            { "name": "preferences", "type": "jsonb", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Role",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "name", "type": "string", "required": true },
+            { "name": "site_id", "type": "integer", "required": false },
+            { "name": "permissions", "type": "text", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AuthSource",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "user_id", "type": "integer", "required": true },
+            { "name": "source_type", "type": "string", "required": true },
+            { "name": "source_login", "type": "string", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Senhas locais exigem >= 4 caracteres com pelo menos 1 dígito, 1 letra maiúscula e 1 minúscula.",
+          "location": "app/models/user.rb:29-34",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Usuários com hash legado Authlogic SHA512x20 são migrados transparentemente para BCrypt no login.",
+          "location": "app/models/user.rb:161-170",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Quando site.restrict_theme == true, nem o administrador local pode acessar skins (somente superadmin global).",
+          "location": "app/controllers/application_controller.rb:50-52",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Usuários que possuem páginas, arquivos, notícias, banners ou eventos não podem ser excluídos.",
+          "location": "app/models/user.rb:12-17",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["multisite_core"],
+      "algorithms": [
+        "Autenticação LDAP com bind de conta de serviço + filtro SHA1 Base64 + fallback local e fluxo de vínculo/criação de conta",
+        "Troca de token one-time Shibboleth via AuthSource entre host CAFe e subdomínio alvo",
+        "Resolução de permissões combinando papéis globais e papéis do site contra catálogo YAML core+engines"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "cms_pages_menus",
+      "path": "app/models/page.rb",
+      "purpose": "Gestão de páginas estáticas multilíngues, menus hierárquicos, biblioteca de mídia Paperclip, busca dual Elasticsearch/SQL e motor de componentes/temas.",
+      "primary_files": [
+        "app/models/page.rb",
+        "app/models/menu.rb",
+        "app/models/menu_item.rb",
+        "app/models/repository.rb",
+        "app/models/component.rb",
+        "lib/weby/content_i18n.rb",
+        "lib/weby/components.rb",
+        "lib/weby/themes.rb"
+      ],
+      "functions": [
+        {
+          "name": "Page.get_pages",
+          "file": "app/models/page.rb",
+          "params": ["site: Site", "params: Hash"],
+          "returns": "Paginated Relation | Searchkick::Results",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "MenuItem#update_positions",
+          "file": "app/models/menu_item.rb",
+          "params": ["positions: Hash"],
+          "returns": "void",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Repository#increment_filename",
+          "file": "app/models/repository.rb",
+          "params": [],
+          "returns": "String",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Component#handle_children",
+          "file": "app/models/component.rb",
+          "params": [],
+          "returns": "void",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Page",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "user_id", "type": "integer", "required": true },
+            { "name": "publish", "type": "boolean", "required": false },
+            { "name": "slug", "type": "string", "required": false },
+            { "name": "deleted_at", "type": "datetime", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "MenuItem",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "menu_id", "type": "integer", "required": true },
+            { "name": "parent_id", "type": "integer", "required": false },
+            { "name": "target_type", "type": "string", "required": false },
+            { "name": "publish", "type": "boolean", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Repository",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "archive_file_name", "type": "string", "required": true },
+            { "name": "description", "type": "text", "required": true },
+            { "name": "deleted_at", "type": "datetime", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Component",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "skin_id", "type": "integer", "required": true },
+            { "name": "place_holder", "type": "string", "required": true },
+            { "name": "name", "type": "string", "required": true },
+            { "name": "settings", "type": "text", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Arquivos relacionados de uma página devem obrigatoriamente pertencer ao mesmo site.",
+          "location": "app/models/page.rb:142-152",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Mudança de publish ou menu_id em um MenuItem propaga automaticamente para todos os filhos.",
+          "location": "app/models/menu_item.rb:96-107",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Nome de arquivo em Repository é único por site considerando inclusive itens na lixeira.",
+          "location": "app/models/repository.rb:126-136",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Ao excluir components_group sem delete_children, os componentes filhos são promovidos ao placeholder pai.",
+          "location": "app/models/component.rb:138-151",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["multisite_core", "auth_rbac", "infra_assets_pipeline"],
+      "algorithms": [
+        "Busca dual: Searchkick/Elasticsearch quando ELASTICSEARCH_URL presente, fallback SQL (frase/AND/OR)",
+        "Árvore recursiva de componentes agrupados montada por skin e placeholder em ApplicationController#set_global_vars"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "albums_gallery",
+      "path": "app/models/album.rb",
+      "purpose": "Galeria fotográfica institucional com Masonry/Lightbox, contagem de views por foto via Redis e geração assíncrona de ZIP em S3 com URL pré-assinada.",
+      "primary_files": [
+        "app/models/album.rb",
+        "app/models/album_photo.rb",
+        "app/models/album_tag.rb",
+        "app/controllers/sites/albums_controller.rb",
+        "app/controllers/sites/album_photos_controller.rb",
+        "lib/weby/album_zip_service.rb",
+        "app/jobs/generate_album_zip_job.rb",
+        "app/jobs/sync_views_job.rb"
+      ],
+      "functions": [
+        {
+          "name": "Weby::AlbumZipService#enqueue_if_needed!",
+          "file": "lib/weby/album_zip_service.rb",
+          "params": [],
+          "returns": "Hash{status:, enqueued:}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Weby::AlbumZipService#build_zip_for!",
+          "file": "lib/weby/album_zip_service.rb",
+          "params": ["expected_version: String|nil"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Sites::AlbumPhotosController#register_view",
+          "file": "app/controllers/sites/album_photos_controller.rb",
+          "params": ["album_id", "id"],
+          "returns": "JSON {views: Integer}",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AlbumPhoto#make_cover!",
+          "file": "app/models/album_photo.rb",
+          "params": [],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Album",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "user_id", "type": "integer", "required": true },
+            { "name": "publish", "type": "boolean", "required": false },
+            { "name": "slug", "type": "string", "required": true },
+            { "name": "photos_count", "type": "integer", "required": false },
+            { "name": "view_count", "type": "integer", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "AlbumPhoto",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "album_id", "type": "integer", "required": true },
+            { "name": "is_cover", "type": "boolean", "required": false },
+            { "name": "image_file_name", "type": "string", "required": true },
+            { "name": "position", "type": "integer", "required": false },
+            { "name": "view_count", "type": "integer", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Álbum exige foto de capa, slug válido e respeita photos_limit configurado na extensão gallery.",
+          "location": "app/models/album.rb:20-22",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Upload de foto com nome duplicado no mesmo álbum é abortado; limite de tamanho cai para 1 MB se limit_photo_size == 1.",
+          "location": "app/models/album_photo.rb:58,108-134",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Endpoints de download ZIP e register_view bloqueiam bots e crawlers retornando 403 Forbidden.",
+          "location": "app/controllers/sites/albums_controller.rb:79,99,107,201-206",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Chave de cache ZIP inclui timestamp do álbum, contagem de fotos e max(updated_at) das fotos.",
+          "location": "lib/weby/album_zip_service.rb:26-40",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["multisite_core", "infra_assets_pipeline"],
+      "algorithms": [
+        "Geração assíncrona de ZIP via Sidekiq + Redis lock NX + streaming chunked S3 + S3 Presigned URL (TTL 5 min)",
+        "Paginação de galeria ajustada para múltiplos de 3 fotos por página (30/página) + manifesto JSON completo para Lightbox"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "api_v1",
+      "path": "app/controllers/api/v1",
+      "purpose": "API REST JSON v1 para provisionamento e integração externa de sites, páginas, menus, componentes e lookup de usuários, documentada via Rswag/OpenAPI.",
+      "primary_files": [
+        "app/controllers/api/api_controller.rb",
+        "app/controllers/api/v1/base_controller.rb",
+        "app/controllers/api/v1/sites_controller.rb",
+        "app/controllers/api/v1/pages_controller.rb",
+        "app/controllers/api/v1/menu_items_controller.rb",
+        "app/controllers/api/v1/components_controller.rb",
+        "app/models/app.rb",
+        "swagger/v1/swagger.yaml"
+      ],
+      "functions": [
+        {
+          "name": "API::V1::BaseController#authenticate_app",
+          "file": "app/controllers/api/v1/base_controller.rb",
+          "params": ["weby-api-token", "weby-app-code"],
+          "returns": "App | 401 JSON",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "API::V1::SitesController#create",
+          "file": "app/controllers/api/v1/sites_controller.rb",
+          "params": ["site", "managers", "theme"],
+          "returns": "JSON Site | 403",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "App",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "name", "type": "string", "required": true },
+            { "name": "code", "type": "string", "required": true },
+            { "name": "active", "type": "boolean", "required": false },
+            { "name": "api_token", "type": "string", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Criação de site via API exige transacionalmente ao menos 1 gestor existente e 1 tema válido, populando skin e papéis padrão.",
+          "location": "app/controllers/api/v1/sites_controller.rb:65-88",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Autenticação de app valida api_token + code mas não verifica campo active (possível falha de revogação).",
+          "location": "app/controllers/api/v1/base_controller.rb:24-29",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["multisite_core", "auth_rbac", "cms_pages_menus"],
+      "algorithms": [
+        "Provisionamento transacional de portal completo via API (site + local_admin + skin + theme.populate + seed_roles)"
+      ],
+      "complexity": "medium"
+    },
+    {
+      "name": "extensions_engines",
+      "path": "vendor/engines",
+      "purpose": "Arquitetura extensível de Rails Engines ativáveis por site: journal (notícias/newsletters), calendar (eventos), sticker (banners), feedback (fale conosco) e acadufg (desativado).",
+      "primary_files": [
+        "app/models/extension.rb",
+        "lib/weby/extension.rb",
+        "vendor/engines/journal/app/models/journal/news.rb",
+        "vendor/engines/calendar/app/models/calendar/event.rb",
+        "vendor/engines/sticker/app/models/sticker/banner.rb",
+        "vendor/engines/feedback/init.rb",
+        "vendor/engines/acadufg/init.rb"
+      ],
+      "functions": [
+        {
+          "name": "Weby::Extension#matches?",
+          "file": "lib/weby/extension.rb",
+          "params": ["request: ActionDispatch::Request"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Journal::News#published?",
+          "file": "vendor/engines/journal/app/models/journal/news.rb",
+          "params": [],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Calendar::Event#share_with",
+          "file": "vendor/engines/calendar/app/models/calendar/event.rb",
+          "params": ["target_site: Site"],
+          "returns": "Boolean",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [
+        {
+          "name": "Extension",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "name", "type": "string", "required": true },
+            { "name": "settings", "type": "jsonb", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Journal::News",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "status", "type": "string", "required": true },
+            { "name": "date_begin_at", "type": "datetime", "required": false },
+            { "name": "date_end_at", "type": "datetime", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Calendar::Event",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "begin_at", "type": "datetime", "required": true },
+            { "name": "end_at", "type": "datetime", "required": false },
+            { "name": "shared", "type": "boolean", "required": false }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Sticker::Banner",
+          "fields": [
+            { "name": "id", "type": "integer", "required": true },
+            { "name": "site_id", "type": "integer", "required": true },
+            { "name": "title", "type": "string", "required": true },
+            { "name": "publish", "type": "boolean", "required": false },
+            { "name": "shareable", "type": "boolean", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        {
+          "description": "Rotas de cada engine só respondem para sites que possuem a extensão instalada na tabela extensions.",
+          "location": "lib/weby/extension.rb:14-23",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Notícia só é considerada publicada quando status == 'published' e date_begin_at <= Time.current (senão é scheduled).",
+          "location": "vendor/engines/journal/app/models/journal/news.rb:29-32,113-119",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Evento não pode ser compartilhado com o próprio site nem duplicado no mesmo site destino.",
+          "location": "vendor/engines/calendar/app/models/calendar/event.rb:245-257",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": ["multisite_core", "auth_rbac", "cms_pages_menus"],
+      "algorithms": [
+        "Montagem dinâmica de rotas com constraint por extensão ativa no site",
+        "Compartilhamento cross-site de notícias (news_sites), eventos (event_sites) e banners (banner_sites)"
+      ],
+      "complexity": "high"
+    },
+    {
+      "name": "infra_assets_pipeline",
+      "path": "config/environments/production.rb",
+      "purpose": "Infraestrutura de execução, isolamento de buckets S3 (uploads, álbuns, assets/ASSETS_LOCAL), cache Redis, Sidekiq, Docker/Compose e GitLab CI Kaniko.",
+      "primary_files": [
+        "config/environments/production.rb",
+        "config/initializers/weby.rb",
+        "config/initializers/paperclip.rb",
+        "config/initializers/redis.rb",
+        "config/initializers/sidekiq.rb",
+        "lib/weby/assets.rb",
+        "docker/Dockerfile",
+        "docker/docker-compose.yml",
+        "docker/entrypoint.sh",
+        ".gitlab-ci.yml"
+      ],
+      "functions": [
+        {
+          "name": "Weby::Assets.asset_host_for",
+          "file": "lib/weby/assets.rb",
+          "params": ["source: String", "request: Request|nil"],
+          "returns": "String | nil",
+          "confidence": "confirmed"
+        },
+        {
+          "name": "Weby.redis",
+          "file": "config/initializers/redis.rb",
+          "params": [],
+          "returns": "Redis | nil",
+          "confidence": "confirmed"
+        }
+      ],
+      "entities": [],
+      "business_rules": [
+        {
+          "description": "ASSETS_LOCAL=true desabilita AssetSync, habilita public_file_server e serve /assets localmente preservando S3 para /up/*.",
+          "location": "config/environments/production.rb:28,94-98",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Weby::Assets.asset_host_for roteia /up/<site>/albums/<id> para bucket de álbuns, /up/* para uploads e demais assets para bucket de assets ou local.",
+          "location": "lib/weby/assets.rb:3-31",
+          "confidence": "confirmed"
+        },
+        {
+          "description": "Pipeline CI preserva public/assets na imagem final apenas quando ASSETS_LOCAL=true; caso contrário limpa após sync deixando só o manifesto.",
+          "location": ".gitlab-ci.yml:72-78",
+          "confidence": "confirmed"
+        }
+      ],
+      "dependencies": [],
+      "algorithms": [
+        "Resolução multi-bucket S3 (AWS virtual-host vs Ceph/MinIO path-style) por prefixo de URL",
+        "Geração atômica e thread/process-safe de certificado TLS self-signed no entrypoint Docker"
+      ],
+      "complexity": "medium"
+    }
+  ]
+}

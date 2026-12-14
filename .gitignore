@@ -47,3 +47,11 @@ test-results/
 playwright-report/
 
 
+
+# Reversa (versionar AGENTS.md, .agents/ e _reversa_sdd/; manter configs locais e artefatos sensiveis ignorados)
+.reversa/config.user.toml
+.reversa/reversa-config.json
+_reversa_docs/
+_reversa_bugs/
+_reversa_forward/
+_reversa_refactor/
