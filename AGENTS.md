@@ -18,6 +18,7 @@
   - **Storage S3 sem RAM no Puma:** downloads de álbuns ZIP rodam de forma assíncrona via Sidekiq (`Weby::AlbumZipService`) com TTL de 1 dia e limpeza de obsoletos; downloads de fotos S3 (`Sites::AlbumPhotosController#download`) redirecionam via S3 Presigned URL (`302`), nunca via `URI.open` / `send_data`.
   - **Paginação, busca e `/feed`:** `Kaminari.config.max_per_page = 100` e `Weby::ElasticQueryHelper::MAX_PER_PAGE = 100`; consultas Elasticsearch usam `Weby::ElasticQueryHelper.with_db_fallback` e `**kwargs` no Ruby 3.3; `GET /feed` limita a 20 itens, omite `Set-Cookie` e usa cache HTTP/Redis (`race_condition_ttl`).
   - **Proteção contra bots e segurança:** ordenação SQL via `Weby::SortSanitizer`; formulários públicos protegidos por `Weby::FormGuard`; endpoints de download de álbuns/fotos bloqueiam crawlers com `403` e links HTML usam `rel="nofollow"`.
+  - **Calendário de eventos e compartilhamento nativo:** `GET /calendar` filtra obrigatoriamente por sobreposição de datas (`MAX_CALENDAR_RANGE_DAYS = 93`, `MAX_CALENDAR_EVENTS = 500`, suporte a intervalo de dias e botão Google Calendar); compartilhamento estilo YouTube + encurtador nativo (`/r/:code`, `POST /r/shorten` com CSRF + bloqueio de bots + whitelist canônica `/p`, `/n`, `/e`, `/a` e painel `/admin/short_urls`).
   - **Homologação e assets:** `ASSETS_LOCAL=true` ou `STORAGE_*_ASSETS` isola assets estáticos sem sobrescrever o bucket de produção.
 
 ## 3. Como Rodar Testes e Validações Localmente
