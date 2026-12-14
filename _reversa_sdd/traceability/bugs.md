@@ -1,4 +1,4 @@
-<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em 2026-12-14T14:02:00-03:00 a partir de 9 bugs (1 restrito omitido) -->
+<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em 2026-12-14T15:23:00-03:00 a partir de 10 bugs (1 restrito omitido) -->
 
 # Espelho de Rastreabilidade de Bugs (`_reversa_sdd/traceability/bugs.md`)
 
@@ -65,6 +65,10 @@
 ## `_reversa_sdd/nucleo-multissite/resolucao-de-tenant/design.md`
 
 - `BUG-20261210-T4D8` (`resolved`/`fixed`, `P1`): Login falha silenciosamente em sites de dominio externo sob Public Suffix (ex. `perm.go.gov.br`) por calculo incorreto de `tld_length` no Rails 8 (`_reversa_bugs/nucleo-multissite/bugs/BUG-20261210-T4D8-sessao-cookie-dominio-externo-rails8/`, adendo `_reversa_sdd/addenda/bug-BUG-20261210-T4D8-v001.md`)
+
+## `_reversa_sdd/nucleo-multissite/requirements.md#requisitos-funcionais`
+
+- `BUG-20261214-UBKA` (`resolved`/`fixed`, `P2`): Paleta de cores em Configurar Tema exibe apenas radio buttons vazios por remocao dos estilos .color-pick-container e .color-pick-option (`_reversa_bugs/nucleo-multissite/bugs/BUG-20261214-UBKA-paleta-cores-configurar-tema-sem-estilo/`, `spec-correta`)
 
 ## `_reversa_sdd/adrs/001-upgrade-rails8-ruby33-compat-shims.md`
 
