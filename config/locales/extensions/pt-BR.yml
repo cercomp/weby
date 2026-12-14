@@ -15,3 +15,10 @@ pt-BR:
           albums: Álbuns
           albums_desc: Listagem de todos os álbuns do site
           albums_type: 'Álbuns do Tipo: %{type}'
+    shortener:
+      name: "Encurtador de URLs"
+      disabled: "A extensão Encurtador de URLs não está ativada neste site."
+      admin:
+        form:
+          allow_external_urls: "Permitir encurtar URLs externas (outros domínios)"
+          allow_external_urls_hint: "Por segurança, quando desmarcado, apenas URLs deste site ou do domínio institucional do Weby podem ser encurtadas."

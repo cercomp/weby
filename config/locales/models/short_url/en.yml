@@ -1,0 +1,27 @@
+en:
+  activerecord:
+    models:
+      short_url:
+        one: "Short URL"
+        other: "Short URLs"
+    attributes:
+      short_url:
+        code: "Short code / slug"
+        target_url: "Target URL"
+        title: "Title / Description"
+        clicks_count: "Clicks"
+        active: "Active"
+        expires_at: "Expires at"
+        created_at: "Created at"
+    errors:
+      models:
+        short_url:
+          attributes:
+            code:
+              reserved: "is reserved by the system and cannot be used"
+              invalid: "must be 2 to 64 characters (letters, numbers, - or _)"
+            target_url:
+              invalid: "is not a valid URL"
+              invalid_scheme: "must start with / (internal path), http:// or https://"
+              redirect_loop: "cannot point to its own short link"
+              external_not_allowed: "points to an external domain; enable 'Allow shortening external URLs' in extension settings"

@@ -21,6 +21,8 @@ pt-BR:
     album_tags: 'Tipos de Álbum'
     new_album: 'Novo Álbum'
     new_album_tag: 'Novo Tipo de Álbum'
+    short_urls: 'URLs Curtas'
+    new_short_url: 'Nova URL Curta'
 
     #component
     components:  " Componentes "

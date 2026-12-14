@@ -34,10 +34,20 @@ Dir.glob(File.join('vendor', 'engines', '*', 'init.rb')) do |rb_file|
   load rb_file
 end
 # extensions from core
-Dir.children(Rails.root.join('lib', 'weby', 'extensions')).each do |file|
-  file.gsub!('.rb', '')
-  require "weby/extensions/#{file}"
-  ::Weby::register_extension(Weby::Extension.new(file.to_sym, author: 'Cercomp - Equipe Web', menu_position: Object.const_get(file.to_s.camelize)::POSITION, settings: [:from_core, :photos_limit, :show_author, :show_created_at, :limit_photo_size]))
+Dir.children(Rails.root.join('lib', 'weby', 'extensions')).sort.each do |file|
+  next unless file.end_with?('.rb')
+  ext_name = file.sub(/\.rb\z/, '')
+  require "weby/extensions/#{ext_name}"
+  ext_mod = Object.const_get(ext_name.camelize)
+  ext_settings = ext_mod.const_defined?(:SETTINGS) ? ext_mod::SETTINGS : [:from_core]
+  ::Weby::register_extension(
+    Weby::Extension.new(
+      ext_name.to_sym,
+      author: 'Cercomp - Equipe Web',
+      menu_position: ext_mod::POSITION,
+      settings: ext_settings
+    )
+  )
 end
 
 

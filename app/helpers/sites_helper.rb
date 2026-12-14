@@ -12,6 +12,61 @@ module SitesHelper
   end
 
 
+  def short_url_for_current_request
+    return nil unless current_site&.has_extension('shortener')
+
+    normalized_path = ShortUrl.normalize_target_url_value(request.fullpath, request_host: request.host)
+    current_site.short_urls.available.where(target_url: [normalized_path, request.original_url]).order(id: :asc).first
+  end
+
+  def render_short_url_share_button(obj = nil)
+    return '' unless current_site&.has_extension('shortener')
+
+    unless @short_urls_js_included
+      @short_urls_js_included = true
+      content_for(:stylesheets, stylesheet_link_tag('short_urls'))
+      content_for(:javascripts, javascript_include_tag('short_urls'))
+    end
+
+    existing = short_url_for_current_request
+    if existing
+      full_url = existing.full_short_url(request.base_url)
+      content_tag(:div, class: 'short-url-share') do
+        content_tag(
+          :button,
+          t('short_urls.share.copy_short_link', default: 'Copiar link curto'),
+          type: 'button',
+          class: 'weby-short-url-btn',
+          data: {
+            copy_short_url: full_url,
+            copied_label: t('short_urls.share.copied', default: 'Link curto copiado!'),
+            default_label: t('short_urls.share.copy_short_link', default: 'Copiar link curto')
+          }
+        )
+      end
+    elsif respond_to?(:current_user) && current_user.present? && check_permission(Sites::Admin::ShortUrlsController, [:new])
+      url_helper = respond_to?(:main_app) ? main_app : self
+      content_tag(:div, class: 'short-url-share') do
+        content_tag(
+          :button,
+          t('short_urls.share.shorten_and_copy', default: 'Encurtar link'),
+          type: 'button',
+          class: 'weby-short-url-btn',
+          data: {
+            quick_shorten_endpoint: url_helper.quick_create_site_admin_short_urls_path,
+            target_url: request.fullpath,
+            target_title: obj.try(:title) || obj.try(:name) || current_site.title,
+            copied_label: t('short_urls.share.copied', default: 'Link curto copiado!'),
+            error_label: t('short_urls.share.error', default: 'Não foi possível encurtar o link.'),
+            default_label: t('short_urls.share.shorten_and_copy', default: 'Encurtar link')
+          }
+        )
+      end
+    else
+      ''
+    end
+  end
+
   def render_social_share type, obj
     html = '<div class="social-buttons">'
     if current_site.send("#{type}_social_share_networks".to_sym).to_a.include?('twitter')
@@ -25,9 +80,12 @@ module SitesHelper
     end
     if current_site.send("#{type}_social_share_networks".to_sym).to_a.include?('whatsapp')
       domain = is_on_mobile? ? 'whatsapp://' : 'https://web.whatsapp.com/'
-      _url = %(#{domain}send?text=#{obj&.title || obj&.name}%0A#{Rack::Utils.escape(request.original_url)})
+      existing_short = short_url_for_current_request
+      share_target = existing_short ? existing_short.full_short_url(request.base_url) : request.original_url
+      _url = %(#{domain}send?text=#{obj&.title || obj&.name}%0A#{Rack::Utils.escape(share_target)})
       html += content_tag(:div, link_to('WhatsApp', _url, target: :_blank), class: 'wtsp-share')
     end
+    html += render_short_url_share_button(obj).to_s
     html += '</div>'
     html.html_safe
   end

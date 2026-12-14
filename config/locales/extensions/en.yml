@@ -15,3 +15,10 @@ en:
           albums: Albums
           albums_desc: List of all albums of the site
           albums_type: 'Albums of Type: %{type}'
+    shortener:
+      name: "URL Shortener"
+      disabled: "The URL Shortener extension is not enabled for this site."
+      admin:
+        form:
+          allow_external_urls: "Allow shortening external URLs (other domains)"
+          allow_external_urls_hint: "For security, when unchecked, only URLs belonging to this site or the Weby domain can be shortened."

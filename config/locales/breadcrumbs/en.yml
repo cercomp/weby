@@ -21,6 +21,8 @@ en:
     album_tags: 'Categories'
     new_album: 'New Album'
     new_album_tag: 'New Category'
+    short_urls: 'Short URLs'
+    new_short_url: 'New Short URL'
 
     #component
     components:  " Components "

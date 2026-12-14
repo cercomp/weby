@@ -38,6 +38,8 @@ module AdminMenuHelper
       request.path.match?(%r{\A/admin/(?:sticker|banners)\b})
     when 'feedback'
       request.path.match?(%r{\A/admin/(?:feedback|messages|groups)\b})
+    when 'shortener'
+      request.path.match?(%r{\A/admin/(?:shortener|short_urls)\b})
     else
       request.path.match?(%r{\A/admin/#{Regexp.escape(ext)}\b})
     end
@@ -74,7 +76,8 @@ module AdminMenuHelper
       calendar: 'calendar fw',
       sticker: 'image fw',
       feedback: 'at fw',
-      gallery: 'book fw'
+      gallery: 'book fw',
+      shortener: 'link fw'
     }
   end
 end

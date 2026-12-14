@@ -1,0 +1,42 @@
+pt-BR:
+  sites:
+    admin:
+      short_urls:
+        index:
+          short_urls: "Encurtador de URLs"
+          new_short_url: "Nova URL Curta"
+          none_short_url: "Nenhuma URL curta cadastrada ainda."
+          extension_settings: "Configurações"
+        list:
+          short_link: "Link curto"
+          target_url: "Destino"
+          clicks: "Cliques"
+          status: "Status"
+          active: "Ativa"
+          inactive: "Inativa"
+          expired: "Expirada"
+          copy: "Copiar"
+          copied: "Copiado!"
+          open: "Testar"
+          expires_at: "Expira em"
+          no_expiration: "Sem expiração"
+          confirm_destroy: "Deseja realmente excluir esta URL curta?"
+        form:
+          code_hint: "Opcional. Deixe em branco para gerar um código curto automaticamente (ex.: /r/aB3x9K)."
+          target_url_hint: "Cole qualquer link do portal (ex.: /e/meu-evento, /n/noticia, /p/pagina ou URL completa)."
+          title_hint: "Opcional. Ajuda a identificar o link no painel (ex.: Inscrições 2026)."
+          expires_at_hint: "Opcional. Após esta data o link curto deixará de redirecionar."
+        new:
+          short_urls: "Nova URL Curta"
+        edit:
+          short_urls: "Editar URL Curta"
+        create:
+          created: "URL curta criada com sucesso."
+        update:
+          updated: "URL curta atualizada com sucesso."
+  short_urls:
+    share:
+      copy_short_link: "Copiar link curto"
+      shorten_and_copy: "Encurtar link"
+      copied: "Link curto copiado!"
+      error: "Não foi possível encurtar o link."
