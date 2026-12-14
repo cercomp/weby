@@ -131,20 +131,53 @@ module Calendar
       self.create!(attrs)
     end
 
-    def self.as_fullcalendar_json events, admin_link=false
+    def google_calendar_url(event_url: nil)
+      Calendar::GoogleCalendarUrl.build(self, event_url: event_url)
+    end
+
+    def self.as_fullcalendar_json(events, admin_link = false, options = {})
       helper = Rails.application.routes.url_helpers
+      base_url = options[:base_url].to_s.chomp('/')
+      current_site = options[:site]
+
       events.map do |event|
+        relative_url = admin_link ? helper.admin_event_path(event) : helper.event_path(event)
+        full_url = base_url.empty? ? nil : "#{base_url}#{relative_url}"
+        categories = extract_event_categories(event, current_site)
+        summary = Calendar::GoogleCalendarUrl.strip_html(event.information)
+        summary = "#{summary[0, 217].rstrip}..." if summary.length > 220
+
         {
           id: event.id,
           title: event.name,
           start: event.begin_at,
           end: event.end_at,
-          url: admin_link ? helper.admin_event_path(event) : helper.event_path(event),
+          url: relative_url,
           color: '#3a87ad',
           allDay: false,
-          description: event.information
+          description: event.information,
+          place: event.place.to_s,
+          kind: event.kind.to_s,
+          categories: categories,
+          summary: summary,
+          same_date: event.same_date?,
+          only_begin_date: event.only_begin_date?,
+          external_url: Calendar::GoogleCalendarUrl.safe_http_url(event.url),
+          google_calendar_url: Calendar::GoogleCalendarUrl.build(event, event_url: full_url)
         }
       end
+    end
+
+    def self.extract_event_categories(event, current_site = nil)
+      cats = []
+      if current_site && event.respond_to?(:event_site_for)
+        es = event.event_site_for(current_site)
+        cats = es.categories.map(&:name) if es && es.respond_to?(:categories)
+      end
+      if cats.empty? && event.respond_to?(:categories)
+        cats = event.categories.map(&:name)
+      end
+      cats.uniq
     end
 
     def self.new_or_clone id, params={}
