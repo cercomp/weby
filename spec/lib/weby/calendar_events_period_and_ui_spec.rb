@@ -176,8 +176,10 @@ RSpec.describe 'Modern Calendar Events (period filtering, Google Calendar & asse
     it 'compiles events_calendar.scss cleanly with SassC and includes mobile breakpoints and range styles' do
       css = SassC::Engine.new(File.read(scss_path), syntax: :scss).render
       expect(css).to include('.weby-events-calendar')
+      expect(css).to include('overflow-x: clip')
       expect(css).to include('@media (max-width: 959px)')
-      expect(css).to include('@media (max-width: 520px)')
+      expect(css).to include('@media (max-width: 640px)')
+      expect(css).to include('@media (max-width: 359px)')
       expect(css).to include('.weby-google-calendar-btn')
       expect(css).to include('.wec-range-bar')
       expect(css).to include('.is-in-range')
