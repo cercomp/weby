@@ -12,12 +12,17 @@ x-weby-common: &weby_common
   environment: &weby_common_env
     REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     RAILS_LOG_TO_STDOUT: "true"
+    MALLOC_ARENA_MAX: "${MALLOC_ARENA_MAX:-2}"
 
 services:
   redis:
     image: redis:7-alpine
     container_name: ${CI_PROJECT_ENV:-weby_develop}_redis
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEMORY_LIMIT:-1G}
     volumes:
       - redis_data:/data
     command: redis-server --appendonly yes
@@ -26,6 +31,9 @@ services:
     <<: *weby_common
     deploy:
       replicas: ${APP_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${APP_MEMORY_LIMIT:-6G}
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -64,6 +72,9 @@ services:
     <<: *weby_common
     deploy:
       replicas: ${WORKER_REPLICAS:-1}
+      resources:
+        limits:
+          memory: ${WORKER_MEMORY_LIMIT:-4G}
     environment:
       <<: *weby_common_env
       PUMA_SSL_ENABLED: "false"

@@ -24,6 +24,7 @@ RUN apt-get update && \
 
 # Config time zones
 ENV TZ=America/Sao_Paulo
+ENV MALLOC_ARENA_MAX=2
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 ARG CI_PROJECT_ENV

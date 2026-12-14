@@ -1,5 +1,8 @@
 # Puma configuration for Weby
 
+lib_dir = File.expand_path('../lib', __dir__)
+$LOAD_PATH.unshift(lib_dir) unless $LOAD_PATH.include?(lib_dir)
+
 # Threads per worker
 threads_count = ENV.fetch('RAILS_MAX_THREADS', 5).to_i
 threads threads_count, threads_count
@@ -43,6 +46,10 @@ if ENV['RAILS_ENV'] == 'production' && workers_count > 1
   before_worker_boot do
     # Worker specific setup for Rails
     ActiveRecord::Base.establish_connection if defined?(ActiveRecord)
+  end
+
+  unless ENV['PUMA_WORKER_MAX_RAM_MB'].to_s.strip == '0'
+    plugin :worker_memory_monitor
   end
 end
 
