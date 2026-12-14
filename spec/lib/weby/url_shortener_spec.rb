@@ -192,12 +192,23 @@ RSpec.describe 'Weby Native URL Shortener & YouTube-style Share Modal' do
       expect(minified).to include('/r/shorten')
     end
 
-    it 'renders the YouTube-style share trigger in SitesHelper#render_social_share' do
+    it 'renders the YouTube-style share trigger in SitesHelper#render_social_share and displays it across /p, /n, /e and /a views' do
       helper_src = File.read(File.expand_path('../../../app/helpers/sites_helper.rb', __dir__))
+      expect(helper_src).to include('def social_share_position_for(type)')
       expect(helper_src).to include('weby-share-trigger')
       expect(helper_src).to include('weby_share_trigger: true')
       expect(helper_src).to include('share_shorten_endpoint')
       expect(helper_src).not_to include("has_extension('shortener')")
+
+      {
+        'app/views/sites/pages/show.html.erb' => 'social_share_position_for(:page)',
+        'vendor/engines/journal/app/views/journal/news/show.html.erb' => 'social_share_position_for(:news)',
+        'vendor/engines/calendar/app/views/calendar/events/show.html.erb' => 'social_share_position_for(:event)',
+        'app/views/sites/albums/show.html.erb' => 'render_social_share(:album, @album)'
+      }.each do |rel_path, expected_token|
+        view_src = File.read(File.expand_path("../../../#{rel_path}", __dir__))
+        expect(view_src).to include(expected_token), "Expected #{expected_token} in #{rel_path}"
+      end
     end
 
     it 'wires the share trigger into Calendar event cards as well' do

@@ -1,16 +1,17 @@
 <% content_for :stylesheets, stylesheet_link_tag("calendar/events_calendar") %>
 <% add_meta_tags @event %>
+<% share_pos = social_share_position_for(:event) %>
 <% content_for :social_code, render_social_share(:event, @event) %>
 
 <article class="event-show">
   <%= weby_file_view(@event.image, :l, '128', nil) %>
-  <%= yield :social_code if current_site.event_social_share_pos == 'top' %>
+  <%= yield :social_code if share_pos == 'top' %>
   <header>
     <% if (defined?(as_component) ? as_component[:show_title] : true) %>
       <%= content_tag :h1, @event.name, class: translate_class(@event) %>
     <% end %>
   </header>
-  <%= yield :social_code if current_site.event_social_share_pos == 'middle' %>
+  <%= yield :social_code if share_pos == 'middle' %>
 
   <%= content_tag :div, class: 'event' do %>
     <h3><%= t(".event") %></h3>
@@ -72,7 +73,7 @@
       </tbody>
     </table>
   <% end %>
-  <%= yield :social_code if current_site.event_social_share_pos == 'bottom' %>
+  <%= yield :social_code if share_pos == 'bottom' %>
   <div style="margin-top: 8px;" class="actions">
   <%= link_to(weby_icon('edit', t("edit")), edit_admin_event_path(@event)) if check_permission(Calendar::Admin::EventsController, [:edit]) %>
   <%= link_to weby_icon('share', t(".share")), "#", data: {toggle: "modal", target: "#shareEventModal"} if check_permission(Calendar::Admin::EventsController, [:share]) %>

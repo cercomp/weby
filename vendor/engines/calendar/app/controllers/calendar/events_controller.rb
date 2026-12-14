@@ -19,6 +19,8 @@ module Calendar
           @initial_filters = {
             month: params[:month].to_s.strip,
             day: params[:day].to_s.strip,
+            start: params[:start].to_s.strip,
+            end: params[:end].to_s.strip,
             search: params[:search].to_s.strip,
             kind: Calendar::Event::EVENT_TYPES.include?(params[:kind].to_s) ? params[:kind].to_s : '',
             tags: params[:tags].to_s.strip,

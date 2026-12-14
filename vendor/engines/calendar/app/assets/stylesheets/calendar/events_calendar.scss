@@ -267,6 +267,115 @@
   }
 }
 
+.wec-range-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--wec-border);
+}
+
+.wec-range-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--wec-border);
+  border-radius: var(--wec-radius-sm);
+  background: var(--wec-surface);
+  color: var(--wec-text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    border-color: var(--wec-accent);
+    color: var(--wec-accent);
+  }
+
+  &.is-active {
+    background: var(--wec-accent);
+    border-color: var(--wec-accent);
+    color: var(--wec-accent-ink);
+  }
+}
+
+.wec-range-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wec-date-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--wec-text-muted);
+}
+
+.wec-date-input {
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--wec-border);
+  border-radius: var(--wec-radius-sm);
+  background: var(--wec-surface);
+  color: var(--wec-text);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    border-color: var(--wec-border-strong);
+  }
+}
+
+.wec-range-clear {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--wec-text-muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--wec-accent);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.wec-range-hint {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--wec-accent);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
 .wec-active-filters {
   display: flex;
   flex-wrap: wrap;
@@ -423,7 +532,13 @@
     }
   }
 
-  &.is-selected {
+  &.is-in-range {
+    background: var(--wec-accent-soft);
+  }
+
+  &.is-selected,
+  &.is-range-start,
+  &.is-range-end {
     background: var(--wec-accent-soft);
 
     .wec-day-number {

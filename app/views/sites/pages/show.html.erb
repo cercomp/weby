@@ -1,10 +1,11 @@
 <% if !defined?(as_component) %>
   <% add_meta_tags @page %>
+  <% share_pos = social_share_position_for(:page) %>
   <% content_for :social_code, render_social_share(:page, @page) %>
 <% end %>
 
 <article class="page-show">
-  <%= yield :social_code if current_site.page_social_share_pos == 'top' %>
+  <%= yield :social_code if !defined?(as_component) && share_pos == 'top' %>
   <header>
     <% if (defined?(as_component) ? as_component[:show_title] : true) %>
       <%= content_tag :h1, @page.title, class: translate_class(@page) %>
@@ -23,9 +24,9 @@
       <% end %>
     </div>
   <% end %>
-  <%= yield :social_code if current_site.page_social_share_pos == 'middle' %>
+  <%= yield :social_code if !defined?(as_component) && share_pos == 'middle' %>
   <%= render partial: 'sites/shared/pages_show_actions' %>
-  <%= yield :social_code if current_site.page_social_share_pos == 'bottom' %>
+  <%= yield :social_code if !defined?(as_component) && share_pos == 'bottom' %>
   <div style="margin-top: 8px;" class="actions">
     <%= link_to(weby_icon('edit', t("edit")), main_app.edit_site_admin_page_path(@page)) if check_permission(Sites::Admin::PagesController, [:edit]) %>
     <% if !defined?(as_component) %>

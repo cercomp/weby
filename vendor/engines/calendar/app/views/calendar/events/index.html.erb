@@ -22,7 +22,15 @@
     event_plural: t('.event_plural'),
     category_filter: t('.category_filter'),
     all_day_or_start: t('.all_day_or_start'),
-    more_events: t('.more_events')
+    more_events: t('.more_events'),
+    range_mode: t('.range_mode'),
+    range_from: t('.range_from'),
+    range_to: t('.range_to'),
+    range_pick_end: t('.range_pick_end'),
+    range_pick_start: t('.range_pick_start'),
+    range_filter: t('.range_filter'),
+    clear_range: t('.clear_range'),
+    share: t('.share')
   }
 
   kind_labels = (@available_kinds || Calendar::Event::EVENT_TYPES).each_with_object({}) do |kind, map|
@@ -114,6 +122,35 @@
           <option value="<%= value %>"><%= label %></option>
         <% end %>
       </select>
+    </div>
+
+    <div class="wec-range-bar">
+      <button type="button" class="wec-range-toggle" data-wec-range-toggle aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M8 15h8"/>
+        </svg>
+        <span><%= t('.range_mode') %></span>
+      </button>
+
+      <div class="wec-range-inputs">
+        <label class="wec-date-field">
+          <span><%= t('.range_from') %></span>
+          <input type="date" class="wec-date-input" data-wec-range-start aria-label="<%= t('.range_from') %>">
+        </label>
+        <label class="wec-date-field">
+          <span><%= t('.range_to') %></span>
+          <input type="date" class="wec-date-input" data-wec-range-end aria-label="<%= t('.range_to') %>">
+        </label>
+        <button type="button" class="wec-range-clear" data-wec-range-clear hidden>
+          <%= t('.clear_range') %>
+        </button>
+      </div>
+
+      <span class="wec-range-hint" data-wec-range-hint hidden></span>
     </div>
   </div>
 

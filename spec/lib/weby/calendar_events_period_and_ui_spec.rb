@@ -156,12 +156,15 @@ RSpec.describe 'Modern Calendar Events (period filtering, Google Calendar & asse
       File.expand_path('../../../vendor/engines/calendar/app/assets/javascripts/calendar/events_calendar.js', __dir__)
     end
 
-    it 'replaces legacy Polymer/CDN ufg-eventos with the native responsive calendar container' do
+    it 'replaces legacy Polymer/CDN ufg-eventos with the native responsive calendar container and date-range controls' do
       expect(index_view).not_to include('ufg-eventos')
       expect(index_view).not_to include('webcomponentsjs')
       expect(index_view).not_to include('cercomp.github.io')
       expect(index_view).to include('data-weby-events-calendar')
       expect(index_view).to include('calendar_path')
+      expect(index_view).to include('data-wec-range-toggle')
+      expect(index_view).to include('data-wec-range-start')
+      expect(index_view).to include('data-wec-range-end')
     end
 
     it 'adds the Google Calendar action button to the event detail view' do
@@ -170,12 +173,14 @@ RSpec.describe 'Modern Calendar Events (period filtering, Google Calendar & asse
       expect(show_view).to include('rel: \'noopener noreferrer\'')
     end
 
-    it 'compiles events_calendar.scss cleanly with SassC and includes mobile breakpoints' do
+    it 'compiles events_calendar.scss cleanly with SassC and includes mobile breakpoints and range styles' do
       css = SassC::Engine.new(File.read(scss_path), syntax: :scss).render
       expect(css).to include('.weby-events-calendar')
       expect(css).to include('@media (max-width: 959px)')
       expect(css).to include('@media (max-width: 520px)')
       expect(css).to include('.weby-google-calendar-btn')
+      expect(css).to include('.wec-range-bar')
+      expect(css).to include('.is-in-range')
     end
 
     it 'minifies events_calendar.js cleanly with Terser (production precompile check)' do
@@ -183,6 +188,7 @@ RSpec.describe 'Modern Calendar Events (period filtering, Google Calendar & asse
       expect(minified).to be_a(String)
       expect(minified.length).to be > 1000
       expect(minified).to include('google_calendar_url')
+      expect(minified).to include('data-wec-range-start')
     end
 
     it 'provides high-contrast overrides for .weby-events-calendar in all institutional contrast themes' do

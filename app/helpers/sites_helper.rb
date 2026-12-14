@@ -28,6 +28,11 @@ module SitesHelper
     content_for(:javascripts, javascript_include_tag('short_urls'))
   end
 
+  def social_share_position_for(type)
+    pos = current_site.respond_to?("#{type}_social_share_pos") ? current_site.send("#{type}_social_share_pos").to_s : ''
+    %w[top middle bottom].include?(pos) ? pos : 'middle'
+  end
+
   def render_social_share type, obj
     ensure_share_sheet_assets
 

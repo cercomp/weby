@@ -1,4 +1,5 @@
 <% add_meta_tags @news %>
+<% share_pos = social_share_position_for(:news) %>
 <% content_for :social_code, render_social_share(:news, @news) %>
 
 
@@ -11,7 +12,7 @@
     </div>
   <% end %>
   <%= weby_file_view(@news.image, :l, '128', nil) %>
-  <%= yield :social_code if current_site.news_social_share_pos == 'top' %>
+  <%= yield :social_code if share_pos == 'top' %>
   <header>
     <%= content_tag :h1, @news.title, class: translate_class(@news) %>
   </header>
@@ -29,7 +30,7 @@
       <% end %>
     </span>
   </div>
-  <%= yield :social_code if current_site.news_social_share_pos == 'middle' %>
+  <%= yield :social_code if share_pos == 'middle' %>
   <%= content_tag :summary, render_user_content(@news, field: :summary), class: translate_class(@news) %>
   <div class="body">
     <%= content_tag :div, render_user_content(@news, field: :text), class: translate_class(@news) %>
@@ -89,7 +90,7 @@
     </table>
   <% end %>
 
-  <%= yield :social_code if current_site.news_social_share_pos == 'bottom' %>
+  <%= yield :social_code if share_pos == 'bottom' %>
   <div style="margin-top: 8px;" class="actions">
     <%= link_to(weby_icon('edit', t("edit")), edit_admin_news_path(@news)) if check_permission(Journal::Admin::NewsController, [:edit]) %>
     <%= link_to weby_icon('share', t(".share")), "#", data: {toggle: "modal", target: "#myModal"} if current_user  %>

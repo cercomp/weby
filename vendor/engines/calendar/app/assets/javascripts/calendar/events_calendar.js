@@ -111,11 +111,26 @@
 
     const parsedMonth = parseMonthParam(initial.month);
     const parsedDay = parseIsoDate(initial.day);
+    const parsedRangeStart = parseIsoDate(initial.start);
+    const parsedRangeEnd = parseIsoDate(initial.end);
+
+    let initRangeStart = parsedRangeStart ? toIsoDate(parsedRangeStart) : null;
+    let initRangeEnd = parsedRangeEnd ? toIsoDate(parsedRangeEnd) : null;
+    if (initRangeStart && initRangeEnd && initRangeEnd < initRangeStart) {
+      const tmp = initRangeStart;
+      initRangeStart = initRangeEnd;
+      initRangeEnd = tmp;
+    }
+
+    const focusDate = parsedRangeStart || parsedDay;
 
     const state = {
-      year: parsedDay ? parsedDay.getFullYear() : (parsedMonth ? parsedMonth.year : today.getFullYear()),
-      month: parsedDay ? parsedDay.getMonth() : (parsedMonth ? parsedMonth.month : today.getMonth()),
-      selectedDay: parsedDay ? toIsoDate(parsedDay) : null,
+      year: focusDate ? focusDate.getFullYear() : (parsedMonth ? parsedMonth.year : today.getFullYear()),
+      month: focusDate ? focusDate.getMonth() : (parsedMonth ? parsedMonth.month : today.getMonth()),
+      selectedDay: (!initRangeStart && parsedDay) ? toIsoDate(parsedDay) : null,
+      rangeStart: initRangeStart,
+      rangeEnd: initRangeEnd,
+      rangeMode: Boolean(initRangeStart),
       view: initial.view === 'list' ? 'list' : 'calendar',
       search: initial.search || '',
       kind: initial.kind || '',
@@ -125,6 +140,7 @@
       error: false
     };
 
+    const MAX_RANGE_DAYS = 93;
     const cache = new Map();
     let abortController = null;
     let searchTimer = null;
@@ -140,6 +156,11 @@
       yearSelect: root.querySelector('[data-wec-year-select]'),
       searchInput: root.querySelector('[data-wec-search]'),
       kindSelect: root.querySelector('[data-wec-kind]'),
+      rangeToggle: root.querySelector('[data-wec-range-toggle]'),
+      rangeStartInput: root.querySelector('[data-wec-range-start]'),
+      rangeEndInput: root.querySelector('[data-wec-range-end]'),
+      rangeClearBtn: root.querySelector('[data-wec-range-clear]'),
+      rangeHint: root.querySelector('[data-wec-range-hint]'),
       activeFilters: root.querySelector('[data-wec-active-filters]'),
       workspace: root.querySelector('[data-wec-workspace]'),
       weekdaysRow: root.querySelector('[data-wec-weekdays]'),
@@ -177,6 +198,27 @@
       els.yearSelect.value = String(state.year);
     }
 
+    function hasCompleteRange() {
+      return Boolean(state.rangeStart && state.rangeEnd);
+    }
+
+    function formatShortIso(iso) {
+      const d = parseIsoDate(iso);
+      if (!d) return iso || '';
+      return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    }
+
+    function clampRangeEnd(startIso, endIso) {
+      const s = parseIsoDate(startIso);
+      const e = parseIsoDate(endIso);
+      if (!s || !e) return endIso;
+      const diffDays = Math.round((e.getTime() - s.getTime()) / 86400000);
+      if (diffDays <= MAX_RANGE_DAYS) return endIso;
+      const clamped = new Date(s);
+      clamped.setDate(clamped.getDate() + MAX_RANGE_DAYS);
+      return toIsoDate(clamped);
+    }
+
     function syncControls() {
       if (els.monthSelect) els.monthSelect.value = String(state.month);
       if (els.yearSelect) {
@@ -190,6 +232,31 @@
       }
       if (els.kindSelect && els.kindSelect.value !== state.kind) {
         els.kindSelect.value = state.kind;
+      }
+      if (els.rangeToggle) {
+        els.rangeToggle.classList.toggle('is-active', state.rangeMode);
+        els.rangeToggle.setAttribute('aria-pressed', state.rangeMode ? 'true' : 'false');
+      }
+      if (els.rangeStartInput && els.rangeStartInput.value !== (state.rangeStart || '')) {
+        els.rangeStartInput.value = state.rangeStart || '';
+      }
+      if (els.rangeEndInput && els.rangeEndInput.value !== (state.rangeEnd || '')) {
+        els.rangeEndInput.value = state.rangeEnd || '';
+      }
+      if (els.rangeClearBtn) {
+        els.rangeClearBtn.hidden = !(state.rangeStart || state.rangeEnd);
+      }
+      if (els.rangeHint) {
+        if (state.rangeMode && state.rangeStart && !state.rangeEnd) {
+          els.rangeHint.hidden = false;
+          els.rangeHint.textContent = i18n.range_pick_end || 'Clique na data final no calendário para fechar o intervalo.';
+        } else if (state.rangeMode && !state.rangeStart) {
+          els.rangeHint.hidden = false;
+          els.rangeHint.textContent = i18n.range_pick_start || 'Clique na data inicial e depois na data final no calendário.';
+        } else {
+          els.rangeHint.hidden = true;
+          els.rangeHint.textContent = '';
+        }
       }
       els.viewBtns.forEach(function (btn) {
         const active = btn.dataset.wecView === state.view;
@@ -206,7 +273,12 @@
       if (!window.history || !window.history.replaceState) return;
       const params = new URLSearchParams();
       params.set('month', state.year + '-' + pad(state.month + 1));
-      if (state.selectedDay) params.set('day', state.selectedDay);
+      if (hasCompleteRange()) {
+        params.set('start', state.rangeStart);
+        params.set('end', state.rangeEnd);
+      } else if (state.selectedDay) {
+        params.set('day', state.selectedDay);
+      }
       if (state.view !== 'calendar') params.set('view', state.view);
       if (state.search) params.set('search', state.search);
       if (state.kind) params.set('kind', state.kind);
@@ -233,10 +305,28 @@
       };
     }
 
-    function buildCacheKey(range) {
+    function getFetchBounds() {
+      const range = getVisibleRange();
+      if (!hasCompleteRange()) {
+        return { start: range.gridStart, end: range.gridEnd };
+      }
+
+      const rStart = parseIsoDate(state.rangeStart);
+      const rEnd = parseIsoDate(state.rangeEnd);
+      const minStart = rStart < range.gridStart ? rStart : range.gridStart;
+      const maxEnd = rEnd > range.gridEnd ? rEnd : range.gridEnd;
+      const spanDays = Math.round((maxEnd.getTime() - minStart.getTime()) / 86400000);
+
+      if (spanDays <= MAX_RANGE_DAYS) {
+        return { start: minStart, end: maxEnd };
+      }
+      return { start: rStart, end: rEnd };
+    }
+
+    function buildCacheKey(bounds) {
       return [
-        toIsoDate(range.gridStart),
-        toIsoDate(range.gridEnd),
+        toIsoDate(bounds.start),
+        toIsoDate(bounds.end),
         state.search,
         state.kind,
         state.tags
@@ -244,8 +334,8 @@
     }
 
     function fetchPeriodEvents() {
-      const range = getVisibleRange();
-      const cacheKey = buildCacheKey(range);
+      const bounds = getFetchBounds();
+      const cacheKey = buildCacheKey(bounds);
 
       if (cache.has(cacheKey)) {
         state.events = cache.get(cacheKey);
@@ -265,8 +355,8 @@
       render();
 
       const params = new URLSearchParams({
-        start: toIsoDate(range.gridStart),
-        end: toIsoDate(range.gridEnd)
+        start: toIsoDate(bounds.start),
+        end: toIsoDate(bounds.end)
       });
       if (state.search) params.set('search', state.search);
       if (state.kind) params.set('kind', state.kind);
@@ -333,6 +423,17 @@
       });
     }
 
+    function eventsForRange(startIso, endIso) {
+      const s = parseIsoDate(startIso);
+      const e = parseIsoDate(endIso);
+      if (!s || !e) return [];
+      const sTime = s.getTime();
+      const eTime = e.getTime();
+      return state.events.filter(function (ev) {
+        return ev.startDay.getTime() <= eTime && ev.endDay.getTime() >= sTime;
+      });
+    }
+
     function eventsForCurrentMonth() {
       const range = getVisibleRange();
       const mStart = dayStart(range.monthStart).getTime();
@@ -365,6 +466,12 @@
       if (!els.activeFilters) return;
       const chips = [];
 
+      if (hasCompleteRange()) {
+        chips.push({
+          type: 'range',
+          label: (i18n.range_filter || 'Intervalo') + ': ' + formatShortIso(state.rangeStart) + ' a ' + formatShortIso(state.rangeEnd)
+        });
+      }
       if (state.search) {
         chips.push({
           type: 'search',
@@ -411,12 +518,18 @@
         const iso = toIsoDate(cursor);
         const inMonth = cursor.getMonth() === state.month;
         const isToday = iso === todayIso;
-        const isSelected = iso === state.selectedDay;
+        const isRangeStart = Boolean(state.rangeStart && iso === state.rangeStart);
+        const isRangeEnd = Boolean(state.rangeEnd && iso === state.rangeEnd);
+        const isInRange = hasCompleteRange() && iso >= state.rangeStart && iso <= state.rangeEnd;
+        const isSelected = (!hasCompleteRange() && iso === state.selectedDay) || isRangeStart || isRangeEnd;
         const dayEvents = eventsForDay(iso);
 
         const classes = ['wec-day'];
         if (!inMonth) classes.push('is-outside');
         if (isToday) classes.push('is-today');
+        if (isInRange) classes.push('is-in-range');
+        if (isRangeStart) classes.push('is-range-start');
+        if (isRangeEnd) classes.push('is-range-end');
         if (isSelected) classes.push('is-selected');
 
         const ariaLabel = cursor.getDate() + ' ' + months[cursor.getMonth()] + ', ' + formatCount(dayEvents.length);
@@ -461,16 +574,25 @@
     function renderAgenda() {
       if (!els.agendaBody) return;
 
+      const showRange = hasCompleteRange();
+      const showDay = !showRange && state.view === 'calendar' && Boolean(state.selectedDay);
       const monthEvents = eventsForCurrentMonth();
+      const list = showRange
+        ? eventsForRange(state.rangeStart, state.rangeEnd)
+        : (showDay ? eventsForDay(state.selectedDay) : monthEvents);
+
       if (els.periodCount) {
-        els.periodCount.textContent = months[state.month] + ' ' + state.year + ' · ' + formatCount(monthEvents.length);
+        if (showRange) {
+          els.periodCount.textContent = formatShortIso(state.rangeStart) + ' a ' + formatShortIso(state.rangeEnd) + ' · ' + formatCount(list.length);
+        } else {
+          els.periodCount.textContent = months[state.month] + ' ' + state.year + ' · ' + formatCount(monthEvents.length);
+        }
       }
 
-      const showDay = state.view === 'calendar' && Boolean(state.selectedDay);
-      const list = showDay ? eventsForDay(state.selectedDay) : monthEvents;
-
       if (els.agendaTitle) {
-        if (showDay) {
+        if (showRange) {
+          els.agendaTitle.textContent = formatShortIso(state.rangeStart) + ' a ' + formatShortIso(state.rangeEnd) + ' (' + formatCount(list.length) + ')';
+        } else if (showDay) {
           const d = parseIsoDate(state.selectedDay);
           els.agendaTitle.textContent = d
             ? (pad(d.getDate()) + ' de ' + months[d.getMonth()] + ' (' + formatCount(list.length) + ')')
@@ -481,7 +603,7 @@
       }
 
       if (els.agendaScopeBtn) {
-        els.agendaScopeBtn.hidden = !showDay;
+        els.agendaScopeBtn.hidden = !(showDay || showRange);
       }
 
       if (state.loading) {
@@ -657,11 +779,116 @@
       });
     });
 
+    function applyRangeFromInputs() {
+      let startVal = els.rangeStartInput ? els.rangeStartInput.value.trim() : '';
+      let endVal = els.rangeEndInput ? els.rangeEndInput.value.trim() : '';
+
+      if (!startVal && !endVal) {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        syncUrl();
+        fetchPeriodEvents();
+        return;
+      }
+
+      if (startVal && !endVal) {
+        endVal = startVal;
+      } else if (!startVal && endVal) {
+        startVal = endVal;
+      }
+
+      if (endVal < startVal) {
+        const tmp = startVal;
+        startVal = endVal;
+        endVal = tmp;
+      }
+
+      endVal = clampRangeEnd(startVal, endVal);
+
+      state.rangeStart = startVal;
+      state.rangeEnd = endVal;
+      state.rangeMode = true;
+      state.selectedDay = null;
+
+      const focus = parseIsoDate(startVal);
+      if (focus) {
+        state.year = focus.getFullYear();
+        state.month = focus.getMonth();
+      }
+
+      syncUrl();
+      fetchPeriodEvents();
+    }
+
+    if (els.rangeToggle) {
+      els.rangeToggle.addEventListener('click', function () {
+        state.rangeMode = !state.rangeMode;
+        if (!state.rangeMode && (state.rangeStart || state.rangeEnd)) {
+          state.rangeStart = null;
+          state.rangeEnd = null;
+          syncUrl();
+          fetchPeriodEvents();
+        } else {
+          state.selectedDay = null;
+          render();
+        }
+      });
+    }
+    if (els.rangeStartInput) {
+      els.rangeStartInput.addEventListener('change', applyRangeFromInputs);
+    }
+    if (els.rangeEndInput) {
+      els.rangeEndInput.addEventListener('change', applyRangeFromInputs);
+    }
+    if (els.rangeClearBtn) {
+      els.rangeClearBtn.addEventListener('click', function () {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.rangeMode = false;
+        syncUrl();
+        fetchPeriodEvents();
+      });
+    }
+
     root.addEventListener('click', function (ev) {
       const dayBtn = ev.target.closest('[data-wec-day]');
       if (dayBtn) {
         const clickedIso = dayBtn.dataset.wecDay;
         const clickedDate = parseIsoDate(clickedIso);
+
+        if (state.rangeMode || (ev.shiftKey && state.selectedDay)) {
+          if (!state.rangeMode && ev.shiftKey && state.selectedDay) {
+            state.rangeMode = true;
+            state.rangeStart = state.selectedDay;
+            state.rangeEnd = null;
+          }
+
+          if (!state.rangeStart || (state.rangeStart && state.rangeEnd)) {
+            state.rangeStart = clickedIso;
+            state.rangeEnd = null;
+            state.selectedDay = null;
+            render();
+          } else {
+            let startIso = state.rangeStart;
+            let endIso = clickedIso;
+            if (endIso < startIso) {
+              const tmp = startIso;
+              startIso = endIso;
+              endIso = tmp;
+            }
+            endIso = clampRangeEnd(startIso, endIso);
+            state.rangeStart = startIso;
+            state.rangeEnd = endIso;
+            state.selectedDay = null;
+            syncUrl();
+            fetchPeriodEvents();
+          }
+          return;
+        }
+
+        state.rangeStart = null;
+        state.rangeEnd = null;
+
         if (clickedDate && (clickedDate.getMonth() !== state.month || clickedDate.getFullYear() !== state.year)) {
           state.year = clickedDate.getFullYear();
           state.month = clickedDate.getMonth();
@@ -678,8 +905,11 @@
 
       if (ev.target.closest('[data-wec-agenda-scope]')) {
         state.selectedDay = null;
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.rangeMode = false;
         syncUrl();
-        render();
+        fetchPeriodEvents();
         return;
       }
 
@@ -694,6 +924,11 @@
       const removeFilterBtn = ev.target.closest('[data-wec-remove-filter]');
       if (removeFilterBtn) {
         const type = removeFilterBtn.dataset.wecRemoveFilter;
+        if (type === 'range') {
+          state.rangeStart = null;
+          state.rangeEnd = null;
+          state.rangeMode = false;
+        }
         if (type === 'search') state.search = '';
         if (type === 'kind') state.kind = '';
         if (type === 'tags') state.tags = '';
@@ -703,6 +938,9 @@
       }
 
       if (ev.target.closest('[data-wec-clear-all]')) {
+        state.rangeStart = null;
+        state.rangeEnd = null;
+        state.rangeMode = false;
         state.search = '';
         state.kind = '';
         state.tags = '';
