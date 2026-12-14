@@ -228,13 +228,13 @@ module Journal
       params[:page] = 1 if params[:page].blank?
       safe_order = Weby::SortSanitizer.sanitize(params[:sort_column], params[:sort_direction], allowed: ALLOWED_SORT_COLUMNS, default_column: 'journal_news.created_at', default_direction: 'desc')
       if params[:tags].present?
-        result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns]).
+        result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns, :user]).
           tagged_with(normalize_tags(params[:tags]), any: true).
           with_search(params[:search], params.fetch(:search_type, 1).to_i).
           order(safe_order).
           page(params[:page]).per(params[:per_page])
       else
-        result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns]).
+        result = site.news_sites.available.published.includes(:categories, news: [:image, :related_files, :site, :i18ns, :user]).
           with_search(params[:search], params.fetch(:search_type, 1).to_i).
           order(safe_order).
           page(params[:page]).per(params[:per_page])

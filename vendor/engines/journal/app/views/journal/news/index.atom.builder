@@ -4,6 +4,7 @@ atom_feed :language => I18n.locale do |feed|
 
   @news_sites.each do |news_site|
     news = news_site.news
+    next unless news
     feed.entry news, url: news_url(news, subdomain: current_site) do |entry|
       entry.title news.title
       entry.summary news.summary, :type => 'html'
@@ -18,9 +19,9 @@ atom_feed :language => I18n.locale do |feed|
       body = "#{news_image}<br/>#{render_user_content news.summary}<br/>#{render_user_content news.text}"
       body += "<br/>#{link_to 'Original', news.url, target: '_blank'}" if news.url.present?
       entry.content body, :type => 'html'
-      if @extension.show_author?
+      if @extension&.show_author? && news.user&.fullname.present?
         entry.author do |author|
-          author.name news.user.fullname
+          author.name news.user&.fullname
         end
       end
     end

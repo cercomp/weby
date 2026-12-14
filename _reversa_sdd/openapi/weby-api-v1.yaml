@@ -1,0 +1,285 @@
+openapi: 3.0.1
+info:
+  title: Weby API v1 (Especificação Reversa)
+  version: v1
+  description: >
+    Contrato OpenAPI consolidado pelo Reversa (Redator) a partir de
+    swagger/v1/swagger.yaml, config/routes.rb e app/controllers/api/v1/*.rb.
+    Montada exclusivamente sob Weby::GlobalDomain.
+servers:
+  - url: http://lvh.me:3000
+    description: Desenvolvimento local
+  - url: https://portais.weby.ufg.br
+    description: Homologação / Portais Weby
+  - url: https://portais.ufg.br
+    description: Produção
+components:
+  securitySchemes:
+    weby_app_code:
+      description: Código do sistema cliente (apps.code)
+      type: apiKey
+      name: weby-app-code
+      in: header
+    weby_api_token:
+      description: Token de API do sistema cliente (apps.api_token)
+      type: apiKey
+      name: weby-api-token
+      in: header
+  schemas:
+    UnauthorizedError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: array
+          items:
+            type: string
+  responses:
+    Unauthorized:
+      description: Credenciais weby-app-code / weby-api-token inválidas ou ausentes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthorizedError'
+security:
+  - weby_app_code: []
+    weby_api_token: []
+paths:
+  /api/v1:
+    get:
+      summary: Discovery dos recursos da API v1
+      security: []
+      responses:
+        '200':
+          description: Mapa de URLs dos recursos expostos
+  /api/v1/sites:
+    get:
+      summary: Lista sites ativos (filtro opcional por nome exato)
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        '200': { description: Lista paginada de sites com active_skin }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Cria portal transacionalmente (site + local_admin + skin + seed_roles)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [managers, theme, site]
+              properties:
+                managers:
+                  type: array
+                  items: { type: integer }
+                theme:
+                  type: string
+                site:
+                  type: object
+                  required: [name, title, locale_ids]
+                  properties:
+                    name: { type: string }
+                    title: { type: string, maxLength: 50 }
+                    parent_id: { type: integer }
+                    domain: { type: string }
+                    description: { type: string }
+                    locale_ids:
+                      type: array
+                      items: { type: integer }
+                    grouping_ids:
+                      type: array
+                      items: { type: integer }
+      responses:
+        '200': { description: Site provisionado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Erro de validação (gestores/tema ausentes ou inválidos)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+  /api/v1/sites/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Detalha um site (incluindo admin_users e users)
+      responses:
+        '200': { description: Site encontrado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Site não encontrado }
+    patch:
+      summary: Atualiza site e (se enviado) substitui gestores locais
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                managers:
+                  type: array
+                  items: { type: integer }
+                site:
+                  type: object
+      responses:
+        '200': { description: Site atualizado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Falha de validação }
+    put:
+      summary: Atualiza site (alias de PATCH)
+      responses:
+        '200': { description: Site atualizado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      summary: Exclui permanentemente o site (unscoped_destroy!)
+      responses:
+        '200': { description: Site excluído }
+        '400': { description: Erro ao destruir site }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Site não encontrado }
+  /api/v1/pages:
+    get:
+      summary: Lista páginas de um site
+      parameters:
+        - name: id_site
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Lista de páginas }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Cria página multilíngue
+      responses:
+        '200': { description: Página criada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/pages/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      summary: Detalha uma página
+      responses:
+        '200': { description: Página encontrada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      summary: Atualiza atributos da página (ex. publish)
+      responses:
+        '200': { description: Página atualizada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      summary: Atualiza página e traduções i18ns_attributes
+      responses:
+        '200': { description: Página atualizada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/menus:
+    get:
+      summary: Lista menus de um site
+      parameters:
+        - name: id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Lista de menus }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/menu_items:
+    get:
+      summary: Lista itens de um menu
+      parameters:
+        - name: id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Lista de itens de menu }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Cria item de menu
+      responses:
+        '200': { description: Item criado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/menu_items/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    patch:
+      summary: Atualiza publicação do item de menu
+      responses:
+        '200': { description: Item atualizado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      summary: Atualiza item de menu completo
+      responses:
+        '200': { description: Item atualizado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/components:
+    get:
+      summary: Lista componentes da skin de um site
+      parameters:
+        - name: id
+          in: query
+          schema: { type: integer }
+      responses:
+        '200': { description: Lista de componentes }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/components/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    put:
+      summary: Atualiza visibilidade (publish) de um componente
+      responses:
+        '200': { description: Componente atualizado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/locales:
+    get:
+      summary: Lista idiomas cadastrados
+      responses:
+        '200': { description: Lista de locales }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/themes:
+    get:
+      summary: Lista temas disponíveis
+      responses:
+        '200': { description: Lista de temas }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/groupings:
+    get:
+      summary: Lista agrupamentos de sites
+      responses:
+        '200': { description: Lista de agrupamentos }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/users/find:
+    get:
+      summary: Localiza usuário por e-mail ou login
+      parameters:
+        - name: email
+          in: query
+          schema: { type: string }
+        - name: login
+          in: query
+          schema: { type: string }
+      responses:
+        '200': { description: Usuário encontrado }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: Usuário não encontrado }

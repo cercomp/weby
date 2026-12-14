@@ -14,7 +14,7 @@
               <div class="info"><%= t('.views', count: album.view_count.to_i) %></div>
             <% end %>
             <div class="interaction-bar">
-              <%= link_to fa_icon('download'), generate_site_album_path(album.slug), class: 'download-link' %>
+              <%= link_to fa_icon('download'), generate_site_album_path(album.slug), rel: 'nofollow', class: 'download-link' %>
             </div>
           </div>
         </div>

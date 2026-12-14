@@ -15,6 +15,7 @@ xml.rss :version => "2.0", "xmlns:itunes" => "http://www.itunes.com/dtds/podcast
 
     for news_site in @news_sites
       news = news_site.news
+      next unless news
       xml.item do
         xml.title news.title
         news_image = image_tag(
@@ -28,8 +29,8 @@ xml.rss :version => "2.0", "xmlns:itunes" => "http://www.itunes.com/dtds/podcast
         body = "#{news_image}<br/>#{render_user_content news.summary}<br/>#{render_user_content news.text}"
         body += "<br/>#{link_to 'Original', news.url, target: '_blank'}" if news.url.present?
         xml.description body
-        if @extension.show_author?
-          xml.author news.user.fullname
+        if @extension&.show_author? && news.user&.fullname.present?
+          xml.author news.user&.fullname
         end
         xml.pubDate news.created_at.to_fs(:rfc822)
         xml.link news_url(news, subdomain: current_site)

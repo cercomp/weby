@@ -1,9 +1,8 @@
-require 'open-uri'
-
 class Sites::AlbumPhotosController < ApplicationController
   layout :choose_layout
 
   before_action :reject_non_js_show, only: [:show]
+  before_action :reject_bot_download, only: [:download]
   before_action :find_album, only: [:show, :download, :register_view]
   before_action :find_visible_album_photo, only: [:show, :download, :register_view]
   skip_after_action :count_view, only: [:register_view]
@@ -49,9 +48,16 @@ class Sites::AlbumPhotosController < ApplicationController
     filename = image.original_filename || "foto_#{@album_photo.id}.jpg"
 
     if image.options[:storage] == :s3
-      # Para S3, lê o arquivo da URL e envia os dados
-      data = URI.open(image.url(:o))
-      send_data data.read, filename: filename, disposition: 'attachment', type: image.content_type
+      disposition = ActionDispatch::Http::ContentDisposition.format(
+        disposition: 'attachment',
+        filename: filename
+      )
+      presigned_url = image.s3_object(:o).presigned_url(
+        :get,
+        expires_in: Weby::AlbumZipService::PRESIGNED_URL_TTL,
+        response_content_disposition: disposition
+      )
+      redirect_to(presigned_url, allow_other_host: true)
     else
       # Para arquivos locais, envia o arquivo diretamente
       file_path = image.path(:o)
@@ -65,6 +71,17 @@ class Sites::AlbumPhotosController < ApplicationController
   end
 
   private
+
+  def reject_bot_download
+    head :forbidden if bot_or_crawler_request?
+  end
+
+  def bot_or_crawler_request?
+    ua = request.user_agent.to_s
+    return true if ua.blank? || Weby::Bots.is_a_bot?(ua)
+
+    ua.match?(/spider|scrapy|curl|wget|python-requests|go-http-client|bytespider|petalbot|semrush|ahrefs|mj12bot|dotbot|yandex/i)
+  end
 
   def reject_non_js_show
     if request.xhr? && (request.format.js? || request.format == Mime::ALL)

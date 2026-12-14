@@ -92,6 +92,21 @@ class Sites::AlbumsController < ApplicationController
       )
     end
 
+    if service.s3_configured?
+      return head :unprocessable_entity if @album.album_photos.none?
+
+      result = service.enqueue_if_needed!
+      response.set_header('Retry-After', '5')
+      if request.xhr? || request.format.json?
+        return render json: download_status_payload(result[:status]), status: :accepted
+      end
+
+      return redirect_to(
+        site_album_path(@album.slug),
+        notice: t('sites.albums.download_preparing', default: 'O download do álbum está sendo preparado em segundo plano. Aguarde alguns instantes e clique novamente em baixar.')
+      )
+    end
+
     stream_generated_zip(service)
   end
 

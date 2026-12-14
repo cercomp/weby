@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-05T20:14:00-03:00",
+  "project_root": "/home/marcos/Projetos/weby",
+  "languages": [
+    { "name": "Ruby", "extensions": [".rb", ".rake", ".gemspec"], "file_count": 585 },
+    { "name": "YAML", "extensions": [".yml", ".yaml"], "file_count": 423 },
+    { "name": "ERB/HTML", "extensions": [".erb", ".html"], "file_count": 384 },
+    { "name": "SCSS/CSS", "extensions": [".scss", ".css"], "file_count": 174 },
+    { "name": "JavaScript", "extensions": [".js"], "file_count": 92 }
+  ],
+  "primary_language": "Ruby",
+  "frameworks": [
+    { "name": "Ruby on Rails", "version": "8.1.4.1", "source": "Gemfile.lock" },
+    { "name": "Puma", "version": "8.1.4", "source": "Gemfile.lock" },
+    { "name": "Sidekiq", "version": "7.3.10", "source": "Gemfile.lock" },
+    { "name": "Devise", "version": "5.0.4", "source": "Gemfile.lock" },
+    { "name": "Paperclip (fork)", "version": "6.1.0", "source": "Gemfile.lock" },
+    { "name": "Searchkick", "version": "4.3.1", "source": "Gemfile.lock" },
+    { "name": "Bootstrap Sass", "version": "3.4.1", "source": "Gemfile.lock" },
+    { "name": "Sprockets", "version": "3.7.2", "source": "Gemfile.lock" },
+    { "name": "Rswag (OpenAPI)", "version": "2.17.0", "source": "Gemfile.lock" },
+    { "name": "Playwright", "version": "1.60.0", "source": "package.json" }
+  ],
+  "package_manager": "bundler + npm",
+  "entry_points": [
+    { "path": "config.ru", "type": "rack_entry" },
+    { "path": "config/application.rb", "type": "app_entry" },
+    { "path": "config/routes.rb", "type": "routing_entry" },
+    { "path": "docker/entrypoint.sh", "type": "container_entry" },
+    { "path": "config/sidekiq.yml", "type": "worker_entry" }
+  ],
+  "config_files": [
+    "Gemfile",
+    "package.json",
+    "config/application.rb",
+    "config/database.yml",
+    "config/puma.rb",
+    "config/sidekiq.yml",
+    "config/storage.yml",
+    "config/initializers/weby.rb",
+    "config/initializers/paperclip.rb",
+    "config/initializers/devise.rb",
+    "config/initializers/redis.rb",
+    "config/initializers/sidekiq.rb",
+    "config/initializers/searchkick.rb",
+    "config/initializers/assets.rb",
+    ".env.dev.example",
+    "docker/.env.example",
+    "playwright.config.js",
+    "Makefile"
+  ],
+  "ci_cd": [
+    ".gitlab-ci.yml",
+    ".travis.yml"
+  ],
+  "docker": {
+    "dockerfile": "docker/Dockerfile",
+    "compose": "docker/docker-compose.yml",
+    "dev_dockerfile": "Dockerfile.dev",
+    "dev_compose": "docker-compose.dev.yml"
+  },
+  "database_hints": [
+    { "path": "db/schema.rb", "type": "rails_schema" },
+    { "path": "db/migrate/", "type": "migrations_dir" },
+    { "path": "db/data_migrations/", "type": "data_migrations_dir" },
+    { "path": "db/seeds.rb", "type": "seeds" },
+    { "path": "vendor/engines/*/db/migrate/", "type": "engine_migrations_dir" }
+  ],
+  "test_framework": "RSpec + Playwright",
+  "test_file_count": 90,
+  "modules": [
+    "multisite_core",
+    "auth_rbac",
+    "cms_pages_menus",
+    "albums_gallery",
+    "api_v1",
+    "extensions_engines",
+    "infra_assets_pipeline"
+  ],
+  "total_files": 3037,
+  "organization_suggestion": {
+    "granularity": "hybrid",
+    "rationale": "O projeto combina roteamento centralizado multi-tenant, 5 Rails Engines e módulos de domínio bem definidos, e 10 specs E2E orientadas a fluxos de negócio.",
+    "signals": [
+      {
+        "type": "centralized_routing",
+        "evidence": ["config/routes.rb", "app/controllers/api/v1/"]
+      },
+      {
+        "type": "domain_modules",
+        "evidence": [
+          "vendor/engines/journal/",
+          "vendor/engines/calendar/",
+          "vendor/engines/feedback/",
+          "vendor/engines/sticker/",
+          "vendor/engines/acadufg/",
+          "lib/weby/components/"
+        ]
+      },
+      {
+        "type": "behavior_e2e_specs",
+        "evidence": [
+          "e2e/specs/01_authentication.spec.js",
+          "e2e/specs/07_albums_and_photos.spec.js"
+        ]
+      }
+    ],
+    "features": []
+  }
+}

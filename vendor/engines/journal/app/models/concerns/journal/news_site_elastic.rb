@@ -138,7 +138,7 @@ module Journal
 
         Weby::ElasticQueryHelper.execute_search(self, {
           body: body,
-          includes: [:categories, {news: :i18ns}],
+          includes: [:categories, {news: [:i18ns, :image, :related_files, :user, :site]}],
           scope_results: ->(r) { r.joins(:news) },
           page: page,
           per_page: per_page

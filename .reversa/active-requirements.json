@@ -1,0 +1,28 @@
+{
+  "schema-version": 1,
+  "feature-dir": "_reversa_forward/005-filtros-admin-usuarios",
+  "feature-id": "005",
+  "short-name": "filtros-admin-usuarios",
+  "started-at": "2026-12-10T11:10:00-03:00",
+  "current-stage": "sync",
+  "stages-completed": [
+    "requirements",
+    "clarify",
+    "plan",
+    "to-do",
+    "coding",
+    "sync"
+  ],
+  "paused-features": [
+    {
+      "feature-dir": "_reversa_forward/004-embargo-arquivos-noticias-agendadas",
+      "feature-id": "004",
+      "short-name": "embargo-arquivos-noticias-agendadas",
+      "started-at": "2026-12-10T07:35:00-03:00",
+      "current-stage": "requirements",
+      "stages-completed": [],
+      "paused-at": "2026-12-10T11:10:00-03:00",
+      "paused-from-stage": "requirements"
+    }
+  ]
+}
