@@ -8,6 +8,10 @@
 
 require 'kaminari'
 
+Kaminari.configure do |config|
+  config.max_per_page = 100
+end
+
 module KaminariLegacyTagOptions
   def initialize(template, *legacy_args, **options)
     if legacy_args.first.is_a?(Hash)

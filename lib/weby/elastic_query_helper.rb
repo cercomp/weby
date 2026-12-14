@@ -3,19 +3,22 @@ module Weby
   module ElasticQueryHelper
     SUPPORTED_LOCALES = %w[ptbr en es fr].freeze
     DEFAULT_PER_PAGE = 25
+    MAX_PER_PAGE = 100
 
     def self.search_locale
       raw = I18n.locale.to_s.downcase.tr('-', '')
       SUPPORTED_LOCALES.include?(raw) ? raw : 'ptbr'
     end
 
-    def self.normalize_pagination(opts = {}, default_per_page = DEFAULT_PER_PAGE)
+    def self.normalize_pagination(opts = {}, default_per_page = DEFAULT_PER_PAGE, max_per_page = MAX_PER_PAGE)
       opts = opts || {}
       page = opts[:page].to_i
       page = 1 if page <= 0
 
       raw_per_page = opts[:per_page].to_i
       per_page = raw_per_page.positive? ? raw_per_page : default_per_page
+      cap = max_per_page.to_i
+      per_page = [per_page, cap].min if cap.positive?
 
       [page, per_page]
     end

@@ -1,0 +1,28 @@
+# Exemplo de cache de proxy reverso (srv-proxy-prod / .130) para /feed e /sitemap.xml
+#
+# 1) No contexto http {}:
+# proxy_cache_path /var/cache/nginx/weby_feeds levels=1:2 keys_zone=weby_feeds:32m
+#                  max_size=512m inactive=60m use_temp_path=off;
+#
+# 2) No bloco server {} dos portais Weby:
+
+location ~ ^/(feed(\.(rss|atom))?|sitemap\.xml)$ {
+    proxy_cache weby_feeds;
+    proxy_cache_key "$scheme$host$request_uri";
+    proxy_cache_valid 200 15m;
+    proxy_cache_valid 404 2m;
+    proxy_cache_lock on;
+    proxy_cache_lock_timeout 15s;
+    proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+    proxy_cache_background_update on;
+    proxy_ignore_headers Set-Cookie;
+    proxy_hide_header Set-Cookie;
+    add_header X-Cache-Status $upstream_cache_status always;
+
+    proxy_pass https://weby_upstream;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+}
