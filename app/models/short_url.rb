@@ -189,36 +189,5 @@ class ShortUrl < ApplicationRecord
       errors.add(:target_url, :redirect_loop)
       return
     end
-
-    unless external_host_allowed?(uri.host)
-      errors.add(:target_url, :external_not_allowed)
-    end
-  end
-
-  def external_host_allowed?(target_host)
-    return true if same_domain_host?(target_host)
-    return false unless site
-
-    ext = site.extensions.detect { |e| e.name.to_s == 'shortener' }
-    return false unless ext
-
-    ext.respond_to?(:allow_external_urls) && ActiveModel::Type::Boolean.new.cast(ext.allow_external_urls)
-  end
-
-  def same_domain_host?(target_host)
-    host = target_host.to_s.downcase
-    return true if request_host.present? && host == request_host.to_s.downcase
-
-    if site&.domain.present?
-      site_domain = site.domain.to_s.downcase.sub(%r{\Ahttps?://}, '').split('/').first.to_s.split(':').first
-      return true if site_domain.present? && (host == site_domain || host.end_with?(".#{site_domain}"))
-    end
-
-    if defined?(Weby::Settings::Weby) && Weby::Settings::Weby.respond_to?(:domain)
-      weby_domain = Weby::Settings::Weby.domain.to_s.downcase.split(':').first
-      return true if weby_domain.present? && (host == weby_domain || host.end_with?(".#{weby_domain}"))
-    end
-
-    false
   end
 end

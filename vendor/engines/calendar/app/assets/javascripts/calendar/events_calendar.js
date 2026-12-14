@@ -27,6 +27,7 @@
     calendarPlus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>',
     arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
     calendarEmpty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
   };
 
@@ -550,6 +551,16 @@
           ICONS.calendarPlus + '<span>' + escapeHtml(i18n.add_google_calendar || 'Google Calendar') + '</span></a>'
         : '';
 
+      const fullEventUrl = ev.url && ev.url.startsWith('/') ? (window.location.origin + ev.url) : ev.url;
+      const shareBtn = ev.url && ev.url !== '#'
+        ? '<button type="button" class="wec-action-link" data-weby-share-trigger ' +
+          'data-share-url="' + escapeHtml(fullEventUrl) + '" ' +
+          'data-share-path="' + escapeHtml(ev.url) + '" ' +
+          'data-share-title="' + escapeHtml(ev.title) + '" ' +
+          'data-share-shorten-endpoint="/r/shorten">' +
+          ICONS.share + '<span>' + escapeHtml(i18n.share || 'Compartilhar') + '</span></button>'
+        : '';
+
       return '<li class="wec-event-item">' +
         '<div class="wec-event-date-badge" aria-hidden="true">' +
           '<span class="wec-event-date-day">' + badgeDay + '</span>' +
@@ -568,6 +579,7 @@
               '<span>' + escapeHtml(i18n.view_details || 'Ver detalhes') + '</span>' + ICONS.arrowRight +
             '</a>' +
             gcalBtn +
+            shareBtn +
           '</div>' +
         '</div>' +
       '</li>';

@@ -199,9 +199,20 @@ ufg-eventos {
   --wec-text-subtle: #d1d5db;
 }
 
-.weby-google-calendar-btn {
+.weby-google-calendar-btn,
+.weby-share-trigger {
   background: var(--gray-5);
   border-color: rgba(255, 255, 255, 0.45);
   color: #ffe600;
+}
+
+.weby-share-backdrop {
+  --ws-surface: var(--gray-5);
+  --ws-surface-alt: var(--gray-0);
+  --ws-border: rgba(255, 255, 255, 0.35);
+  --ws-text: #ffffff;
+  --ws-text-muted: #e5e7eb;
+  --ws-accent: #ffe600;
+  --ws-accent-ink: #000000;
 }
 

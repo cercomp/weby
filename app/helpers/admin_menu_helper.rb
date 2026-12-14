@@ -38,8 +38,6 @@ module AdminMenuHelper
       request.path.match?(%r{\A/admin/(?:sticker|banners)\b})
     when 'feedback'
       request.path.match?(%r{\A/admin/(?:feedback|messages|groups)\b})
-    when 'shortener'
-      request.path.match?(%r{\A/admin/(?:shortener|short_urls)\b})
     else
       request.path.match?(%r{\A/admin/#{Regexp.escape(ext)}\b})
     end
@@ -52,6 +50,7 @@ module AdminMenuHelper
       result[:archives] = menu_item_to(fa_icon('file-image-o fw', text: t(".archives")), main_app.site_admin_repositories_path) if check_permission(Sites::Admin::RepositoriesController, [:index])
       result[:pages] = menu_item_to(fa_icon('file-text-o fw', text: t(".pages")), main_app.site_admin_pages_path) if check_permission(Sites::Admin::PagesController, [:index])
       result[:menus] = menu_item_to(fa_icon('bars fw', text: t(".menus")), main_app.site_admin_menus_path) if check_permission(Sites::Admin::MenusController, [:index])
+      result[:short_urls] = menu_item_to(fa_icon('link fw', text: t('breadcrumbs.short_urls', default: 'URLs Curtas')), main_app.site_admin_short_urls_path) if check_permission(Sites::Admin::ShortUrlsController, [:index])
     end
   end
 
@@ -76,8 +75,7 @@ module AdminMenuHelper
       calendar: 'calendar fw',
       sticker: 'image fw',
       feedback: 'at fw',
-      gallery: 'book fw',
-      shortener: 'link fw'
+      gallery: 'book fw'
     }
   end
 end

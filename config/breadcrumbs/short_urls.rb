@@ -1,5 +1,5 @@
 crumb :short_urls do
-  link t('extensions.shortener.name'), site_admin_short_urls_path
+  link t('breadcrumbs.short_urls'), site_admin_short_urls_path
 end
 
 crumb :short_urls_new do

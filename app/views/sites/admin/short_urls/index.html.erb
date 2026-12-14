@@ -14,11 +14,6 @@
             new_site_admin_short_url_path,
             class: "btn btn-success" %>
         <% end %>
-        <% if (ext = current_site.extensions.find_by(name: 'shortener')) && check_permission(Sites::Admin::ExtensionsController, [:edit]) %>
-          <%= link_to t(".extension_settings"),
-            edit_site_admin_extension_path(ext),
-            class: "btn btn-default" %>
-        <% end %>
       </div>
     </div>
   </div>

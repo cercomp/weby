@@ -36,7 +36,11 @@ pt-BR:
           updated: "URL curta atualizada com sucesso."
   short_urls:
     share:
+      button: "Compartilhar"
+      heading: "Compartilhar"
+      copy: "Copiar"
+      copied: "Copiado!"
+      generating: "Gerando link curto..."
       copy_short_link: "Copiar link curto"
       shorten_and_copy: "Encurtar link"
-      copied: "Link curto copiado!"
       error: "Não foi possível encurtar o link."

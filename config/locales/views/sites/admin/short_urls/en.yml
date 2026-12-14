@@ -36,7 +36,11 @@ en:
           updated: "Short URL updated successfully."
   short_urls:
     share:
+      button: "Share"
+      heading: "Share"
+      copy: "Copy"
+      copied: "Copied!"
+      generating: "Generating short link..."
       copy_short_link: "Copy short link"
       shorten_and_copy: "Shorten link"
-      copied: "Short link copied!"
       error: "Could not shorten link."

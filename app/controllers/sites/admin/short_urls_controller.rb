@@ -1,7 +1,6 @@
 class Sites::Admin::ShortUrlsController < ApplicationController
   before_action :require_user
   before_action :check_authorization
-  before_action :ensure_shortener_extension
   before_action :find_short_url, only: [:edit, :update, :destroy, :toggle]
 
   helper_method :sort_column
@@ -114,13 +113,6 @@ class Sites::Admin::ShortUrlsController < ApplicationController
   end
 
   private
-
-  def ensure_shortener_extension
-    return if current_site&.has_extension('shortener')
-
-    flash[:error] = t('extensions.shortener.disabled', default: 'A extensão Encurtador de URLs não está ativada neste site.')
-    redirect_to site_admin_extensions_path
-  end
 
   def find_short_url
     @short_url = current_site.short_urls.find(params[:id])

@@ -8,30 +8,17 @@ require 'active_support/core_ext/object/blank'
 require 'active_support/core_ext/string/inflections'
 require 'active_support/core_ext/numeric/time'
 require 'active_support/core_ext/time/calculations'
-require 'action_controller'
-require 'action_dispatch'
 
-require_relative '../../../lib/weby/extensions/shortener'
-require_relative '../../../lib/weby/extensions/gallery'
-
-RSpec.describe 'Weby Optional URL Shortener Extension' do
-  describe 'Extension registration, routes, permissions and menu' do
-    it 'defines Shortener and Gallery core extension metadata cleanly' do
-      expect(Shortener::VERSION).to eq('1.0.0')
-      expect(Shortener::POSITION).to eq(:last)
-      expect(Shortener::SETTINGS).to include(:from_core, :allow_external_urls)
-      expect(Gallery::SETTINGS).to include(:from_core, :photos_limit, :show_author)
+RSpec.describe 'Weby Native URL Shortener & YouTube-style Share Modal' do
+  describe 'Native routes, permissions and Admin menu (no extension required)' do
+    it 'does not require an installable shortener extension file' do
+      expect(File.exist?(File.expand_path('../../../lib/weby/extensions/shortener.rb', __dir__))).to be(false)
     end
 
-    it 'wires core extension settings dynamically in config/initializers/weby.rb' do
-      init_src = File.read(File.expand_path('../../../config/initializers/weby.rb', __dir__))
-      expect(init_src).to include('ext_mod.const_defined?(:SETTINGS)')
-    end
-
-    it 'declares /r/:code public redirect and /admin/shortener + /admin/short_urls routes' do
+    it 'declares /r/:code redirect, POST /r/shorten and /admin/short_urls routes' do
       routes_src = File.read(File.expand_path('../../../config/routes.rb', __dir__))
+      expect(routes_src).to include("post 'r/shorten', to: 'short_urls#shorten', as: :shorten_url")
       expect(routes_src).to include("get 'r/:code', to: 'short_urls#redirect', as: :short_url_redirect")
-      expect(routes_src).to include("get 'shortener', to: 'short_urls#index'")
       expect(routes_src).to include('resources :short_urls, except: [:show]')
       expect(routes_src).to include('post :quick_create')
     end
@@ -46,16 +33,15 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
       expect(short_urls_rights.dig('destroy', 'action')).to include('destroy_many')
     end
 
-    it 'adds icon and active path matcher for shortener in AdminMenuHelper' do
+    it 'includes URLs Curtas natively in AdminMenuHelper#content_menu_items' do
       helper_src = File.read(File.expand_path('../../../app/helpers/admin_menu_helper.rb', __dir__))
-      expect(helper_src).to include("when 'shortener'")
-      expect(helper_src).to include("shortener: 'link fw'")
+      expect(helper_src).to include('result[:short_urls]')
+      expect(helper_src).to include('site_admin_short_urls_path')
     end
   end
 
   describe 'ShortUrl URL normalization, validation and safety rules' do
     let(:model_class) do
-      # Load ShortUrl with a minimal ActiveModel-backed ApplicationRecord stub (no DB required)
       unless defined?(ApplicationRecord)
         stub_base = Class.new do
           include ActiveModel::Model
@@ -86,15 +72,7 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
       ShortUrl
     end
 
-    let(:site_without_external) do
-      ext = Struct.new(:name, :allow_external_urls).new('shortener', false)
-      Struct.new(:id, :domain, :extensions).new(1, 'ufg.br', [ext])
-    end
-
-    let(:site_with_external) do
-      ext = Struct.new(:name, :allow_external_urls).new('shortener', true)
-      Struct.new(:id, :domain, :extensions).new(2, 'ufg.br', [ext])
-    end
+    let(:site) { Struct.new(:id, :domain).new(1, 'ufg.br') }
 
     before do
       allow(Time).to receive(:current).and_return(Time.utc(2026, 12, 14, 17, 0, 0))
@@ -110,14 +88,15 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
       ).to eq('https://externo.org/docs')
     end
 
-    it 'accepts internal portal paths and institutional domain URLs' do
-      record = model_class.new(site: site_without_external, code: 'edital2026', target_url: '/n/123-edital', active: true)
+    it 'accepts internal portal paths and valid http(s) URLs' do
+      record = model_class.new(site: site, code: 'edital2026', target_url: '/n/123-edital', active: true)
       expect(record).to be_valid
       expect(record.short_path).to eq('/r/edital2026')
       expect(record.full_short_url('https://ufg.br/')).to eq('https://ufg.br/r/edital2026')
 
-      same_domain = model_class.new(site: site_without_external, code: 'pos2026', target_url: 'https://prpg.ufg.br/p/editais', active: true)
-      expect(same_domain).to be_valid
+      https_rec = model_class.new(site: site, code: 'pos2026', target_url: 'https://prpg.ufg.br/p/editais', active: true)
+      expect(https_rec).to be_valid
+      expect(https_rec.external_target?).to be(true)
     end
 
     it 'rejects dangerous schemes, protocol-relative URLs, CRLF, reserved codes and redirect loops' do
@@ -129,19 +108,9 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
         { code: 'admin', target_url: '/p/sobre' },
         { code: 'meu-loop', target_url: '/r/meu-loop' }
       ].each do |attrs|
-        rec = model_class.new(site: site_with_external, active: true, **attrs)
+        rec = model_class.new(site: site, active: true, **attrs)
         expect(rec).not_to be_valid, "Expected invalid for #{attrs.inspect}"
       end
-    end
-
-    it 'blocks external domains by default and allows them only when allow_external_urls is enabled' do
-      blocked = model_class.new(site: site_without_external, code: 'ext1', target_url: 'https://example.org/forms', active: true)
-      expect(blocked).not_to be_valid
-      expect(blocked.errors[:target_url]).not_to be_empty
-
-      allowed = model_class.new(site: site_with_external, code: 'ext2', target_url: 'https://example.org/forms', active: true)
-      expect(allowed).to be_valid
-      expect(allowed.external_target?).to be(true)
     end
 
     it 'evaluates available? and expired? accurately' do
@@ -157,7 +126,7 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
     end
   end
 
-  describe 'Sites::ShortUrlsController redirect behavior' do
+  describe 'Sites::ShortUrlsController redirect & public /r/shorten guardrails' do
     let(:controller_source) do
       File.read(File.expand_path('../../../app/controllers/sites/short_urls_controller.rb', __dir__))
     end
@@ -165,43 +134,76 @@ RSpec.describe 'Weby Optional URL Shortener Extension' do
       File.read(File.expand_path('../../../app/controllers/sites/admin/short_urls_controller.rb', __dir__))
     end
 
-    it 'checks shortener extension, skips bot click inflation, sets no-store and redirects with 302' do
-      expect(controller_source).to include("current_site.has_extension('shortener')")
+    let(:canonical_regex) do
+      %r{\A/(?:p|n|e|a)/[a-zA-Z0-9._~/%-]+\z|\A/(?:events|news|pages|albums)\z}
+    end
+
+    it 'works natively without checking any extension and enforces bot guard + no-store + 302' do
+      expect(controller_source).not_to include("has_extension('shortener')")
       expect(controller_source).to include('ShortUrl.find_active_by_code(current_site, params[:code])')
       expect(controller_source).to include('short_url.register_click!')
       expect(controller_source).to include("response.headers['Cache-Control'] = 'no-store'")
-      expect(controller_source).to include('redirect_to short_url.target_url, status: :found, allow_other_host: short_url.external_target?')
+      expect(controller_source).to include('def shorten')
+      expect(controller_source).to include('head :forbidden')
+      expect(controller_source).to include('ALLOWED_PUBLIC_PATH_REGEX')
     end
 
-    it 'protects admin controller with require_user, check_authorization, ensure_shortener_extension and SortSanitizer' do
+    it 'allows only canonical Weby public paths for automatic shortening (blocks external/admin/loop paths)' do
+      expect('/n/42-nova-noticia').to match(canonical_regex)
+      expect('/e/15-seminario-ufg').to match(canonical_regex)
+      expect('/p/institucional').to match(canonical_regex)
+      expect('/a/formatura-2026').to match(canonical_regex)
+      expect('/events').to match(canonical_regex)
+
+      expect('/admin/users').not_to match(canonical_regex)
+      expect('/r/abc123').not_to match(canonical_regex)
+      expect('https://evil.example/phish').not_to match(canonical_regex)
+      expect('//evil.example/p/1').not_to match(canonical_regex)
+    end
+
+    it 'protects admin controller with require_user, check_authorization and SortSanitizer (without extension lock)' do
       expect(admin_controller_source).to include('before_action :require_user')
       expect(admin_controller_source).to include('before_action :check_authorization')
-      expect(admin_controller_source).to include('before_action :ensure_shortener_extension')
+      expect(admin_controller_source).not_to include('ensure_shortener_extension')
       expect(admin_controller_source).to include('Weby::SortSanitizer.sanitize')
-      expect(admin_controller_source).to include('def quick_create')
     end
   end
 
-  describe 'Assets compilation and share integration' do
+  describe 'YouTube-style Share Modal assets, helper and high-contrast support' do
     it 'compiles app/assets/stylesheets/short_urls.scss cleanly with SassC' do
       scss = File.read(File.expand_path('../../../app/assets/stylesheets/short_urls.scss', __dir__))
       css = SassC::Engine.new(scss, syntax: :scss).render
-      expect(css).to include('.weby-short-url-btn')
-      expect(css).to include('.is-copied')
+      expect(css).to include('.weby-share-trigger')
+      expect(css).to include('.weby-share-dialog')
+      expect(css).to include('.weby-share-channels')
+      expect(css).to include('.weby-share-url-row')
+      expect(css).to include('.weby-share-copy-btn')
     end
 
-    it 'minifies app/assets/javascripts/short_urls.js cleanly with Terser' do
+    it 'minifies app/assets/javascripts/short_urls.js cleanly with Terser and supports all channels + auto-shorten' do
       js = File.read(File.expand_path('../../../app/assets/javascripts/short_urls.js', __dir__))
       minified = Terser.compile(js)
-      expect(minified).to include('copyShortUrl')
-      expect(minified).to include('quickShortenEndpoint')
+      expect(minified).to include('WebyShareSheet')
+      expect(minified).to include('api.whatsapp.com/send')
+      expect(minified).to include('t.me/share/url')
+      expect(minified).to include('facebook.com/sharer/sharer.php')
+      expect(minified).to include('twitter.com/intent/tweet')
+      expect(minified).to include('linkedin.com/sharing/share-offsite')
+      expect(minified).to include('/r/shorten')
     end
 
-    it 'integrates short URL sharing into SitesHelper#render_social_share' do
+    it 'renders the YouTube-style share trigger in SitesHelper#render_social_share' do
       helper_src = File.read(File.expand_path('../../../app/helpers/sites_helper.rb', __dir__))
-      expect(helper_src).to include('def short_url_for_current_request')
-      expect(helper_src).to include('def render_short_url_share_button')
-      expect(helper_src).to include('render_short_url_share_button(obj)')
+      expect(helper_src).to include('weby-share-trigger')
+      expect(helper_src).to include('weby_share_trigger: true')
+      expect(helper_src).to include('share_shorten_endpoint')
+      expect(helper_src).not_to include("has_extension('shortener')")
+    end
+
+    it 'wires the share trigger into Calendar event cards as well' do
+      cal_js = File.read(File.expand_path('../../../vendor/engines/calendar/app/assets/javascripts/calendar/events_calendar.js', __dir__))
+      expect(cal_js).to include('data-weby-share-trigger')
+      expect(cal_js).to include('data-share-shorten-endpoint="/r/shorten"')
     end
   end
 end
