@@ -1,4 +1,4 @@
-<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em 2026-12-14T15:23:00-03:00 a partir de 10 bugs (1 restrito omitido) -->
+<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em 2026-12-16T14:22:30-03:00 a partir de 11 bugs (1 restrito omitido) -->
 
 # Espelho de Rastreabilidade de Bugs (`_reversa_sdd/traceability/bugs.md`)
 
@@ -81,3 +81,11 @@
 ## `_reversa_sdd/infra-assets-e-pipeline/design.md#fluxo-principal`
 
 - `BUG-20261214-IJNV` (`resolved`/`fixed`, `P0`): Containers Docker sem limite de memoria (CONSTRAINT_NONE) e Puma 8 sem reciclagem de workers por RSS permitem OOM global na VM (`_reversa_bugs/infra-assets-e-pipeline/bugs/BUG-20261214-IJNV-docker-sem-limite-memoria-e-puma-sem-reciclagem-rss/`, adendo `_reversa_sdd/addenda/bug-BUG-20261214-IJNV-v001.md`)
+
+## `_reversa_sdd/extensoes-e-engines/eventos-banners-e-feedback/requirements.md#requisitos-funcionais`
+
+- `BUG-20261216-YWUQ` (`resolved`/`fixed`, `P2`): Erro Refused to get unsafe header Location em html-imports.js ao abrir /events (`_reversa_bugs/eventos/bugs/BUG-20261216-YWUQ-events-html-imports-unsafe-location-header/`, `spec-correta`)
+
+## `_reversa_sdd/extensoes-e-engines/eventos-banners-e-feedback/design.md#interface`
+
+- `BUG-20261216-YWUQ` (`resolved`/`fixed`, `P2`): Erro Refused to get unsafe header Location em html-imports.js ao abrir /events (`_reversa_bugs/eventos/bugs/BUG-20261216-YWUQ-events-html-imports-unsafe-location-header/`, `spec-correta`)
