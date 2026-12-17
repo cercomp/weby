@@ -55,6 +55,8 @@ pt-BR:
           deleted_at:           " Excluído em "
           name:                 " Nome "
           kind:                 " Tipo "
+        unshare:
+          unshared_event:       "Compartilhamento removido com sucesso"
       target_pages:
         date:                 " Data "
         event:                " Evento "

@@ -51,6 +51,8 @@ pt-BR:
 #--- Sites/Admin/Events ---#
           created_event:               " criou um evento "
           updated_event:               " atualizou um evento "
+          shared_event:                " compartilhou um evento "
+          unshared_event:              " removeu um evento compartilhado "
           destroyed_event:             " excluiu um evento "
           moved_event_to_recycle_bin:  " moveu um evento pra lixeira "
           restored_event:              " restaurou um evento "
