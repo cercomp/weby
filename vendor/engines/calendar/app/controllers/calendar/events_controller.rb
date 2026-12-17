@@ -109,14 +109,7 @@ module Calendar
         events = events.where(kind: params[:kind].to_s)
       end
 
-      tag_names = params[:tags].to_s.split(',').map(&:strip).reject(&:blank?)
-      if tag_names.any?
-        tagged_event_ids = Calendar::Event.tagged_with(tag_names, any: true).pluck(:id)
-        tagged_event_site_ids = current_site.event_sites.tagged_with(tag_names, any: true).pluck(:calendar_event_id)
-        matching_ids = (tagged_event_ids + tagged_event_site_ids).uniq
-        events = matching_ids.any? ? events.where(id: matching_ids) : events.none
-      end
-
+      events = apply_tags_filter(events)
       events
     end
 
@@ -132,7 +125,12 @@ module Calendar
     end
 
     def get_events(additional_params = {})
-      events = base_events_relation.order(
+      events = base_events_relation
+      events = apply_date_range_filter(events)
+      events = events.upcoming if params[:upcoming].present?
+      events = events.previous if params[:previous].present?
+
+      events = events.order(
         Weby::SortSanitizer.sanitize(
           sort_column,
           sort_direction,
@@ -147,6 +145,42 @@ module Calendar
       end
 
       events
+    end
+
+    def apply_date_range_filter(events)
+      range_start = parse_filter_time(params[:start], end_of_day: false)
+      range_end = parse_filter_time(params[:end], end_of_day: true)
+
+      if range_start && range_end
+        if range_end < range_start
+          range_start, range_end = range_end.beginning_of_day, range_start.end_of_day
+        end
+        events.where(
+          'calendar_events.begin_at <= :range_end AND COALESCE(calendar_events.end_at, calendar_events.begin_at) >= :range_start',
+          range_start: range_start,
+          range_end: range_end
+        )
+      elsif range_start
+        events.where(
+          'COALESCE(calendar_events.end_at, calendar_events.begin_at) >= :range_start',
+          range_start: range_start
+        )
+      elsif range_end
+        events.where('calendar_events.begin_at <= :range_end', range_end: range_end)
+      else
+        events
+      end
+    end
+
+    def apply_tags_filter(events)
+      tag_names = params[:tags].to_s.split(',').map(&:strip).reject(&:blank?)
+      return events if tag_names.empty?
+
+      tagged_event_ids = Calendar::Event.tagged_with(tag_names, any: true).pluck(:id)
+      tagged_event_site_ids = current_site.event_sites.tagged_with(tag_names, any: true).pluck(:calendar_event_id)
+      matching_ids = (tagged_event_ids + tagged_event_site_ids).uniq
+
+      matching_ids.any? ? events.where(id: matching_ids) : events.none
     end
 
     def parse_calendar_range(raw_start, raw_end)
@@ -174,17 +208,33 @@ module Calendar
       [start_date, end_date]
     end
 
+    def parse_filter_time(raw_value, end_of_day: false)
+      date = parse_date_param(raw_value)
+      return nil unless date
+
+      zone = Time.zone || Time
+      parsed = zone.local(date.year, date.month, date.day)
+      end_of_day ? parsed.end_of_day : parsed.beginning_of_day
+    rescue ArgumentError, TypeError
+      nil
+    end
+
     def parse_date_param(value)
       return nil if value.blank?
 
-      Date.iso8601(value.to_s.strip[0, 10])
-    rescue ArgumentError
-      begin
-        parsed = Time.zone ? Time.zone.parse(value.to_s) : Time.parse(value.to_s)
+      str = value.to_s.strip
+      if str.match?(/\A\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\z/)
+        year, month, day = str.split(/[-\/]/).map(&:to_i)
+        Date.new(year, month, day)
+      elsif str.match?(/\A\d{2}\/\d{2}\/\d{4}\z/)
+        day, month, year = str.split('/').map(&:to_i)
+        Date.new(year, month, day)
+      else
+        parsed = Time.zone ? Time.zone.parse(str) : Time.parse(str)
         parsed&.to_date
-      rescue ArgumentError, TypeError
-        nil
       end
+    rescue ArgumentError, TypeError
+      nil
     end
 
     def sort_column
