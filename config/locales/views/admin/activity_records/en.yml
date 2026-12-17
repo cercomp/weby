@@ -61,6 +61,8 @@ en:
 #--- Sites/Admin/Events ---#
         created_event:               " creatd an event "
         updated_event:               " updatd an event "
+        shared_event:                " shared an event "
+        unshared_event:              " unshared an event "
         destroyed_event:             " deleted an event "
         moved_event_to_recycle_bin:  " moved an event to trash "
         restored_event:              " restored an event "

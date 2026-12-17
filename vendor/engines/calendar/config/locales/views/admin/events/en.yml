@@ -63,6 +63,8 @@ en:
           deleted_at:           " Deleted at "
           name:                 " Name "
           kind:                 " Type "
+        unshare:
+          unshared_event:       "Shared event removed successfully"
       target_pages:
         date:                 " Date "
         event:                " Event "

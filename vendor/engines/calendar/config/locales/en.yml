@@ -3,3 +3,23 @@ en:
     calendar:
       name:            "Events"
   moved_event_to_recycle_bin: "Event moved to recycle bin"
+  calendar:
+    events:
+      site_share_event:
+        choose_site_to_share: "Choose site to share"
+        no_sites_available: "No sites available for sharing"
+        cannot_share_shared_event: "This event cannot be shared again"
+        share: "Share"
+        close: "Close"
+    admin:
+      events:
+        share:
+          successfully_shared: "Event shared successfully"
+          cannot_share_shared_event: "Cannot share an event that is already shared"
+          share_failed: "Could not share the event"
+        show:
+          redirected_to_parent: "You were redirected to the original event"
+        edit:
+          redirected_to_parent: "You were redirected to the original event"
+        update:
+          redirected_to_parent: "You were redirected to the original event"
