@@ -35,6 +35,7 @@ pt-BR:
           covers:               " Capas "
           none_cover:           " Nenhuma Capa "
           new_news:             " Nova Notícia "
+          filter_category_placeholder: " Filtrar por categoria "
           created_at:           " Criado em "
           title:                " Título "
           user:                 " Autor "

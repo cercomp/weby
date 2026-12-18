@@ -34,6 +34,7 @@ en:
           covers:               " Covers "
           none_cover:           " None Cover "
           new_news:             " New News "
+          filter_category_placeholder: " Filter by category "
           created_at:           " Created at "
           title:                " Title "
           user:                 " Author "
