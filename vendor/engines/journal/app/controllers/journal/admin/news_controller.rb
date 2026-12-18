@@ -137,9 +137,24 @@ end
 
     private :get_news
 
-    # Essa action não chama o get_news pois não faz paginação
     def fronts
-      @newslist = current_site.news_sites.available_fronts.order('position desc')
+      base_fronts = current_site.news_sites
+        .available_fronts
+        .joins(news: :site)
+        .where(sites: { status: 'active' }, journal_news: { deleted_at: nil })
+
+      @front_categories = base_fronts.uniq_category_counts.map(&:name) unless request.xhr?
+
+      selected_categories = Array(params[:categories]).map { |c| c.to_s.strip }.reject(&:blank?)
+
+      fronts_scope = base_fronts.includes(:categories, news: [:user, :site, { i18ns: :locale }])
+      fronts_scope = fronts_scope.tagged_with(selected_categories, on: :categories, any: true) if selected_categories.any?
+      fronts_scope = fronts_scope.with_search(params[:search], 1) if params[:search].present?
+
+      @newslist = fronts_scope
+        .order(position: :desc, id: :desc)
+        .page(params[:page])
+        .per(params[:per_page].presence || per_page_default)
     end
 
     def show

@@ -1,119 +1,44 @@
 <% title ".news" %>
 <% breadcrumb :news_fronts %>
-<div class="row" style="margin-bottom: 15px">
-  <div class="col-xs-12 col-md-6 form-group">
-    <%= select_tag "filter-category",
-       options_for_select(current_site.news_sites.uniq_category_counts.map{|c| [c.name, c.name.parameterize] }),
-      include_blank: false,
-      class: 'form-control select2 input-xlarge',
-      multiple: true %>
+<%= form_tag fronts_admin_news_index_path, method: :get, autocapitalize: "off", class: 'search', id: 'fronts-filter-form' do %>
+  <%= hidden_field_tag :per_page, params[:per_page] %>
+  <div class="row">
+    <div class="col-xs-12 col-sm-6 col-md-5 form-group">
+      <%= search_input params[:search] %>
+    </div>
+    <div class="col-xs-12 col-sm-6 col-md-7 form-group">
+      <%= select_tag "categories[]",
+         options_for_select(@front_categories || [], params[:categories]),
+        id: "filter-category",
+        include_blank: false,
+        class: 'form-control select2 input-xlarge',
+        multiple: true,
+        data: { placeholder: t('.filter_category_placeholder', default: 'Filtrar por categoria') } %>
+    </div>
   </div>
-  <div class="col-xs-12 col-md-6 text-right btn-group-responsive">
-    <% with_permission(action: :new) do %>
-      <%= link_to t(".new_news"),
-        new_admin_news_path,
-        class: "btn btn-success" %>
-    <% end %>
-    <% with_permission(action: :index) do %>
-      <%= link_to t(".news"), admin_news_index_path, class: 'btn btn-default' %>
-    <% end %>
-    <% with_permission(action: [:recover, :purge]) do %>
-      <%= link_to t("recycle_bin"), recycle_bin_admin_news_index_path, class: "btn btn-default" %>
-    <% end %>
-    <% with_permission(controller: Sites::Admin::ExtensionsController, action: [:edit]) do %>
-      <%= link_to icon('cog'), edit_site_admin_extension_path(current_site.extensions.find_by(name: 'journal')), class: "btn btn-default", title: t('.settings') %>
-    <% end %>
-  </div>
-</div>
-
-<% if @newslist.empty? %>
-  <div class="alert alert-warning">
-    <%= t(".none_cover") %>
-  </div>
-<% else %>
-  <div class="table-responsive">
-    <table  class="table table-striped align-middle" id="list" data-sort-url="<%= sort_admin_news_index_path %>">
-      <thead>
-        <% with_permission(action: :sort) do %>
-          <th class="grab-header"></th>
-        <% end %>
-        <th class="center sel-all"><%= check_box_tag :select_all, 1, false %></th>
-        <th><%= t(".title") %></th>
-        <th class="hidden-xs hidden-sm" width="12%"><%= t(".user") %></th>
-        <th class="hidden-xs hidden-sm" width="13%"><%= t(".category") %></th>
-        <th class="hidden-xs" width="13%"><%= t(".created_at") %></th>
-        <% with_permission(action: :edit) do %>
-          <th width="5%" class="text-center"><%= t(".cover") %></th>
-          <th width="5%" class="text-center"><%= t(".status") %></th>
-        <% end %>
-        <th width="5%" class="center hidden-xs hidden-sm"><%= t(".views") %></th>
-        <th class="actions text-right"><%#= t(".action") %></th>
-      </thead>
-      <tbody>
-        <% @newslist.each do |news_site| %>
-          <% if news_site.news %>
-            <% news = news_site.news %>
-            <% next if !news.site&.active? %>
-              <tr id="sort_news_<%= news.id %>" class="sort_news <%= 'deactivated' unless news.published? %> <%= news_site.category_list.map{|categ| categ.parameterize }.join(' ') %>">
-                <% with_permission(action: :sort) do %>
-                  <td class="grab-cell"><%= link_to image_tag('drag.png'), '#', class: 'handle', title: t('.move') %></td>
-                <% end %>
-                <td class="center sel-item"><%= check_box_tag :select_item, news_site.id, false %></td>
-                <td>
-                  <% if news.site_id == current_site.id %>
-                    <% if check_permission(Journal::Admin::NewsController, [:edit]) %>
-                      <%= link_to "#{news.title} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_admin_news_path(news) %>
-                    <% else %>
-                      <%= link_to news.title, news_path(news), target: :_blank %>
-                    <% end %>
-                  <% else %>
-                    <%= icon('retweet') %>
-                    <%= link_to news.title, news_url(news, subdomain: news.site), target: :_blank %>
-                  <% end %>
-                  <div class="visible-xs-block visible-sm-block table-meta-sub">
-                    <span><i class="fa fa-user"></i> <%= news.user.first_name %></span>
-                    <span class="meta-divider">•</span>
-                    <span><i class="fa fa-calendar"></i> <%= l(news.created_at, format: :short) %></span>
-                    <% if news_site.categories.present? %>
-                      <span class="meta-divider">•</span>
-                      <span><%= categories_links(news_site.categories) %></span>
-                    <% end %>
-                  </div>
-                </td>
-                <td class="hidden-xs hidden-sm"><%= news.user.first_name %></td>
-                <td class="hidden-xs hidden-sm"><%= categories_links(news_site.categories) %></td>
-                <td class="hidden-xs"><%= l(news.created_at, :format => :short) %></td>
-                <% with_permission(action: :edit) do %>
-                  <td class="publish" style="text-align:center;">
-                    <%= front_status(news_site) %></td>
-                  <td class="publish" style="text-align:center;">
-                    <%= news_status(news) %></td>
-                <% end %>
-                <td class="hidden-xs hidden-sm" style="text-align:center;"><%= news.view_count %></td>
-                <td class="actions text-right">
-                  <%= render_dropdown_menu do %>
-                    <%= link_to icon('eye-open', text: t('show')), news_url(news, subdomain: news.site), target: :_blank %>
-                    <% with_permission(action: :unshare) do %>
-                      <%= link_to icon('trash', text: t('destroy')), unshare_admin_news_url(news.id), method: :put, data: { confirm: t('are_you_sure_unshare_item', item: news.title) } if news.site_id != current_site.id %>
-                    <% end %>
-                    <% if news.site_id == current_site.id && check_permission(Journal::Admin::NewsController, [:new]) %>
-                      <%= link_to fa_icon('files-o', text: t('copy')), new_admin_news_path(copy_from: news_site.id) %>
-                    <% end %>
-                    <%= make_menu(news, :except => "show", :with_text => true) %>
-                  <% end %>
-                </td>
-              </tr>
-          <% end %>
-        <% end %>
-      </tbody>
-    </table>
-    <%= render_bulk_actions do %>
-      <% with_permission(action: :destroy_many) do %>
-        <%= link_to icon('trash', text: t('destroy')), destroy_many_admin_news_index_path, class: 'btn btn-sm btn-default destroy-many', method: :delete, data: {confirm: t('are_you_sure_del_many')} %>
+  <div class="row" style="margin-top: 5px; margin-bottom: 15px;">
+    <div class="col-xs-12 text-right btn-group-responsive">
+      <% with_permission(action: :new) do %>
+        <%= link_to t(".new_news"),
+          new_admin_news_path,
+          class: "btn btn-success" %>
       <% end %>
-    <% end %>
+      <% with_permission(action: :index) do %>
+        <%= link_to t(".news"), admin_news_index_path, class: 'btn btn-default' %>
+      <% end %>
+      <% with_permission(action: [:recover, :purge]) do %>
+        <%= link_to t("recycle_bin"), recycle_bin_admin_news_index_path, class: "btn btn-default" %>
+      <% end %>
+      <% with_permission(controller: Sites::Admin::ExtensionsController, action: [:edit]) do %>
+        <%= link_to icon('cog'), edit_site_admin_extension_path(current_site.extensions.find_by(name: 'journal')), class: "btn btn-default", title: t('.settings') %>
+      <% end %>
+    </div>
   </div>
 <% end %>
+
+<div id="fronts">
+  <%= render partial: "fronts_list" %>
+</div>
 
 <% content_for :stylesheets, stylesheet_link_tag("sortable") %>
 <% content_for :javascripts, javascript_include_tag("init/sortable") %>
