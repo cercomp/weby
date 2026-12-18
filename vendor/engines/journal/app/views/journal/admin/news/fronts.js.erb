@@ -1,0 +1,5 @@
+$('#fronts').html('<%= escape_javascript(render(partial: "fronts_list")) %>');
+$('#fronts-filter-form input[name="per_page"]').val('<%= escape_javascript(params[:per_page].to_s) %>');
+if (typeof window.initFrontsList === 'function') {
+  window.initFrontsList();
+}

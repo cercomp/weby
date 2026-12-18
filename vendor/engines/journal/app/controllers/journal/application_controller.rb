@@ -8,26 +8,35 @@ module Journal
 #      .order("#{order_by} #{direction}").page(page_param).per(quant)
 
       @ch_pos = Journal::NewsSite.where(site_id: current_site.id).front.where(journal_news_id: params[:id_moved]).first
+      return head(:ok) unless @ch_pos
+
+      ch_position = @ch_pos.position.to_i
       increment = 1
       # In case it was moved to the end of the list or the end of a page (when paginated)
-      if (params[:id_after] == '0')
+      if params[:id_after].to_s == '0'
         @before = Journal::NewsSite.where(site_id: current_site.id).where(journal_news_id: params[:id_before]).first
-        condition = "position < #{@ch_pos.position} AND position >= #{@before.position}"
-        new_pos = @before.position
+        return head(:ok) unless @before
+
+        before_position = @before.position.to_i
+        range_scope = Journal::NewsSite.where(site_id: current_site.id).front.where('position < ? AND position >= ?', ch_position, before_position)
+        new_pos = before_position
       else
         @after = Journal::NewsSite.where(site_id: current_site.id).where(journal_news_id: params[:id_after]).first
+        return head(:ok) unless @after
+
+        after_position = @after.position.to_i
         # In case it was moved from top to bottom
-        if @ch_pos.position > @after.position
-          condition = "position < #{@ch_pos.position} AND position > #{@after.position}"
-          new_pos = @after.position + 1
+        if ch_position > after_position
+          range_scope = Journal::NewsSite.where(site_id: current_site.id).front.where('position < ? AND position > ?', ch_position, after_position)
+          new_pos = after_position + 1
           # In case it was moved from bottom to top
         else
           increment = -1
-          condition = "position > #{@ch_pos.position} AND position <= #{@after.position}"
-          new_pos = @after.position
+          range_scope = Journal::NewsSite.where(site_id: current_site.id).front.where('position > ? AND position <= ?', ch_position, after_position)
+          new_pos = after_position
         end
       end
-      Journal::NewsSite.where(site_id: current_site.id).front.where(condition).update_all("position = position + (#{increment})")
+      range_scope.update_all("position = position + (#{increment})")
       @ch_pos.update_attribute(:position, new_pos)
       head :ok
     end
