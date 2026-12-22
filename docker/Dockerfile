@@ -39,14 +39,17 @@ ENV CI_COMMIT_SHORT_SHA $CI_COMMIT_SHORT_SHA
 ENV RAILS_ENV $RAILS_ENV
 ENV SECRET_KEY_BASE $SECRET_KEY_BASE
 
+# Create dedicated non-root system user/group (UID/GID 10001)
+RUN groupadd --system --gid 10001 weby && \
+    useradd --system --uid 10001 --gid weby --create-home --home-dir /home/weby --shell /usr/sbin/nologin weby
+
 COPY . /opt/weby
 WORKDIR /opt/weby
 
-# Files to logs and tmp
-RUN mkdir -p tmp log
-RUN touch log/error.log
-RUN touch log/production.log
-RUN ln -sf /dev/stderr log/error.log
+# Files to logs, tmp and SSL directory (only runtime dirs are writable by weby)
+RUN mkdir -p tmp/cache tmp/pids tmp/sockets log /etc/weby/ssl && \
+    touch log/error.log log/production.log && \
+    ln -sf /dev/stderr log/error.log
 
 # Copy installed gems from first stage
 COPY --from=base /usr/local/bundle/ /usr/local/bundle/
@@ -57,8 +60,12 @@ ENV PATH=/opt/weby/bin:$PATH
 # Precompile Bootsnap cache into the image for faster container startup
 RUN bundle exec bootsnap precompile --gemfile app/ lib/
 
-RUN chmod +x /opt/weby/docker/entrypoint.sh
+RUN chmod +x /opt/weby/docker/entrypoint.sh && \
+    chown -R weby:weby /opt/weby/tmp /opt/weby/log /etc/weby/ssl /home/weby
 
 EXPOSE 3000
+
+# Run as non-root: prevents runtime writes to config/initializers, app/, lib/, etc.
+USER 10001:10001
 
 CMD ["/opt/weby/docker/entrypoint.sh", "bundle", "exec", "puma", "-C", "config/puma.rb"]
