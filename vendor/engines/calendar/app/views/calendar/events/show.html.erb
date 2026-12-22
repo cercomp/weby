@@ -1,15 +1,17 @@
+<% content_for :stylesheets, stylesheet_link_tag("calendar/events_calendar") %>
 <% add_meta_tags @event %>
+<% share_pos = social_share_position_for(:event) %>
 <% content_for :social_code, render_social_share(:event, @event) %>
 
 <article class="event-show">
   <%= weby_file_view(@event.image, :l, '128', nil) %>
-  <%= yield :social_code if current_site.event_social_share_pos == 'top' %>
+  <%= yield :social_code if share_pos == 'top' %>
   <header>
     <% if (defined?(as_component) ? as_component[:show_title] : true) %>
       <%= content_tag :h1, @event.name, class: translate_class(@event) %>
     <% end %>
   </header>
-  <%= yield :social_code if current_site.event_social_share_pos == 'middle' %>
+  <%= yield :social_code if share_pos == 'middle' %>
 
   <%= content_tag :div, class: 'event' do %>
     <h3><%= t(".event") %></h3>
@@ -22,6 +24,21 @@
       <%= label(:event, :event_period, t(@event.same_date? ? '.event_date' : '.period_event'), style: 'display: inline-block;') %>:
       <span class="event-dates"><%= period_dates(@event, true, true) %></span>
     </p>
+    <% if (gcal_url = google_calendar_event_url(@event)).present? %>
+      <p class="event-google-calendar">
+        <%= link_to gcal_url, class: 'weby-google-calendar-btn', target: '_blank', rel: 'noopener noreferrer' do %>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <line x1="12" y1="14" x2="12" y2="18"/>
+            <line x1="10" y1="16" x2="14" y2="16"/>
+          </svg>
+          <span><%= t(".add_google_calendar") %></span>
+        <% end %>
+      </p>
+    <% end %>
     <!--<%= content_tag_if @event.kind?, :p, class: 'event-type' do %>
       <%= label(:event, :kind, style: 'display: inline-block;') %>:
       <%= t("calendar.admin.events.form.#{@event.kind}") %>
@@ -56,7 +73,7 @@
       </tbody>
     </table>
   <% end %>
-  <%= yield :social_code if current_site.event_social_share_pos == 'bottom' %>
+  <%= yield :social_code if share_pos == 'bottom' %>
   <div style="margin-top: 8px;" class="actions">
   <%= link_to(weby_icon('edit', t("edit")), edit_admin_event_path(@event)) if check_permission(Calendar::Admin::EventsController, [:edit]) %>
   <%= link_to weby_icon('share', t(".share")), "#", data: {toggle: "modal", target: "#shareEventModal"} if check_permission(Calendar::Admin::EventsController, [:share]) %>

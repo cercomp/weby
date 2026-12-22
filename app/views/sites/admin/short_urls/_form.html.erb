@@ -1,0 +1,32 @@
+<%= simple_form_for [:site_admin, @short_url], html: { class: 'form-horizontal' } do |f| %>
+  <%= f.show_errors %>
+
+  <%= f.input :target_url,
+              as: :string,
+              input_html: { placeholder: '/e/meu-evento ou https://...' },
+              hint: t('.target_url_hint') %>
+
+  <%= f.input :code,
+              as: :string,
+              input_html: { placeholder: 'inscricoes-2026' },
+              hint: t('.code_hint') %>
+
+  <%= f.input :title,
+              as: :string,
+              hint: t('.title_hint') %>
+
+  <%= f.input :expires_at,
+              as: :string,
+              input_html: {
+                type: 'datetime-local',
+                value: @short_url.expires_at ? @short_url.expires_at.strftime('%Y-%m-%dT%H:%M') : ''
+              },
+              hint: t('.expires_at_hint') %>
+
+  <%= f.input :active, wrapper: :checkbox, as: :boolean %>
+
+  <div class="form-actions">
+    <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>
+    <%= link_to t("back"), site_admin_short_urls_path, class: "btn btn-default" %>
+  </div>
+<% end %>

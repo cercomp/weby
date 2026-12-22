@@ -34,6 +34,7 @@ class Site < ApplicationRecord
   has_many :skins, dependent: :destroy
   has_many :albums
   has_many :album_tags
+  has_many :short_urls, dependent: :destroy
   #has_many :components, through: :skins
   has_many :styles, through: :skins
   has_many :follower_styles, through: :styles, source: :styles

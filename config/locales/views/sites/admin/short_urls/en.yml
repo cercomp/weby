@@ -1,0 +1,46 @@
+en:
+  sites:
+    admin:
+      short_urls:
+        index:
+          short_urls: "URL Shortener"
+          new_short_url: "New Short URL"
+          none_short_url: "No short URLs created yet."
+          extension_settings: "Settings"
+        list:
+          short_link: "Short link"
+          target_url: "Target"
+          clicks: "Clicks"
+          status: "Status"
+          active: "Active"
+          inactive: "Inactive"
+          expired: "Expired"
+          copy: "Copy"
+          copied: "Copied!"
+          open: "Open"
+          expires_at: "Expires at"
+          no_expiration: "Never"
+          confirm_destroy: "Are you sure you want to delete this short URL?"
+        form:
+          code_hint: "Optional. Leave blank to auto-generate a short code (e.g., /r/aB3x9K)."
+          target_url_hint: "Paste any portal link (e.g., /e/my-event, /n/news, /p/page or full URL)."
+          title_hint: "Optional. Helps identify this link in the dashboard."
+          expires_at_hint: "Optional. After this date the short link will stop redirecting."
+        new:
+          short_urls: "New Short URL"
+        edit:
+          short_urls: "Edit Short URL"
+        create:
+          created: "Short URL created successfully."
+        update:
+          updated: "Short URL updated successfully."
+  short_urls:
+    share:
+      button: "Share"
+      heading: "Share"
+      copy: "Copy"
+      copied: "Copied!"
+      generating: "Generating short link..."
+      copy_short_link: "Copy short link"
+      shorten_and_copy: "Shorten link"
+      error: "Could not shorten link."

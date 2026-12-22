@@ -2,6 +2,9 @@ module Calendar
   class EventsController < Calendar::ApplicationController
     layout :choose_layout
 
+    MAX_CALENDAR_RANGE_DAYS = 93
+    MAX_CALENDAR_EVENTS = 500
+
     helper_method :sort_column
     before_action :check_current_site
     before_action :find_event, only: :show
@@ -12,7 +15,19 @@ module Calendar
       desc_default_direction
 
       respond_to do |format|
-        format.html
+        format.html do
+          @initial_filters = {
+            month: params[:month].to_s.strip,
+            day: params[:day].to_s.strip,
+            start: params[:start].to_s.strip,
+            end: params[:end].to_s.strip,
+            search: params[:search].to_s.strip,
+            kind: Calendar::Event::EVENT_TYPES.include?(params[:kind].to_s) ? params[:kind].to_s : '',
+            tags: params[:tags].to_s.strip,
+            view: %w[calendar list].include?(params[:view].to_s) ? params[:view].to_s : 'calendar'
+          }
+          @available_kinds = Calendar::Event::EVENT_TYPES
+        end
         format.js { @events = get_events }
         format.rss do
           @events = get_events
@@ -30,8 +45,15 @@ module Calendar
     end
 
     def calendar
-      @events = get_events(fetch_all: true)
-      render json: Calendar::Event.as_fullcalendar_json(@events).to_json
+      range_start, range_end = parse_calendar_range(params[:start], params[:end])
+      @events = get_calendar_events(range_start, range_end)
+
+      render json: Calendar::Event.as_fullcalendar_json(
+        @events,
+        false,
+        base_url: request.base_url,
+        site: current_site
+      ).to_json
     end
 
     def show
@@ -74,16 +96,37 @@ module Calendar
       end
     end
 
-    def get_events(additional_params = {})
+    def base_events_relation
       shared_event_ids = current_site.event_sites.pluck(:calendar_event_id)
 
       events = scoped_site_events(shared_event_ids)
-        .includes(:user, :site, i18ns: :locale)
+        .includes(:user, :site, :categories, { event_sites: :categories }, i18ns: :locale)
         .where(sites: { status: 'active' })
 
       events = events.with_search(params[:search], 1) if params[:search].present?
-      events = apply_date_range_filter(events)
+
+      if params[:kind].present? && Calendar::Event::EVENT_TYPES.include?(params[:kind].to_s)
+        events = events.where(kind: params[:kind].to_s)
+      end
+
       events = apply_tags_filter(events)
+      events
+    end
+
+    def get_calendar_events(range_start, range_end)
+      base_events_relation
+        .where(
+          'calendar_events.begin_at <= :range_end AND COALESCE(calendar_events.end_at, calendar_events.begin_at) >= :range_start',
+          range_start: range_start.beginning_of_day,
+          range_end: range_end.end_of_day
+        )
+        .order('calendar_events.begin_at ASC, calendar_events.id ASC')
+        .limit(MAX_CALENDAR_EVENTS)
+    end
+
+    def get_events(additional_params = {})
+      events = base_events_relation
+      events = apply_date_range_filter(events)
       events = events.upcoming if params[:upcoming].present?
       events = events.previous if params[:previous].present?
 
@@ -140,25 +183,56 @@ module Calendar
       matching_ids.any? ? events.where(id: matching_ids) : events.none
     end
 
-    def parse_filter_time(raw_value, end_of_day: false)
-      return nil if raw_value.blank?
+    def parse_calendar_range(raw_start, raw_end)
+      today = Time.zone ? Time.zone.today : Date.today
+      start_date = parse_date_param(raw_start)
+      end_date = parse_date_param(raw_end)
 
-      str = raw_value.to_s.strip
-      zone = Time.zone || Time
-
-      parsed = if str.match?(/\A\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\z/)
-        year, month, day = str.split(/[-\/]/).map(&:to_i)
-        zone.local(year, month, day)
-      elsif str.match?(/\A\d{2}\/\d{2}\/\d{4}\z/)
-        day, month, year = str.split('/').map(&:to_i)
-        zone.local(year, month, day)
-      else
-        Time.zone ? Time.zone.parse(str) : Time.parse(str)
+      if start_date.nil? && end_date.nil?
+        start_date = today.beginning_of_month
+        end_date = today.end_of_month
+      elsif start_date && end_date.nil?
+        end_date = start_date.end_of_month
+      elsif start_date.nil? && end_date
+        start_date = end_date.beginning_of_month
       end
 
-      return nil unless parsed
+      if end_date < start_date
+        end_date = start_date.end_of_month
+      end
 
+      if (end_date - start_date).to_i > MAX_CALENDAR_RANGE_DAYS
+        end_date = start_date + MAX_CALENDAR_RANGE_DAYS
+      end
+
+      [start_date, end_date]
+    end
+
+    def parse_filter_time(raw_value, end_of_day: false)
+      date = parse_date_param(raw_value)
+      return nil unless date
+
+      zone = Time.zone || Time
+      parsed = zone.local(date.year, date.month, date.day)
       end_of_day ? parsed.end_of_day : parsed.beginning_of_day
+    rescue ArgumentError, TypeError
+      nil
+    end
+
+    def parse_date_param(value)
+      return nil if value.blank?
+
+      str = value.to_s.strip
+      if str.match?(/\A\d{4}[-\/]\d{1,2}[-\/]\d{1,2}\z/)
+        year, month, day = str.split(/[-\/]/).map(&:to_i)
+        Date.new(year, month, day)
+      elsif str.match?(/\A\d{2}\/\d{2}\/\d{4}\z/)
+        day, month, year = str.split('/').map(&:to_i)
+        Date.new(year, month, day)
+      else
+        parsed = Time.zone ? Time.zone.parse(str) : Time.parse(str)
+        parsed&.to_date
+      end
     rescue ArgumentError, TypeError
       nil
     end

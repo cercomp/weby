@@ -160,8 +160,19 @@ Rails.application.routes.draw do
           delete :destroy_many
         end
       end
+      resources :short_urls, except: [:show] do
+        member do
+          put :toggle
+        end
+        collection do
+          delete :destroy_many
+          post :quick_create
+        end
+      end
     end
     namespace :site, module: 'sites', path: '' do
+      post 'r/shorten', to: 'short_urls#shorten', as: :shorten_url
+      get 'r/:code', to: 'short_urls#redirect', as: :short_url_redirect
       resources :albums, path: 'a', only: [:show], concerns: :slug_check do
         resources :album_photos, only: [:show] do
           member do

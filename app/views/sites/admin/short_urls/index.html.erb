@@ -1,0 +1,30 @@
+<% content_for :javascripts, javascript_include_tag('short_urls') %>
+<% title ".short_urls" %>
+<% breadcrumb params[:search].present? ? :short_urls_search : :short_urls, params[:search] %>
+
+<%= form_tag site_admin_short_urls_path, method: 'get', autocapitalize: "off", class: 'search' do %>
+  <div class="row">
+    <div class="col-md-6">
+      <%= search_input params[:search] %>
+    </div>
+    <div class="col-md-6">
+      <div class="pull-right">
+        <% with_permission(action: :new) do %>
+          <%= link_to t(".new_short_url"),
+            new_site_admin_short_url_path,
+            class: "btn btn-success" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<% if @short_urls.empty? %>
+  <div class="alert alert-warning" style="margin-top: 15px;">
+    <%= t(".none_short_url") %>
+  </div>
+<% else %>
+  <div id="short_urls_list">
+    <%= render partial: "list" %>
+  </div>
+<% end %>

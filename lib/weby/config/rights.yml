@@ -120,6 +120,27 @@ rights:
         en: Create Album Photo
         pt-BR: Enviar Fotos do Álbum
       action: new create
+  short_urls:
+    index:
+      name:
+        en: List Short URLs
+        pt-BR: Listar URLs Curtas
+      action: index
+    new:
+      name:
+        en: Create Short URL
+        pt-BR: Criar URL Curta
+      action: new create quick_create
+    edit:
+      name:
+        en: Edit Short URL
+        pt-BR: Editar URL Curta
+      action: edit update toggle
+    destroy:
+      name:
+        en: Destroy Short URL
+        pt-BR: Excluir URL Curta
+      action: destroy destroy_many
   menus:
     index:
       name:

@@ -1,0 +1,86 @@
+<div class="pull-left"><%= info_page @short_urls %></div>
+<div class="pull-right"><%= paginate @short_urls, remote: true %></div>
+<div class="clearfix"></div>
+
+<table class="table table-striped table-condensed align-middle">
+  <thead>
+    <tr>
+      <th><%= sortable 'short_urls.code', t('.short_link') %></th>
+      <th><%= sortable 'short_urls.title', t('.target_url') %></th>
+      <th class="text-center"><%= sortable 'short_urls.clicks_count', t('.clicks') %></th>
+      <th class="text-center"><%= sortable 'short_urls.active', t('.status') %></th>
+      <th><%= sortable 'short_urls.expires_at', t('.expires_at') %></th>
+      <th class="text-right"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @short_urls.each do |short_url| %>
+      <% full_url = short_url.full_short_url(request.base_url) %>
+      <tr>
+        <td>
+          <code><%= short_url.short_path %></code>
+          <div style="margin-top: 4px;">
+            <button
+              type="button"
+              class="btn btn-xs btn-default"
+              data-copy-short-url="<%= full_url %>"
+              data-copied-label="<%= t('.copied') %>"
+              data-default-label="<%= t('.copy') %>"
+            >
+              <%= fa_icon('copy', text: t('.copy')) %>
+            </button>
+            <%= link_to fa_icon('external-link', text: t('.open')),
+              full_url,
+              class: 'btn btn-xs btn-link',
+              target: '_blank',
+              rel: 'noopener noreferrer' %>
+          </div>
+        </td>
+        <td style="max-width: 360px; word-break: break-word;">
+          <% if short_url.title.present? %>
+            <strong><%= short_url.title %></strong><br>
+          <% end %>
+          <small class="text-muted"><%= short_url.target_url %></small>
+        </td>
+        <td class="text-center">
+          <span class="badge"><%= short_url.clicks_count %></span>
+        </td>
+        <td class="text-center">
+          <% if short_url.expired? %>
+            <span class="label label-warning"><%= t('.expired') %></span>
+          <% elsif short_url.active? %>
+            <span class="label label-success"><%= t('.active') %></span>
+          <% else %>
+            <span class="label label-default"><%= t('.inactive') %></span>
+          <% end %>
+        </td>
+        <td>
+          <%= short_url.expires_at.present? ? l(short_url.expires_at, format: :short) : t('.no_expiration') %>
+        </td>
+        <td class="actions text-right" style="white-space: nowrap;">
+          <% if check_permission(Sites::Admin::ShortUrlsController, [:edit]) %>
+            <%= link_to fa_icon(short_url.active? ? 'pause' : 'play'),
+              toggle_site_admin_short_url_path(short_url),
+              method: :put,
+              class: 'btn btn-xs btn-default',
+              title: short_url.active? ? t('.inactive') : t('.active') %>
+            <%= link_to fa_icon('edit', text: t('edit')),
+              edit_site_admin_short_url_path(short_url),
+              class: 'btn btn-xs btn-default' %>
+          <% end %>
+          <% if check_permission(Sites::Admin::ShortUrlsController, [:destroy]) %>
+            <%= link_to fa_icon('trash', text: t('destroy')),
+              site_admin_short_url_path(short_url),
+              method: :delete,
+              data: { confirm: t('.confirm_destroy') },
+              class: 'btn btn-xs btn-danger' %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<div class="pull-left"><%= per_page_links @short_urls, true, :mini %></div>
+<div class="pull-right"><%= paginate @short_urls, remote: true %></div>
+<div class="clearfix"></div>

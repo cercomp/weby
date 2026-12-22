@@ -1,19 +1,175 @@
- <style>
-    ufg-eventos {
-      --event-bg: var(--bg, white);
-      --event-item-bg: #fafafa;
-      --app-datepicker-bg: steelblue;
-      --app-datepicker-selection-bg: steelblue;
-      --app-datepicker-selected-year-color: steelblue;
-      --app-datepicker-date-hover-background-color: #a2c0d9;
-      --app-datepicker-day-bg: #eeeeee;
-      --app-datepicker-today-color: #386890;
-      --app-datepicker-selected-day-bg: #3367D5;
-      padding: 30px 15px;
-    }
-</style>
+<% content_for :stylesheets, stylesheet_link_tag("calendar/events_calendar") %>
+<% content_for :stylesheets, stylesheet_link_tag("short_urls") %>
+<% content_for :javascripts, javascript_include_tag("calendar/events_calendar") %>
+<% content_for :javascripts, javascript_include_tag("short_urls") %>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/webcomponentsjs/1.3.3/webcomponents-lite.js"></script>
-<link rel="import" href="https://cercomp.github.io/ufg-eventos/ufg-eventos.html">
+<%
+  calendar_i18n = {
+    calendar_view: t('.calendar_view'),
+    list_view: t('.list_view'),
+    today: t('.today'),
+    clear_filters: t('.clear_filters'),
+    show_whole_month: t('.show_whole_month'),
+    no_events_period: t('.no_events_period'),
+    no_events_day: t('.no_events_day'),
+    no_events_hint: t('.no_events_hint'),
+    loading: t('.loading'),
+    error_loading: t('.error_loading'),
+    retry: t('.retry'),
+    view_details: t('.view_details'),
+    add_google_calendar: t('.add_google_calendar'),
+    event_singular: t('.event_singular'),
+    event_plural: t('.event_plural'),
+    category_filter: t('.category_filter'),
+    all_day_or_start: t('.all_day_or_start'),
+    more_events: t('.more_events'),
+    range_mode: t('.range_mode'),
+    range_from: t('.range_from'),
+    range_to: t('.range_to'),
+    range_pick_end: t('.range_pick_end'),
+    range_pick_start: t('.range_pick_start'),
+    range_filter: t('.range_filter'),
+    clear_range: t('.clear_range'),
+    share: t('.share')
+  }
 
-<ufg-eventos></ufg-eventos>
+  kind_labels = (@available_kinds || Calendar::Event::EVENT_TYPES).each_with_object({}) do |kind, map|
+    map[kind] = t("calendar.admin.events.form.#{kind}", default: kind.humanize)
+  end
+%>
+
+<section
+  class="weby-events-calendar"
+  data-weby-events-calendar
+  data-endpoint="<%= calendar_path %>"
+  data-locale="<%= I18n.locale %>"
+  data-i18n="<%= json_escape(calendar_i18n.to_json) %>"
+  data-kind-labels="<%= json_escape(kind_labels.to_json) %>"
+  data-initial="<%= json_escape((@initial_filters || {}).to_json) %>"
+>
+  <header class="wec-header">
+    <div class="wec-title-group">
+      <h1 class="wec-title"><%= t('.events') %></h1>
+      <span class="wec-period-count" data-wec-period-count aria-live="polite"></span>
+    </div>
+
+    <div class="wec-view-switch" role="group" aria-label="<%= t('.events') %>">
+      <button type="button" class="wec-view-btn is-active" data-wec-view="calendar" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span><%= t('.calendar_view') %></span>
+      </button>
+      <button type="button" class="wec-view-btn" data-wec-view="list" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="8" y1="6" x2="21" y2="6"/>
+          <line x1="8" y1="12" x2="21" y2="12"/>
+          <line x1="8" y1="18" x2="21" y2="18"/>
+          <line x1="3" y1="6" x2="3.01" y2="6"/>
+          <line x1="3" y1="12" x2="3.01" y2="12"/>
+          <line x1="3" y1="18" x2="3.01" y2="18"/>
+        </svg>
+        <span><%= t('.list_view') %></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="wec-toolbar">
+    <div class="wec-nav">
+      <div class="wec-nav-arrows">
+        <button type="button" class="wec-icon-btn" data-wec-prev aria-label="<%= t('.prev_month') %>" title="<%= t('.prev_month') %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <button type="button" class="wec-icon-btn" data-wec-next aria-label="<%= t('.next_month') %>" title="<%= t('.next_month') %>">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="wec-period-selects">
+        <select class="wec-select" data-wec-month-select aria-label="Mês"></select>
+        <select class="wec-select" data-wec-year-select aria-label="Ano"></select>
+      </div>
+
+      <button type="button" class="wec-today-btn" data-wec-today><%= t('.today') %></button>
+    </div>
+
+    <div class="wec-filters">
+      <div class="wec-search-box">
+        <svg class="wec-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="search"
+          class="wec-search-input"
+          data-wec-search
+          placeholder="<%= t('.search_placeholder') %>"
+          aria-label="<%= t('.search_placeholder') %>"
+          autocomplete="off"
+        >
+      </div>
+
+      <select class="wec-select" data-wec-kind aria-label="<%= t('.all_kinds') %>">
+        <option value=""><%= t('.all_kinds') %></option>
+        <% kind_labels.each do |value, label| %>
+          <option value="<%= value %>"><%= label %></option>
+        <% end %>
+      </select>
+    </div>
+
+    <div class="wec-range-bar">
+      <button type="button" class="wec-range-toggle" data-wec-range-toggle aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M8 15h8"/>
+        </svg>
+        <span><%= t('.range_mode') %></span>
+      </button>
+
+      <div class="wec-range-inputs">
+        <label class="wec-date-field">
+          <span><%= t('.range_from') %></span>
+          <input type="date" class="wec-date-input" data-wec-range-start aria-label="<%= t('.range_from') %>">
+        </label>
+        <label class="wec-date-field">
+          <span><%= t('.range_to') %></span>
+          <input type="date" class="wec-date-input" data-wec-range-end aria-label="<%= t('.range_to') %>">
+        </label>
+        <button type="button" class="wec-range-clear" data-wec-range-clear hidden>
+          <%= t('.clear_range') %>
+        </button>
+      </div>
+
+      <span class="wec-range-hint" data-wec-range-hint hidden></span>
+    </div>
+  </div>
+
+  <div class="wec-active-filters" data-wec-active-filters hidden></div>
+
+  <div class="wec-workspace" data-wec-workspace>
+    <div class="wec-calendar-panel" aria-label="<%= t('.calendar_view') %>">
+      <div class="wec-weekdays" data-wec-weekdays></div>
+      <div class="wec-grid" data-wec-grid></div>
+    </div>
+
+    <aside class="wec-agenda-panel" aria-live="polite">
+      <div class="wec-agenda-header">
+        <h2 class="wec-agenda-title" data-wec-agenda-title></h2>
+        <button type="button" class="wec-agenda-scope-btn" data-wec-agenda-scope hidden>
+          <%= t('.show_whole_month') %>
+        </button>
+      </div>
+      <div class="wec-agenda-body" data-wec-agenda-body></div>
+    </aside>
+  </div>
+</section>

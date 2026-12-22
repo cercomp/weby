@@ -1,0 +1,27 @@
+pt-BR:
+  activerecord:
+    models:
+      short_url:
+        one: "URL Curta"
+        other: "URLs Curtas"
+    attributes:
+      short_url:
+        code: "Código / Slug curto"
+        target_url: "URL de destino"
+        title: "Título / Descrição"
+        clicks_count: "Cliques"
+        active: "Ativa"
+        expires_at: "Expira em"
+        created_at: "Criada em"
+    errors:
+      models:
+        short_url:
+          attributes:
+            code:
+              reserved: "é reservado pelo sistema e não pode ser usado"
+              invalid: "deve conter entre 2 e 64 caracteres (letras, números, - ou _)"
+            target_url:
+              invalid: "não é uma URL válida"
+              invalid_scheme: "deve começar com / (caminho interno), http:// ou https://"
+              redirect_loop: "não pode apontar para o próprio link curto"
+              external_not_allowed: "aponta para um domínio externo; ative 'Permitir encurtar URLs externas' nas configurações da extensão"

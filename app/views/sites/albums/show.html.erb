@@ -70,6 +70,7 @@
         <%= link_to site_albums_path, class: 'album-badge album-secondary-btn' do %>
           <%= fa_icon('th-large') %> <%= t("list_all") %>
         <% end %>
+        <%= render_social_share(:album, @album) %>
       </div>
     </div>
   </div>

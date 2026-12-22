@@ -1,5 +1,7 @@
 module Calendar
   class ApplicationController < ::ApplicationController
+    helper Calendar::ApplicationHelper
+
     def find_event
       if params[:id].match(/^\d+\-?/)
         @event = current_site.events.find(params[:id])

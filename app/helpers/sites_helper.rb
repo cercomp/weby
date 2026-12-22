@@ -12,24 +12,61 @@ module SitesHelper
   end
 
 
+  def short_url_for_current_request
+    return nil unless current_site
+
+    canonical = Sites::ShortUrlsController.canonical_public_path(request.fullpath, request_host: request.host)
+    targets = [canonical, request.fullpath, request.original_url].compact.uniq
+    current_site.short_urls.available.where(target_url: targets).order(id: :asc).first
+  end
+
+  def ensure_share_sheet_assets
+    return if @short_urls_js_included
+
+    @short_urls_js_included = true
+    content_for(:stylesheets, stylesheet_link_tag('short_urls'))
+    content_for(:javascripts, javascript_include_tag('short_urls'))
+  end
+
+  def social_share_position_for(type)
+    pos = current_site.respond_to?("#{type}_social_share_pos") ? current_site.send("#{type}_social_share_pos").to_s : ''
+    %w[top middle bottom].include?(pos) ? pos : 'middle'
+  end
+
   def render_social_share type, obj
-    html = '<div class="social-buttons">'
-    if current_site.send("#{type}_social_share_networks".to_sym).to_a.include?('twitter')
-      html += '<a href="https://twitter.com/share" data-size="large" class="twitter-share-button">Tweet</a>'
-      html += "<script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>"
+    ensure_share_sheet_assets
+
+    existing = short_url_for_current_request
+    short_url_value = existing ? existing.full_short_url(request.base_url) : ''
+    share_title = obj.try(:title) || obj.try(:name) || current_site&.title.to_s
+    url_helper = respond_to?(:main_app) ? main_app : self
+    shorten_endpoint = url_helper.respond_to?(:site_shorten_url_path) ? url_helper.site_shorten_url_path : '/r/shorten'
+
+    share_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' \
+      '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' \
+      '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'.html_safe
+
+    content_tag(:div, class: 'social-buttons') do
+      content_tag(
+        :button,
+        type: 'button',
+        class: 'weby-share-trigger',
+        data: {
+          weby_share_trigger: true,
+          share_url: request.original_url.to_s.split('#', 2).first,
+          share_path: request.path,
+          share_title: share_title,
+          share_short_url: short_url_value,
+          share_shorten_endpoint: shorten_endpoint,
+          label_heading: t('short_urls.share.heading', default: 'Compartilhar'),
+          label_copy: t('short_urls.share.copy', default: 'Copiar'),
+          label_copied: t('short_urls.share.copied', default: 'Copiado!'),
+          label_generating: t('short_urls.share.generating', default: 'Gerando link curto...')
+        }
+      ) do
+        share_icon + content_tag(:span, t('short_urls.share.button', default: 'Compartilhar'))
+      end
     end
-    if current_site.send("#{type}_social_share_networks".to_sym).to_a.include?('facebook')
-      _href = request.original_url.gsub(/\?.*/, '')
-      html += include_facebook_script
-      html += "<div class=\"fb-like\" data-href=\"\" data-width=\"\" data-layout=\"button_count\" data-action=\"like\" data-size=\"large\" data-show-faces=\"true\" data-share=\"true\"></div>"
-    end
-    if current_site.send("#{type}_social_share_networks".to_sym).to_a.include?('whatsapp')
-      domain = is_on_mobile? ? 'whatsapp://' : 'https://web.whatsapp.com/'
-      _url = %(#{domain}send?text=#{obj&.title || obj&.name}%0A#{Rack::Utils.escape(request.original_url)})
-      html += content_tag(:div, link_to('WhatsApp', _url, target: :_blank), class: 'wtsp-share')
-    end
-    html += '</div>'
-    html.html_safe
   end
 
   def site_status_options

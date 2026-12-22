@@ -180,3 +180,34 @@ body > header,
 ufg-eventos {
   --event-bg: var(--gray-0);
 }
+
+.weby-events-calendar {
+  --wec-accent: #ffe600;
+  --wec-accent-ink: #000000;
+  --wec-accent-soft: rgba(255, 230, 0, 0.16);
+  --wec-accent-soft-hover: rgba(255, 230, 0, 0.28);
+  --wec-surface: var(--gray-5);
+  --wec-surface-alt: var(--gray-0);
+  --wec-border: rgba(255, 255, 255, 0.28);
+  --wec-border-strong: rgba(255, 255, 255, 0.45);
+  --wec-text: #ffffff;
+  --wec-text-muted: #e5e7eb;
+  --wec-text-subtle: #d1d5db;
+}
+
+.weby-google-calendar-btn,
+.weby-share-trigger {
+  background: var(--gray-5);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffe600;
+}
+
+.weby-share-backdrop {
+  --ws-surface: var(--gray-5);
+  --ws-surface-alt: var(--gray-0);
+  --ws-border: rgba(255, 255, 255, 0.35);
+  --ws-text: #ffffff;
+  --ws-text-muted: #e5e7eb;
+  --ws-accent: #ffe600;
+  --ws-accent-ink: #000000;
+}
