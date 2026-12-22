@@ -5,14 +5,11 @@ ruby '3.3.14'
 gem 'rails', '8.1.4.1'
 gem 'rake', '13.0.1'
 
-gem 'thin', '~> 1.7.2'
 gem 'puma', '~> 8.0', '>= 8.0.2'
 gem 'pg', '~> 1.5'
 
 # Cache and Redis
 gem 'redis', '~> 4.2'
-gem 'hiredis', '~> 0.6.3'
-gem 'connection_pool', '~> 2.4'
 gem 'sidekiq', '~> 7.3'
 
 gem 'bootsnap', '~> 1.18', require: false
@@ -33,7 +30,6 @@ gem 'asset_sync'
 #elastic
 gem 'searchkick', '~> 4.3.0'
 gem 'elasticsearch', '~> 7.6.0'
-gem 'oj' #boost json parsing
 
 # Ominiauth
 gem 'omniauth-shibboleth'
@@ -44,7 +40,6 @@ gem 'sprockets-rails', '3.4.2'
 gem 'sassc-rails', '2.1.2'
 gem 'terser', '~> 1.1.12'
 gem 'tilt', '~> 2.6'
-#gem 'therubyracer', platforms: :ruby
 gem 'non-stupid-digest-assets', '~> 1.0.11' # Generate assets without digest.
 
 gem 'simple_form', '~> 5.0.2'
@@ -104,8 +99,6 @@ group :test do
   gem 'rails-controller-testing'
   gem 'shoulda-matchers', '~> 6.5'
   gem 'factory_bot_rails', '~> 6.5'
-  gem 'selenium-webdriver', '~> 4.0'
-  gem 'capybara'
 end
 
 #Extensions gems
