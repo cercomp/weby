@@ -29,11 +29,17 @@ class Sites::Admin::UsersController < ApplicationController
   end
 
   def create_local_admin_role
-    if params.dig(:user, :id).present?
+    user_param = params[:user]
+    raw_ids = user_param.is_a?(ActionController::Parameters) || user_param.is_a?(Hash) ? user_param[:id] : nil
+    user_ids = Array(raw_ids).flatten.map(&:to_s).reject(&:blank?).uniq
+
+    if user_ids.present?
       admin_role = current_site.find_or_create_local_admin_role!
-      params[:user][:id].each do |user_id|
-        user = User.find(user_id)
-        user.roles << admin_role
+      user_ids.each do |user_id|
+        user = User.find_by(id: user_id)
+        next unless user
+
+        user.roles << admin_role unless user.role_ids.include?(admin_role.id)
       end
     else
       #flash[:notice] = t('.select_user')

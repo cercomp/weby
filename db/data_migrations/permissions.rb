@@ -1,7 +1,7 @@
 # Migrate permissions for themes
 
 Role.find_each do |role|
-  perm = eval(role.permissions || '')
+  perm = Weby::SafeHashSerializer.parse(role.permissions)
   next unless perm.is_a? Hash
   if perm['styles'].to_a.include?('index') || perm['components'].to_a.include?('index')
     (perm['skins'] ||= []) << 'index'
@@ -16,5 +16,5 @@ Role.find_each do |role|
   if perm['skins'].to_a.any?
     perm['skins'].uniq!
   end
-  role.update(permissions: perm.to_s)
+  role.update(permissions: Weby::SafeHashSerializer.dump(perm))
 end

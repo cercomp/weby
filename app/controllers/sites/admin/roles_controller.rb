@@ -14,7 +14,8 @@ class Sites::Admin::RolesController < ApplicationController
       params[:role] ||= {}
       @roles.each do |role| # params[:role].each do |role, right|
         raw_permissions = params[:role][role.id.to_s] ? params[:role][role.id.to_s]['permissions'] : {}
-        role.update(permissions: Weby::SafeHashSerializer.dump(raw_permissions || {}))
+        safe_permissions = Weby::RolePermissionsSanitizer.sanitize(raw_permissions, @rights)
+        role.update(permissions: Weby::SafeHashSerializer.dump(safe_permissions))
       end
       flash[:success] = t('successfully_updated')
       redirect_to site_admin_roles_path
