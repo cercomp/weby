@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-label="Exemplo de organização de menu hierárquico no Weby">
+  <rect width="720" height="380" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="344" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Organizar Menu Principal</text>
+
+  <!-- Item pai -->
+  <rect x="46" y="84" width="380" height="40" rx="7" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="64" y="109" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">≡  Institucional</text>
+  <rect x="342" y="94" width="70" height="20" rx="10" fill="#0f766e"/>
+  <text x="377" y="108" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#fff">Visível</text>
+
+  <!-- Subitens -->
+  <line x1="68" y1="124" x2="68" y2="210" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="68" y1="158" x2="88" y2="158" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="88" y="138" width="338" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="162" font-family="system-ui, sans-serif" font-size="13" fill="#334155">≡  Quem Somos</text>
+
+  <line x1="68" y1="210" x2="88" y2="210" stroke="#94a3b8" stroke-width="2"/>
+  <rect x="88" y="190" width="338" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="106" y="214" font-family="system-ui, sans-serif" font-size="13" fill="#334155">≡  Equipe e Contatos</text>
+
+  <!-- Outro item pai -->
+  <rect x="46" y="250" width="380" height="40" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="275" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">≡  Editais e Processos</text>
+  <rect x="342" y="260" width="70" height="20" rx="10" fill="#64748b"/>
+  <text x="377" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#fff">Oculto</text>
+
+  <!-- Dicas laterais -->
+  <circle cx="456" cy="104" r="12" fill="#0077b6"/>
+  <text x="456" y="108" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="478" y="101" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Arraste para reordenar</text>
+  <text x="478" y="117" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Mova para a direita para virar subitem</text>
+
+  <circle cx="456" cy="270" r="12" fill="#d97706"/>
+  <text x="456" y="274" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">2</text>
+  <text x="478" y="267" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Ocultar esconde tudo abaixo</text>
+  <text x="478" y="283" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Subitens também ficam invisíveis</text>
+
+  <rect x="46" y="312" width="380" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+  <text x="60" y="332" font-family="system-ui, sans-serif" font-size="12" fill="#92400e">Dica: mantenha até 6 itens no primeiro nível para não quebrar o topo.</text>
+</svg>

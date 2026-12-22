@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-label="Exemplo de criação de álbum de fotos no Weby">
+  <rect width="720" height="380" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="344" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Álbum de Fotos · Exemplo</text>
+
+  <!-- Grade de fotos -->
+  <rect x="46" y="84" width="180" height="126" rx="8" fill="#dbeafe" stroke="#0077b6" stroke-width="2"/>
+  <text x="136" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">Foto de Capa</text>
+  <rect x="58" y="96" width="60" height="22" rx="11" fill="#0077b6"/>
+  <text x="88" y="111" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#fff">CAPA</text>
+
+  <rect x="242" y="84" width="120" height="126" rx="8" fill="#e2e8f0"/>
+  <text x="302" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Foto 2</text>
+
+  <rect x="378" y="84" width="120" height="126" rx="8" fill="#e2e8f0"/>
+  <text x="438" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Foto 3</text>
+
+  <rect x="514" y="84" width="150" height="126" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 4" stroke-width="2"/>
+  <text x="589" y="144" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0077b6">+ Adicionar fotos</text>
+  <text x="589" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#64748b">Evite nomes repetidos</text>
+
+  <!-- Campos abaixo -->
+  <circle cx="58" cy="242" r="11" fill="#0077b6"/>
+  <text x="58" y="246" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="78" y="246" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a"><strong>Capa obrigatória:</strong> escolha uma foto horizontal bem iluminada.</text>
+
+  <circle cx="58" cy="276" r="11" fill="#0f766e"/>
+  <text x="58" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">2</text>
+  <text x="78" y="280" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a"><strong>Nome do álbum:</strong> inclua o nome do evento e o ano (ex.: Colação 2026).</text>
+
+  <circle cx="58" cy="310" r="11" fill="#d97706"/>
+  <text x="58" y="314" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">3</text>
+  <text x="78" y="314" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a"><strong>Download completo:</strong> visitantes podem baixar todas as fotos em um arquivo só.</text>
+</svg>

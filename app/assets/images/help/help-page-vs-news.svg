@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Quando usar Página e quando usar Notícia no Weby">
+  <rect width="720" height="340" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="304" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Página ou Notícia? Qual escolher</text>
+
+  <rect x="46" y="80" width="302" height="162" rx="10" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="66" y="110" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#0b2545">Use PÁGINA</text>
+  <text x="66" y="132" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0369a1">Conteúdo fixo ou de referência</text>
+  <text x="66" y="160" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Sobre a Unidade e Corpo Docente</text>
+  <text x="66" y="182" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Regimentos, Resoluções e Normas</text>
+  <text x="66" y="204" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Horários de Atendimento e Como Chegar</text>
+  <text x="66" y="226" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Documentos Úteis</text>
+
+  <rect x="372" y="80" width="302" height="162" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="392" y="110" font-family="system-ui, sans-serif" font-size="15" font-weight="800" fill="#0b2545">Use NOTÍCIA</text>
+  <text x="392" y="132" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0f766e">Comunicado com data ou temporário</text>
+  <text x="392" y="160" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Abertura de Edital ou Inscrições</text>
+  <text x="392" y="182" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Resultado Preliminar ou Final</text>
+  <text x="392" y="204" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Notas e Avisos Importantes</text>
+  <text x="392" y="226" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">• Cobertura de Evento</text>
+
+  <rect x="46" y="258" width="628" height="44" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="64" y="285" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#92400e">Atenção: publicar uma página NÃO a coloca no menu automaticamente. Crie um item em Menus!</text>
+</svg>

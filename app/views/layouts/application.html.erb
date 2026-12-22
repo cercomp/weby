@@ -105,7 +105,9 @@
         <p class="footer-links">
           <%= link_to t(".sites"), main_app.root_url(subdomain: nil) %>
           <span class="footer-divider">•</span>
-          <%= link_to(t(".help"), current_settings.help_site, target: '_blank') if current_settings.help_site %>
+          <% help_url = current_settings.help_site.presence || main_app.help_center_path %>
+          <% help_external = current_settings.help_site.present? %>
+          <%= link_to(t(".help"), help_url, target: (help_external ? '_blank' : nil), rel: (help_external ? 'noopener' : nil)) %>
           <span class="footer-divider">•</span>
           <%= link_to t(".about"), 'https://cercomp.ufg.br/', target: '_blank' %>
         </p>

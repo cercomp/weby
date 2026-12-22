@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 390" width="720" height="390" role="img" aria-label="Exemplo do formulário de Banners no Weby">
+  <rect width="720" height="390" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="354" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Novo Banner</text>
+  <text x="580" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Baseado na tela real</text>
+
+  <text x="46" y="88" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Imagem do banner *</text>
+  <rect x="46" y="96" width="390" height="34" rx="6" fill="#e0f2fe" stroke="#0077b6" stroke-dasharray="4 3"/>
+  <text x="60" y="117" font-family="system-ui, sans-serif" font-size="12" fill="#0369a1">Selecionar imagem e tamanho desejado</text>
+
+  <text x="46" y="152" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Título</text>
+  <rect x="46" y="160" width="390" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="181" font-family="system-ui, sans-serif" font-size="13" fill="#0f172a">Processo Seletivo 2027</text>
+
+  <text x="46" y="216" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Link de destino (quando o visitante clicar)</text>
+  <rect x="46" y="224" width="390" height="34" rx="6" fill="#f8fafc" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="58" y="245" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">Página "Edital 2027" ou endereço externo</text>
+
+  <rect x="46" y="274" width="122" height="30" rx="6" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="107" y="293" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">☑ Publicar</text>
+  <rect x="178" y="274" width="132" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="244" y="293" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">☑ Compartilhar</text>
+  <rect x="320" y="274" width="116" height="30" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="378" y="293" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#334155">☐ Nova aba</text>
+
+  <circle cx="464" cy="113" r="11" fill="#0077b6"/>
+  <text x="464" y="117" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="482" y="117" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Escolha imagem leve e legível</text>
+
+  <circle cx="464" cy="241" r="11" fill="#0f766e"/>
+  <text x="464" y="245" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">2</text>
+  <text x="482" y="245" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Aponte para a página correta</text>
+
+  <circle cx="464" cy="289" r="11" fill="#d97706"/>
+  <text x="464" y="293" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">3</text>
+  <text x="482" y="293" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Use Nova aba p/ links externos</text>
+
+  <rect x="46" y="322" width="110" height="32" rx="6" fill="#0077b6"/>
+  <text x="101" y="342" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fff">Salvar</text>
+</svg>

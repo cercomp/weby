@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Checklist rápido de acessibilidade eMAG no Weby">
+  <rect width="720" height="340" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="304" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Checklist Rápido de Acessibilidade (eMAG)</text>
+
+  <rect x="46" y="82" width="628" height="38" rx="7" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="64" y="106" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">☑  Preencha a descrição de todas as imagens enviadas em Arquivos</text>
+
+  <rect x="46" y="128" width="628" height="38" rx="7" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="64" y="152" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">☑  Use links com texto claro ("Ver edital 2027" em vez de "clique aqui")</text>
+
+  <rect x="46" y="174" width="628" height="38" rx="7" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="64" y="198" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">☑  Exporte PDFs direto do Word/LibreOffice (texto pesquisável)</text>
+
+  <rect x="46" y="220" width="628" height="38" rx="7" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="64" y="244" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0f766e">☑  Ative outros idiomas somente se a equipe for manter traduções em dia</text>
+
+  <rect x="46" y="266" width="628" height="36" rx="7" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="64" y="289" font-family="system-ui, sans-serif" font-size="12" fill="#0369a1">Esses cuidados tornam o portal acessível para todos e melhoram o destaque nas buscas.</text>
+</svg>

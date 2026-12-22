@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-label="Exemplo do formulário de grupos do Fale Conosco no Weby">
+  <rect width="720" height="360" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="324" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Fale Conosco — Novo Grupo</text>
+  <text x="580" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Baseado na tela real</text>
+
+  <text x="46" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Nome do grupo (Assunto) *</text>
+  <rect x="46" y="100" width="380" height="36" rx="6" fill="#f8fafc" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="58" y="123" font-family="system-ui, sans-serif" font-size="13" fill="#0f172a">Secretaria da Pós-Graduação</text>
+  <circle cx="446" cy="118" r="12" fill="#0077b6"/>
+  <text x="446" y="122" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">1</text>
+  <text x="466" y="122" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Campo obrigatório</text>
+
+  <text x="46" y="166" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">E-mails que receberão as mensagens</text>
+  <rect x="46" y="174" width="380" height="84" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="198" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">secretaria@unidade.ufg.br,</text>
+  <text x="58" y="218" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">coordenacao@unidade.ufg.br</text>
+  <text x="46" y="274" font-family="system-ui, sans-serif" font-size="11.5" fill="#64748b">Separe mais de um e-mail usando vírgula (,).</text>
+  <circle cx="446" cy="216" r="12" fill="#0f766e"/>
+  <text x="446" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">2</text>
+  <text x="466" y="213" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Separe múltiplos</text>
+  <text x="466" y="228" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">e-mails por vírgula</text>
+
+  <rect x="46" y="294" width="110" height="32" rx="6" fill="#0077b6"/>
+  <text x="101" y="314" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fff">Salvar</text>
+  <rect x="168" y="294" width="90" height="32" rx="6" fill="#e2e8f0"/>
+  <text x="213" y="314" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Voltar</text>
+</svg>

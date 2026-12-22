@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" width="720" height="330" role="img" aria-label="Exemplo de etiquetas e categorias para álbuns e fotos no Weby">
+  <rect width="720" height="330" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="294" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Etiquetas (Tags) de Álbuns</text>
+
+  <text x="46" y="92" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Exemplos de etiquetas organizadas:</text>
+  <rect x="46" y="108" width="110" height="32" rx="16" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="101" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">colação-2026</text>
+
+  <rect x="168" y="108" width="100" height="32" rx="16" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="218" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">seminário</text>
+
+  <rect x="280" y="108" width="116" height="32" rx="16" fill="#fef3c7" stroke="#d97706"/>
+  <text x="338" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">extensão</text>
+
+  <rect x="408" y="108" width="128" height="32" rx="16" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="472" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#6d28d9">laboratórios</text>
+
+  <rect x="46" y="166" width="628" height="114" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="196" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Dicas para escolher boas etiquetas:</text>
+  <text x="64" y="222" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">1. Use palavras curtas e fáceis de lembrar (ex.: "formatura", "pesquisa").</text>
+  <text x="64" y="246" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">2. Mantenha um padrão para evitar duplicar "evento" e "eventos".</text>
+  <text x="64" y="270" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">3. Assim os visitantes encontram todas as fotos do mesmo tema em um clique.</text>
+</svg>

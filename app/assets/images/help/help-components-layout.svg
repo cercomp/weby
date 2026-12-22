@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-label="Exemplo de blocos e componentes do layout no Weby">
+  <rect width="720" height="380" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="344" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Componentes da Página Inicial</text>
+  <text x="580" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Baseado na tela real</text>
+
+  <!-- Áreas da página -->
+  <rect x="46" y="78" width="404" height="44" rx="7" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="64" y="105" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0b2545">Topo: Barra Governo · Acessibilidade · Idiomas · Busca</text>
+
+  <rect x="46" y="132" width="404" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="64" y="156" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Menu Principal · Trilha de navegação</text>
+
+  <rect x="46" y="180" width="260" height="110" rx="7" fill="#f8fafc" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="64" y="206" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">Área Principal</text>
+  <text x="64" y="228" font-family="system-ui, sans-serif" font-size="12" fill="#334155">• Slide de fotos</text>
+  <text x="64" y="248" font-family="system-ui, sans-serif" font-size="12" fill="#334155">• Notícias na capa</text>
+  <text x="64" y="268" font-family="system-ui, sans-serif" font-size="12" fill="#334155">• Lista de álbuns / Vídeo</text>
+
+  <rect x="316" y="180" width="134" height="110" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="330" y="206" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">Lateral</text>
+  <text x="330" y="228" font-family="system-ui, sans-serif" font-size="11.5" fill="#78350f">• Texto livre</text>
+  <text x="330" y="248" font-family="system-ui, sans-serif" font-size="11.5" fill="#78350f">• Imagem</text>
+  <text x="330" y="268" font-family="system-ui, sans-serif" font-size="11.5" fill="#78350f">• Links úteis</text>
+
+  <rect x="46" y="300" width="404" height="40" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="64" y="325" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#334155">Rodapé: Contatos · Links Institucionais · Feed</text>
+
+  <!-- Callouts -->
+  <circle cx="476" cy="100" r="11" fill="#0077b6"/>
+  <text x="476" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="494" y="100" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Escolha a região</text>
+  <text x="494" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Topo, principal, lateral ou rodapé</text>
+
+  <circle cx="476" cy="210" r="11" fill="#0f766e"/>
+  <text x="476" y="214" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">2</text>
+  <text x="494" y="210" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Arraste para ordenar</text>
+  <text x="494" y="226" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Mude a posição quando quiser</text>
+
+  <circle cx="476" cy="285" r="11" fill="#d97706"/>
+  <text x="476" y="289" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">3</text>
+  <text x="494" y="285" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Ligue ou desligue</text>
+  <text x="494" y="301" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Oculte sem precisar apagar</text>
+</svg>

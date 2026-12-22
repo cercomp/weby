@@ -1,0 +1,515 @@
+# Guias práticos da Central de Ajuda do Weby (/help).
+# Escreva sempre em linguagem simples, focada em ajudar o usuário a preencher
+# os campos e aproveitar melhor cada recurso. Não use jargão técnico.
+---
+guides:
+  - id: agendar-noticias
+    title: Como escrever, agendar e destacar notícias na capa
+    role: editor
+    role_label: Editor / Redator
+    ext: Notícias
+    time: 3 min
+    views: 1842
+    image: help/help-news-form.svg
+    summary: Aprenda a preencher título, resumo, datas de publicação e como colocar sua notícia em destaque na página inicial.
+    keywords: noticia capa agendar rascunho publicar data resumo destaque compartilhar
+    mock_url: Exemplo de preenchimento · Nova Notícia
+    mock_text: "Preencha título claro, resumo curto (até 2 frases) e escolha se a notícia aparece na capa."
+    tip: Se você colocar uma data de publicação futura, a notícia fica agendada e só aparece para os visitantes no dia e horário escolhidos.
+    steps:
+      - Acesse o painel do seu site e clique em Notícias → Nova notícia.
+      - 'No campo Título, escreva uma frase curta e clara dizendo o principal (ex.: "Inscrições abertas para o Seminário").'
+      - No Resumo, explique em até duas frases do que se trata. Esse texto aparece nas listas do site.
+      - Escolha uma Data de início. Use uma data futura se quiser agendar a publicação para mais tarde.
+      - Marque "Destacar na capa" se quiser que ela apareça na página inicial e defina uma Data de término para sair do destaque automaticamente.
+      - Se quiser divulgar o mesmo aviso em outro site da UFG, selecione-o na opção Compartilhar em vez de digitar tudo de novo.
+
+  - id: paginas-e-busca
+    title: Como criar páginas e anexar documentos
+    role: editor
+    role_label: Editor / Redator
+    ext: Páginas
+    time: 4 min
+    views: 1520
+    image: help/help-page-form.svg
+    summary: Veja como organizar informações fixas (como horários, editais e serviços), usar vários idiomas e anexar PDFs com segurança.
+    keywords: pagina texto idioma portugues ingles anexo pdf documento arquivo repositorio
+    mock_url: Exemplo de preenchimento · Nova Página
+    mock_text: "Use subtítulos e parágrafos curtos para facilitar a leitura no celular e no computador."
+    tip: Para anexar um PDF ou imagem em uma página, envie o arquivo primeiro no Repositório do próprio site. Arquivos de outros sites não aparecem na lista.
+    steps:
+      - Abra o menu Páginas → Nova página.
+      - 'Se o seu site tiver mais de um idioma, escolha a aba desejada (ex.: Português ou English) antes de digitar.'
+      - 'Dê um Título fácil de entender (ex.: "Horários de Atendimento").'
+      - No campo de texto, prefira parágrafos curtos, listas e negrito apenas nas informações mais importantes.
+      - Para incluir um edital ou formulário, adicione o arquivo pelo campo Anexos.
+      - Antes de publicar, revise o texto e clique em Salvar.
+
+  - id: menus-e-temas
+    title: Como organizar menus e melhorar a aparência do site
+    role: gestor
+    role_label: Gestor do Site
+    ext: Aparência
+    time: 4 min
+    views: 1294
+    image: help/help-menu-layout.svg
+    summary: Monte menus fáceis de navegar, crie submenus e escolha onde cada bloco de conteúdo aparece na página inicial.
+    keywords: menu submenu ordem arrastar esconder visual tema cores layout bloco
+    mock_url: Exemplo visual · Menu Principal
+    mock_text: "Arraste os itens para mudar a ordem ou desloque para a direita para criar um submenu."
+    tip: Mantenha no máximo 6 itens principais no topo do site para que o menu continue organizado em telas menores. Ao ocultar um item pai, os subitens abaixo dele também ficam ocultos.
+    steps:
+      - Vá em Menus para adicionar links para páginas, notícias ou sites externos.
+      - Arraste os itens para cima ou para baixo para mudar a ordem de exibição.
+      - Para criar um submenu, arraste o item um pouco para a direita, logo abaixo do item principal.
+      - Use a opção de visibilidade para esconder temporariamente seções ainda em construção.
+      - Em Aparência → Tema, escolha em qual parte da página cada bloco (menu, notícias, banners) vai aparecer.
+
+  - id: albuns-e-zip
+    title: Como criar álbuns de fotos bem organizados
+    role: gestor
+    role_label: Gestor do Site
+    ext: Galeria
+    time: 3 min
+    views: 1185
+    image: help/help-album-gallery.svg
+    summary: Escolha uma boa foto de capa, envie fotos do evento sem repetir arquivos e permita que visitantes baixem todas as fotos juntas.
+    keywords: album foto imagem galeria capa baixar evento zip
+    mock_url: Exemplo visual · Álbum de Fotos
+    mock_text: "Escolha uma foto horizontal nítida para a capa e dê um nome com o evento e o ano."
+    tip: Evite enviar fotos com o mesmo nome de arquivo no mesmo álbum; o sistema avisa e bloqueia duplicadas automaticamente.
+    steps:
+      - Se a opção Álbuns não aparecer no menu, peça para ativar a extensão de Galeria no seu site.
+      - 'Preencha o Título incluindo o nome do evento e o ano (ex.: "Colação de Grau 2026").'
+      - 'Escolha um endereço curto usando letras (ex.: colacao-2026).'
+      - Selecione uma foto de capa horizontal e bem iluminada.
+      - Adicione as demais fotos. Os visitantes podem clicar para ampliar e também baixar o álbum completo de uma só vez.
+
+  - id: usuarios-e-papeis
+    title: Como dar acesso à sua equipe com segurança
+    role: gestor
+    role_label: Gestor do Site
+    ext: Usuários
+    time: 5 min
+    views: 980
+    image: help/help-roles-form.svg
+    summary: Aprenda a convidar colegas, escolher exatamente o que cada pessoa pode editar e manter o site protegido.
+    keywords: usuario equipe acesso permissao papel login senha email
+    mock_url: Exemplo · Usuários e Papéis
+    mock_text: "Dê apenas as permissões que a pessoa realmente precisa para o trabalho do dia a dia."
+    tip: Pessoas que já publicaram notícias, páginas ou eventos não podem ser excluídas, mas você pode remover o acesso delas quando mudarem de setor.
+    steps:
+      - 'Acesse Usuários e Papéis → Papéis para escolher ou criar um perfil (ex.: "Redator de Notícias").'
+      - Marque somente as áreas que essa pessoa vai usar (por exemplo, liberar Notícias sem liberar a troca de Tema).
+      - Depois, vincule o colega pelo login ou e-mail institucional.
+      - Revise a lista de usuários uma vez por semestre para retirar acessos antigos.
+
+  - id: eventos-e-banners
+    title: Como divulgar eventos na agenda e banners de destaque
+    role: editor
+    role_label: Editor / Redator
+    ext: Eventos / Banners
+    time: 3 min
+    views: 842
+    image: help/help-events-banners.svg
+    summary: Preencha data, horário e local dos seus eventos e coloque banners com data certa para entrar e sair do ar.
+    keywords: evento agenda calendario banner imagem destaque link periodo
+    mock_url: Exemplo · Agenda e Banners
+    mock_text: "Sempre preencha data de início e fim nos banners para não deixar avisos antigos no site."
+    tip: Tanto eventos quanto banners podem ser compartilhados com outros sites da rede, evitando retrabalho da sua equipe.
+    steps:
+      - Em Eventos, informe título, data, horário, local e uma descrição curta explicando como participar.
+      - Em Banners, envie uma imagem leve e legível, cole o link de destino e defina o período em que o banner deve aparecer.
+      - Ao informar uma data final, o banner sai do ar sozinho quando a campanha terminar.
+
+  - id: fale-conosco
+    title: Como configurar o Fale Conosco para receber mensagens
+    role: gestor
+    role_label: Gestor do Site
+    ext: Fale Conosco
+    time: 2 min
+    views: 760
+    image: help/help-feedback-form.svg
+    summary: Direcione cada tipo de dúvida para o e-mail do setor certo e mantenha o atendimento organizado.
+    keywords: fale conosco contato mensagem duvida email setor formulario
+    mock_url: Exemplo · Grupos de Atendimento
+    mock_text: "Separe assuntos como Secretaria, Pós-Graduação e Comunicação para responder mais rápido."
+    tip: O formulário já conta com proteção automática contra mensagens indesejadas (spam).
+    steps:
+      - Ative o recurso Fale Conosco no painel do seu site.
+      - Crie categorias (assuntos) e informe o e-mail do setor responsável por cada uma.
+      - Adicione o link do Fale Conosco no menu principal para que os visitantes o encontrem facilmente.
+
+  - id: arquivos-e-imagens
+    title: Boas práticas para enviar arquivos e imagens
+    role: editor
+    role_label: Editor / Redator
+    ext: Repositório
+    time: 3 min
+    views: 684
+    image: help/help-repository-form.svg
+    summary: Saiba como nomear arquivos, escolher o tamanho ideal de fotos e evitar links quebrados no portal.
+    keywords: arquivo pdf imagem foto tamanho nome upload repositorio lixeira
+    mock_url: Exemplo · Repositório de Arquivos
+    mock_text: "Prefira nomes curtos sem acentos, como edital-monitoria-2027.pdf."
+    tip: Não é possível enviar dois arquivos com o mesmo nome no mesmo site. Se o nome já existir na lixeira, esvazie ou escolha outro nome.
+    steps:
+      - 'Antes de enviar, dê um nome simples ao arquivo (ex.: calendario-academico-2027.pdf).'
+      - Para fotos e banners, prefira arquivos leves para a página abrir rápido no celular.
+      - Preencha uma descrição curta da imagem sempre que possível, ajudando pessoas que usam leitores de tela.
+
+  - id: dados-do-site
+    title: Como atualizar nome, logo, endereço e redes sociais do site
+    role: admin
+    role_label: Administrador do Portal
+    ext: Configurações
+    time: 3 min
+    views: 615
+    image: help/help-site-settings.svg
+    summary: Mantenha os dados de contato, descrição e identidade do portal sempre atualizados para quem visita.
+    keywords: configuracao logo nome descricao endereco rede social contato rodape
+    mock_url: Exemplo · Configurações do Site
+    mock_text: "Revise título, descrição curta, e-mail de contato e links das redes sociais."
+    tip: Uma descrição clara do site ajuda quem pesquisa no Google a encontrar o seu portal rapidamente.
+    steps:
+      - No painel administrativo, abra Configurações.
+      - Atualize o título completo do site e uma descrição resumida do setor ou curso.
+      - Envie uma logo nítida e revise telefone, endereço e links das redes sociais.
+      - Salve e abra a página inicial para conferir como ficou no topo e no rodapé.
+
+  - id: historico-e-lixeira
+    title: Como desfazer erros usando a lixeira e o histórico
+    role: admin
+    role_label: Administrador do Portal
+    ext: Histórico
+    time: 3 min
+    views: 498
+    image: help/help-history-trash.svg
+    summary: Veja quem alterou uma página ou notícia, o que mudou e como recuperar um item apagado por engano.
+    keywords: lixeira recuperar restaurar apagar historico atividade quem alterou
+    mock_url: Exemplo · Lixeira e Histórico
+    mock_text: "Apagou uma página sem querer? Procure primeiro na Lixeira antes de recriar tudo."
+    tip: Sempre que possível, prefira despublicar uma página antiga em vez de apagá-la definitivamente.
+    steps:
+      - Se algo sumiu do site, abra a Lixeira do módulo correspondente (Páginas, Notícias ou Arquivos).
+      - Clique em Restaurar para trazer o item de volta exatamente como estava.
+      - Para saber quem fez uma alteração recente, abra o Histórico de Atividades e filtre por data ou pessoa.
+
+  - id: componentes-do-layout
+    title: Como montar a página inicial com blocos (componentes)
+    role: gestor
+    role_label: Gestor do Site
+    ext: Aparência
+    time: 4 min
+    views: 920
+    image: help/help-components-layout.svg
+    summary: Escolha onde exibir menu, busca, notícias na capa, álbuns, slide de fotos, vídeos, textos e links institucionais.
+    keywords: componente bloco layout pagina inicial capa slide foto video youtube texto imagem rodape
+    mock_url: Exemplo · Componentes da Página
+    mock_text: "Organize blocos no topo, área principal, lateral e rodapé sem precisar programar."
+    tip: Prefere esconder um bloco por alguns dias? Apenas desative a exibição em vez de apagar, assim você não perde a configuração feita.
+    steps:
+      - No painel do site, abra Aparência → Componentes.
+      - Escolha a região da página (topo, área principal, lateral ou rodapé) e clique para adicionar um bloco.
+      - 'Você pode combinar blocos como Notícias na capa, Slide de fotos, Lista de álbuns, Vídeo, Caixa de busca e Texto livre.'
+      - Arraste os blocos para mudar a ordem de exibição na página inicial.
+      - Salve e abra o site para conferir como ficou no computador e no celular.
+
+  - id: estilos-e-css
+    title: Como personalizar cores e visual com Estilos
+    role: gestor
+    role_label: Gestor do Site
+    ext: Aparência
+    time: 4 min
+    views: 710
+    image: help/help-styles-form.svg
+    summary: Ajuste cores, fontes e pequenos detalhes visuais com pré-visualização antes de publicar, ou siga o estilo de outro portal.
+    keywords: estilo cor fonte css aparencia tema personalizar previa visualizar
+    mock_url: Exemplo · Estilos do Tema
+    mock_text: "Teste o visual na área de pré-visualização antes de marcar como publicado."
+    tip: Se outra unidade da UFG usa o mesmo tema e já tem um visual aprovado, você pode seguir o estilo dela em vez de criar um novo do zero.
+    steps:
+      - Acesse Aparência → Tema → Estilos e crie um novo estilo.
+      - Dê um nome fácil de identificar para saber onde aquele visual é usado.
+      - Use os botões auxiliares para formatar o texto, adicionar comentários ou inserir imagens do repositório.
+      - Confira o resultado na pré-visualização exibida na própria tela.
+      - Marque Publicar somente quando tudo estiver revisado e pronto para os visitantes.
+
+  - id: banners-destaque
+    title: Como criar e destacar banners com link
+    role: editor
+    role_label: Editor / Redator
+    ext: Banners
+    time: 3 min
+    views: 690
+    image: help/help-banners-form.svg
+    summary: Escolha uma imagem leve e legível, defina para onde o visitante vai ao clicar e compartilhe entre portais.
+    keywords: banner imagem destaque clique link nova aba compartilhar tamanho
+    mock_url: Exemplo · Novo Banner
+    mock_text: "Use imagens nítidas com pouco texto e sempre aponte o link para a página certa."
+    tip: Marque a opção "Nova aba" quando o link levar para fora do seu portal, evitando que o visitante saia do seu site sem querer.
+    steps:
+      - Abra Banners → Novo banner no painel lateral.
+      - Selecione uma imagem leve do repositório e escolha o tamanho adequado.
+      - Preencha o Título com uma frase curta que identifique a campanha ou aviso.
+      - No campo Link de destino, escolha uma página do próprio site ou cole o endereço externo.
+      - Marque Publicar e, se quiser divulgar em outros sites da rede, ative Compartilhar.
+
+  - id: extensoes-do-site
+    title: Como ativar recursos extras (Extensões)
+    role: gestor
+    role_label: Gestor do Site
+    ext: Extensões
+    time: 2 min
+    views: 640
+    image: help/help-extensions-list.svg
+    summary: Ligue ou desligue Notícias, Eventos, Galeria de Álbuns, Banners e Fale Conosco conforme a necessidade do seu portal.
+    keywords: extensao recurso ativar desligar modulo noticias eventos galeria banner fale conosco
+    mock_url: Exemplo · Extensões do Site
+    mock_text: "Mantenha ativas apenas as áreas que a sua equipe realmente atualiza."
+    tip: Um painel mais enxuto facilita o trabalho do dia a dia e evita que opções sem uso fiquem abertas para os visitantes.
+    steps:
+      - No painel administrativo, abra Extensões.
+      - Clique em Nova extensão para escolher qual recurso deseja habilitar no site.
+      - Depois de salvar, a nova opção aparece automaticamente no menu lateral do painel.
+      - Caso não use mais um recurso, desative-o sem perder os textos já cadastrados.
+
+  - id: boletins-newsletters
+    title: Como montar boletins (Newsletters) e ver histórico
+    role: editor
+    role_label: Editor / Redator
+    ext: Notícias
+    time: 3 min
+    views: 580
+    image: help/help-newsletters-form.svg
+    summary: Reúna as principais notícias do período em um boletim organizado e consulte tudo o que já foi enviado.
+    keywords: boletim newsletter resumo informativo historico envio noticias
+    mock_url: Exemplo · Boletins
+    mock_text: "Selecione apenas os destaques mais relevantes para manter a leitura agradável."
+    tip: 'Defina um nome padrão para cada edição (ex.: "Informativo Semanal — Mês/Ano") para facilitar consultas futuras no histórico.'
+    steps:
+      - Com o recurso de Notícias ativo, acesse Boletins (Newsletters).
+      - Crie uma nova edição e dê um nome claro identificando o período.
+      - Selecione as notícias mais importantes que devem compor o resumo.
+      - Revise a lista antes de enviar e acompanhe as edições anteriores na aba Histórico.
+
+  - id: estatisticas-do-site
+    title: Como acompanhar os acessos e conteúdos mais vistos
+    role: gestor
+    role_label: Gestor do Site
+    ext: Estatísticas
+    time: 2 min
+    views: 540
+    image: help/help-statistics.svg
+    summary: Consulte o desempenho do portal e descubra quais páginas, notícias e galerias despertam mais interesse.
+    keywords: estatistica acesso visita relatorio mais visto desempenho grafico
+    mock_url: Exemplo · Estatísticas do Site
+    mock_text: "Use os números de visita para priorizar os assuntos mais procurados."
+    tip: Revise os conteúdos mais acessados uma vez por mês para manter sempre atualizadas as informações que o público mais busca.
+    steps:
+      - Abra Estatísticas no menu lateral do painel do seu site.
+      - Observe os totais de visualizações e os itens mais acessados do período.
+      - Use essas informações para destacar páginas importantes no menu principal ou na capa.
+
+  - id: tags-e-albuns
+    title: Como organizar álbuns com etiquetas (Tags)
+    role: editor
+    role_label: Editor / Redator
+    ext: Galeria
+    time: 2 min
+    views: 510
+    image: help/help-album-tags.svg
+    summary: Agrupe fotos e álbuns por tema ou evento para que os visitantes encontrem registros antigos em segundos.
+    keywords: tag etiqueta categoria album foto organizar tema buscar
+    mock_url: Exemplo · Etiquetas de Álbuns
+    mock_text: "Padronize os nomes das etiquetas para não criar categorias repetidas."
+    tip: Antes de criar uma etiqueta nova, verifique se já existe uma parecida no singular ou plural.
+    steps:
+      - Acesse Galeria → Etiquetas (Tags) para gerenciar as palavras-chave disponíveis.
+      - Prefira termos curtos e claros, como "formatura", "pesquisa" ou "extensão".
+      - Ao cadastrar ou editar um álbum, selecione as etiquetas que combinam com o evento.
+
+  - id: backup-e-importacao
+    title: Como salvar uma cópia de segurança (Backup) do site
+    role: admin
+    role_label: Administrador do Portal
+    ext: Backup
+    time: 3 min
+    views: 485
+    image: help/help-backup-import.svg
+    summary: Exporte páginas, menus, notícias e configurações em um único arquivo para segurança ou migração.
+    keywords: backup copia seguranca exportar importar restaurar salvar arquivo
+    mock_url: Exemplo · Cópia de Segurança
+    mock_text: "Gere um backup antes de grandes mudanças no site ou troca de equipe."
+    tip: Guarde o arquivo gerado em local seguro e evite compartilhá-lo com pessoas fora da equipe gestora.
+    steps:
+      - No painel administrativo, acesse Backup.
+      - Clique em Gerar backup e aguarde o preparo do arquivo para download.
+      - Para restaurar em outro ambiente ou recuperar dados, use a opção de Importar e envie o arquivo salvo.
+
+  - id: perfil-e-notificacoes
+    title: Como atualizar meu perfil e ler avisos do sistema
+    role: editor
+    role_label: Editor / Redator
+    ext: Conta
+    time: 2 min
+    views: 460
+    image: help/help-profile-notifications.svg
+    summary: Confira como editar seus dados pessoais, ver seu histórico de edições e acompanhar notificações na barra superior.
+    keywords: perfil conta usuario aviso notificacao sino historico dados senha
+    mock_url: Exemplo · Meu Perfil e Avisos
+    mock_text: "Mantenha seus dados atualizados e confira o ícone de sino para ler novidades."
+    tip: Ao terminar de usar o sistema em computadores compartilhados, sempre clique no botão Sair na barra superior.
+    steps:
+      - Clique no seu nome na barra superior para abrir seu perfil.
+      - Atualize suas informações e veja a lista de sites onde você tem permissão para editar.
+      - Use a aba Histórico para rever rapidamente as últimas alterações que você fez.
+      - Clique no ícone de sino para ler avisos e marcá-los como lidos.
+
+  - id: busca-e-acessibilidade
+    title: Como facilitar a busca, idiomas e acessibilidade
+    role: gestor
+    role_label: Gestor do Site
+    ext: Acessibilidade
+    time: 3 min
+    views: 430
+    image: help/help-search-accessibility.svg
+    summary: Ative alto contraste, aumento de fonte, atalhos de teclado, busca e troca de idiomas para atender todos os visitantes.
+    keywords: busca acessibilidade contraste fonte idioma teclado portugues ingles espanhol
+    mock_url: Exemplo · Acessibilidade e Busca
+    mock_text: "Atalhos de teclado, contraste e textos bem escritos tornam o site melhor para todos."
+    tip: Escreva descrições claras nas imagens e evite textos dentro de fotos; isso ajuda visitantes que usam leitores de tela e melhora as buscas.
+    steps:
+      - Em Aparência → Componentes, verifique se a barra de acessibilidade e a caixa de busca estão ativas no topo.
+      - 'Se o site atender visitantes de outros países, ative o seletor de idiomas em Configurações (ex.: Português e English).'
+      - Use títulos claros e descritivos em todas as páginas para que a busca interna encontre os resultados com facilidade.
+
+  - id: primeiros-passos-acesso
+    title: Primeiros passos, formas de acesso e erro de permissão
+    role: editor
+    role_label: Editor / Redator
+    ext: Acesso
+    time: 3 min
+    views: 1960
+    image: help/help-first-steps.svg
+    summary: Saiba como entrar no painel do seu site, usar a barra superior (Webybar) e o que fazer se aparecer aviso de falta de papel.
+    keywords: login entrar senha cafe unico admin webybar permissao papel acesso
+    mock_url: Exemplo · Acesso ao Painel
+    mock_text: "Entre com Login Único UFG, CAFe ou Conta Local usando o endereço do site seguido de /admin."
+    tip: 'Se você esquecer sua senha institucional da UFG, a troca deve ser feita no portal de contas da UFG, e não dentro do Weby.'
+    steps:
+      - 'Acesse o endereço do seu portal seguido de /admin (ex.: https://seusite.ufg.br/admin).'
+      - 'Escolha sua forma de entrada: Login Único UFG (padrão para servidores e docentes), Acesso Federado CAFe ou Conta Local.'
+      - 'Se aparecer a mensagem "Você não possui papel neste site", peça ao Admin Local ou Gestor para liberar sua permissão em Administração → Usuários.'
+      - 'Caso o portal esteja sem gestor ativo, abra um chamado junto ao Cercomp/UFG informando o endereço do site e o login do responsável.'
+      - 'Depois de entrar, use a barra superior (Webybar) para alternar rapidamente entre o site público, o painel /admin e a Ajuda.'
+
+  - id: niveis-de-acesso-e-papeis
+    title: 'Diferença entre os 5 papéis: Admin Local, Gestor, Gerente, Editor e Redator'
+    role: gestor
+    role_label: Gestor do Site
+    ext: Usuários
+    time: 3 min
+    views: 1120
+    image: help/help-roles-matrix.svg
+    summary: Entenda exatamente o que cada função pode alterar no portal e quais cuidados tomar com restrição de tema.
+    keywords: admin local gestor gerente editor chefe redator papel nivel permissao tema restrito
+    mock_url: Exemplo · Comparativo de Papéis
+    mock_text: "Um mesmo usuário pode ter papéis diferentes em portais diferentes (ex.: Admin em um site e Redator em outro)."
+    tip: 'Quando a restrição de tema está ativa (padrão de identidade visual UFG), nem mesmo o Admin Local consegue trocar o tema base — apenas ajustar blocos permitidos.'
+    steps:
+      - 'Admin Local: controle total do site (usuários, papéis, configurações, extensões, tema* e todo o conteúdo).'
+      - 'Gestor: gerencia papéis de usuários, ativa/desativa extensões, consulta histórico/estatísticas e administra todo o conteúdo.'
+      - 'Gerente: administra todo o conteúdo, layout/estilos e consulta histórico, mas não altera usuários nem extensões.'
+      - 'Editor-Chefe: cria, edita e publica páginas, notícias, eventos, banners, menus e arquivos, sem gerenciar usuários nem álbuns.'
+      - 'Redator: cria e edita páginas, notícias, eventos e arquivos (sem apagar definitivamente da lixeira) e responde Fale Conosco.'
+
+  - id: pagina-ou-noticia
+    title: 'Quando usar Página ou Notícia (e por que não aparece no menu)'
+    role: editor
+    role_label: Editor / Redator
+    ext: Conteúdo
+    time: 2 min
+    views: 1340
+    image: help/help-page-vs-news.svg
+    summary: Escolha o formato certo para cada conteúdo e evite a dúvida mais comum de quem publica uma página nova.
+    keywords: diferenca pagina noticia menu publicar nao aparece onde colocar
+    mock_url: Exemplo · Página vs Notícia
+    mock_text: "Página é para informação fixa; Notícia é para aviso com data. Publicar uma página não a coloca no menu sozinha!"
+    tip: 'Publicou uma página nova e ela não apareceu para os visitantes? Vá em Conteúdo → Menus, crie um novo item apontando para ela e marque como Publicado.'
+    steps:
+      - 'Use Página para conteúdos fixos ou de consulta permanente (Sobre a Unidade, Corpo Docente, Regimentos, Horários de Atendimento, Como Chegar).'
+      - 'Use Notícia para comunicados temporais ou com data (Abertura de Edital, Resultado Preliminar, Nota de Pesar, Cobertura de Evento).'
+      - 'Após publicar uma página nova, acesse Conteúdo → Menus para adicioná-la ao menu principal, lateral ou rodapé.'
+      - 'Verifique se tanto a página quanto o item de menu estão marcados como Publicados.'
+
+  - id: recorte-e-peso-de-imagens
+    title: 'Cuidados com peso de imagens, recorte (Crop) e PDFs pesquisáveis'
+    role: editor
+    role_label: Editor / Redator
+    ext: Arquivos
+    time: 3 min
+    views: 1085
+    image: help/help-image-crop-pdf.svg
+    summary: Deixe seu site mais leve e acessível usando o tamanho ideal de fotos, o recorte interno e PDFs que podem ser lidos por todos.
+    keywords: recorte crop peso imagem kb pdf escaneado acessivel nome arquivo jpg webp png
+    mock_url: Exemplo · Boas práticas de mídia
+    mock_text: "Fotos entre 300 KB e 500 KB carregam rápido no celular. Sempre prefira PDFs exportados do Word/LibreOffice."
+    tip: 'Antes de enviar uma foto pesada da câmera, reduza o tamanho para menos de 500 KB. Use JPG/WebP para fotos e PNG apenas para logos com fundo transparente.'
+    steps:
+      - 'Dê nomes curtos, em minúsculas, sem acentos e sem espaços (ex.: edital-04-2027-mestrado.pdf).'
+      - 'Sempre exporte documentos do Word ou LibreOffice diretamente para PDF em vez de digitalizar folhas impressas como imagem.'
+      - 'Para ajustar o enquadramento de uma imagem já enviada, vá em Conteúdo → Arquivos e clique em Recortar (Crop).'
+      - 'Selecione a área horizontal desejada e salve — ideal para capas de notícias e banners.'
+
+  - id: perguntas-frequentes-e-cuidados
+    title: Perguntas frequentes e cuidados para evitar surpresas
+    role: gestor
+    role_label: Gestor do Site
+    ext: FAQ
+    time: 3 min
+    views: 1470
+    image: help/help-faq-cautions.svg
+    summary: Respostas diretas para os problemas mais comuns relatados por editores e gestores dos portais.
+    keywords: faq duvida erro excluir usuario manutencao agendamento noticia nao aparece suporte cercomp
+    mock_url: Exemplo · Respostas Rápidas (FAQ)
+    mock_text: "Não conseguiu excluir um usuário que saiu? Isso protege o histórico de autoria — basta desmarcar os papéis dele."
+    tip: 'Quando o painel /admin aparece em Modo de Manutenção, o site público normalmente continua funcionando para os visitantes.'
+    steps:
+      - 'Não consegue excluir um usuário antigo? O sistema preserva autores de páginas, notícias e arquivos. Em Administração → Usuários, apenas desmarque os papéis dele para revogar o acesso.'
+      - 'Agendou uma notícia para amanhã e ela não aparece hoje? É o comportamento esperado — ela entra no ar sozinha na data e hora definidas.'
+      - 'Publicou uma página mas ela não aparece na navegação? Falta criar o link dela em Conteúdo → Menus.'
+      - 'Precisa de apoio porque o site ficou sem gestor ativo? Abra um chamado no atendimento do Cercomp/UFG.'
+
+  - id: checklist-acessibilidade-emag
+    title: 'Checklist rápido de acessibilidade (eMAG) e idiomas'
+    role: gestor
+    role_label: Gestor do Site
+    ext: Acessibilidade
+    time: 3 min
+    views: 745
+    image: help/help-accessibility-checklist.svg
+    summary: Cuidados simples recomendados para que qualquer pessoa consiga ler, navegar e pesquisar bem no seu portal.
+    keywords: emag acessibilidade checklist descricao imagem link claro idioma traducao analytics
+    mock_url: Exemplo · Checklist eMAG
+    mock_text: "Evite links com o texto 'clique aqui' e ative outros idiomas apenas se a equipe mantiver as traduções em dia."
+    tip: 'Em Configurações, todo site precisa de pelo menos um idioma (padrão Português do Brasil). Só habilite Inglês ou Espanhol se houver quem traduza os novos conteúdos.'
+    steps:
+      - 'Preencha o campo Descrição de toda imagem enviada em Arquivos para ajudar quem usa leitores de tela.'
+      - 'Escreva textos de link claros (ex.: "Baixar edital 2027" em vez de "clique aqui").'
+      - 'Use PDFs pesquisáveis exportados de editores de texto, evitando documentos escaneados como imagem.'
+      - 'Mantenha título e descrição do site atualizados em Configurações (eles aparecem na aba do navegador e no Google).'
+
+changelog:
+  - date: "2026-12"
+    title: Nova Central de Ajuda no próprio Weby
+    desc: Agora o link Ajuda abre guias simples, diretos e ilustrados dentro do sistema.
+  - date: "2026-12"
+    title: Lista de notícias de capa mais rápida
+    desc: Ficou mais fácil buscar e organizar as notícias em destaque no painel.
+  - date: "2026-12"
+    title: Melhorias na agenda de eventos
+    desc: Novos filtros por período e informações mais claras ao compartilhar eventos entre sites.
+  - date: "2026-12"
+    title: Download completo de álbuns aprimorado
+    desc: Baixar álbuns com muitas fotos agora funciona sem deixar o site lento.

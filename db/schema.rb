@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_153000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_131500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -302,6 +302,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_153000) do
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.index ["journal_news_id", "site_id"], name: "index_journal_news_sites_on_journal_news_id_and_site_id"
+    t.index ["site_id", "front", "position", "id"], name: "index_journal_news_sites_on_site_front_position_id", order: { position: :desc, id: :desc }
   end
 
   create_table "journal_newsletter_histories", id: :serial, force: :cascade do |t|

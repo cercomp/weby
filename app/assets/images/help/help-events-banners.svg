@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Exemplo do formulário de Eventos no Weby">
+  <rect width="720" height="400" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="364" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Novo Evento (Agenda)</text>
+  <text x="580" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Baseado na tela real</text>
+
+  <text x="46" y="88" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Imagem do evento</text>
+  <rect x="46" y="96" width="170" height="34" rx="6" fill="#e0f2fe" stroke="#0077b6" stroke-dasharray="4 3"/>
+  <text x="60" y="117" font-family="system-ui, sans-serif" font-size="12" fill="#0369a1">Selecionar imagem</text>
+
+  <text x="236" y="88" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Endereço curto (slug)</text>
+  <rect x="236" y="96" width="210" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="248" y="117" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">semana-cultura</text>
+  <circle cx="466" cy="113" r="11" fill="#0077b6"/>
+  <text x="466" y="117" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="484" y="117" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Use só letras minúsculas e hífen</text>
+
+  <text x="46" y="158" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Período * (Início — Fim)</text>
+  <rect x="46" y="166" width="188" height="34" rx="6" fill="#f8fafc" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="58" y="187" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">10/05/2027 08:00</text>
+  <text x="242" y="188" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#475569">até</text>
+  <rect x="268" y="166" width="178" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="280" y="187" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">14/05/2027 18:00</text>
+  <circle cx="466" cy="183" r="11" fill="#0f766e"/>
+  <text x="466" y="187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">2</text>
+  <text x="484" y="187" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Obrigatório para aparecer na agenda</text>
+
+  <text x="46" y="228" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Tipo de evento</text>
+  <rect x="46" y="236" width="188" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="257" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">Seminário ▾</text>
+
+  <text x="256" y="228" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Categorias</text>
+  <rect x="256" y="236" width="190" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="268" y="257" font-family="system-ui, sans-serif" font-size="12.5" fill="#0f172a">cultura, extensão</text>
+
+  <text x="46" y="298" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">E-mail de contato</text>
+  <rect x="46" y="306" width="188" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="327" font-family="system-ui, sans-serif" font-size="12" fill="#0f172a">eventos@unidade.ufg.br</text>
+
+  <text x="256" y="298" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Site / Link de inscrição</text>
+  <rect x="256" y="306" width="190" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="268" y="327" font-family="system-ui, sans-serif" font-size="12" fill="#475569">http://site.com</text>
+  <circle cx="466" cy="323" r="11" fill="#d97706"/>
+  <text x="466" y="327" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">3</text>
+  <text x="484" y="327" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Opcional: link para inscrição</text>
+</svg>

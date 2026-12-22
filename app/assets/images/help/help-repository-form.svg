@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-label="Exemplo do formulário de envio de arquivos no Repositório do Weby">
+  <rect width="720" height="400" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="364" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Repositório — Enviar Arquivos</text>
+  <text x="580" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Baseado na tela real</text>
+
+  <text x="46" y="88" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Adicionar arquivos</text>
+  <rect x="46" y="96" width="390" height="36" rx="6" fill="#e0f2fe" stroke="#0077b6" stroke-dasharray="5 3"/>
+  <text x="60" y="119" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#0369a1">Escolher arquivos (pode selecionar vários)</text>
+  <circle cx="456" cy="114" r="11" fill="#0077b6"/>
+  <text x="456" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="474" y="118" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Respeite o tamanho máximo</text>
+
+  <rect x="46" y="148" width="390" height="180" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="62" y="172" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#64748b">PRÉ-VISUALIZAÇÃO DO ARQUIVO</text>
+  <text x="62" y="196" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Arquivo:</text>
+  <text x="122" y="196" font-family="system-ui, sans-serif" font-size="12" fill="#475569">calendario-academico-2027.pdf</text>
+
+  <text x="62" y="224" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Título *</text>
+  <rect x="122" y="208" width="294" height="28" rx="5" fill="#ffffff" stroke="#0077b6" stroke-width="1.2"/>
+  <text x="132" y="226" font-family="system-ui, sans-serif" font-size="12" fill="#0f172a">Calendário Acadêmico 2027</text>
+
+  <text x="62" y="260" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Legenda</text>
+  <rect x="122" y="244" width="294" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="132" y="262" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Versão oficial aprovada</text>
+
+  <text x="62" y="296" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Descrição</text>
+  <rect x="122" y="280" width="294" height="34" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="132" y="301" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Datas de matrícula, aulas e recessos</text>
+
+  <circle cx="456" cy="222" r="11" fill="#0f766e"/>
+  <text x="456" y="226" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">2</text>
+  <text x="474" y="226" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Título é obrigatório</text>
+
+  <circle cx="456" cy="296" r="11" fill="#d97706"/>
+  <text x="456" y="300" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">3</text>
+  <text x="474" y="293" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Ajuda na busca e na</text>
+  <text x="474" y="308" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">acessibilidade</text>
+
+  <rect x="46" y="340" width="132" height="30" rx="6" fill="#0077b6"/>
+  <text x="112" y="359" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fff">Enviar arquivos</text>
+</svg>

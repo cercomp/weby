@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img" aria-label="Perguntas frequentes e cuidados rápidos do Weby">
+  <rect width="720" height="350" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="314" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Dúvidas Mais Comuns (FAQ)</text>
+
+  <rect x="46" y="78" width="628" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="100" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0b2545">? "Você não possui papel neste site"</text>
+  <text x="64" y="119" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Peça ao Admin Local ou Gestor para liberar seu acesso em Administração → Usuários.</text>
+
+  <rect x="46" y="138" width="628" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="160" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0b2545">? "Não consigo excluir um usuário que saiu"</text>
+  <text x="64" y="179" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Autores são preservados por histórico. Basta desmarcar os papéis dele para revogar o acesso.</text>
+
+  <rect x="46" y="198" width="628" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="220" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0b2545">? "Publiquei a página, mas ela não aparece no site"</text>
+  <text x="64" y="239" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Adicione um link para ela em Conteúdo → Menus e confirme se o item está como Publicado.</text>
+
+  <rect x="46" y="258" width="628" height="52" rx="8" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="64" y="280" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0b2545">? "Painel em Modo de Manutenção"</text>
+  <text x="64" y="299" font-family="system-ui, sans-serif" font-size="11.5" fill="#0369a1">Apenas a área /admin fica pausada durante atualizações; o site público segue no ar.</text>
+</svg>
