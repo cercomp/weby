@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Exemplo do painel de Estatísticas do site no Weby">
+  <rect width="720" height="340" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="304" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Estatísticas do Site</text>
+
+  <rect x="46" y="80" width="196" height="72" rx="8" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="64" y="106" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0369a1">VISITAS NO MÊS</text>
+  <text x="64" y="138" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#0b2545">12.480</text>
+
+  <rect x="262" y="80" width="196" height="72" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="280" y="106" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">CONTEÚDOS PUBLICADOS</text>
+  <text x="280" y="138" font-family="system-ui, sans-serif" font-size="26" font-weight="800" fill="#0b2545">342</text>
+
+  <rect x="478" y="80" width="196" height="72" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="496" y="106" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">MAIS ACESSADO</text>
+  <text x="496" y="132" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0b2545">Editais e Calendário</text>
+
+  <text x="46" y="186" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#334155">Evolução de acessos (exemplo ilustrativo)</text>
+  <rect x="46" y="246" width="54" height="44" rx="4" fill="#93c5fd"/>
+  <rect x="120" y="226" width="54" height="64" rx="4" fill="#60a5fa"/>
+  <rect x="194" y="210" width="54" height="80" rx="4" fill="#3b82f6"/>
+  <rect x="268" y="232" width="54" height="58" rx="4" fill="#0077b6"/>
+  <rect x="342" y="198" width="54" height="92" rx="4" fill="#0b2545"/>
+  <text x="424" y="240" font-family="system-ui, sans-serif" font-size="12" fill="#475569">Use esses números para</text>
+  <text x="424" y="258" font-family="system-ui, sans-serif" font-size="12" fill="#475569">descobrir quais páginas e</text>
+  <text x="424" y="276" font-family="system-ui, sans-serif" font-size="12" fill="#475569">notícias interessam mais</text>
+  <text x="424" y="294" font-family="system-ui, sans-serif" font-size="12" fill="#475569">ao seu público.</text>
+</svg>

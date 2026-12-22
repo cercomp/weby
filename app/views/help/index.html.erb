@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-br" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Central de Ajuda · Weby</title>
+  <%= stylesheet_link_tag 'help_center', media: 'all' %>
+</head>
+<body>
+  <header class="topbar">
+    <%= link_to main_app.root_url(subdomain: nil), class: 'brand' do %>
+      <div class="brand-mark">W</div>
+      <span>Ajuda do Weby</span>
+      <span class="brand-pill">UFG</span>
+    <% end %>
+    <div class="top-actions">
+      <%= link_to 'Voltar aos sites', main_app.root_url(subdomain: nil), class: 'top-link' %>
+      <button type="button" class="btn" id="theme-toggle">Tema escuro</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Guia rápido para o dia a dia</div>
+      <h1>Como podemos ajudar você hoje?</h1>
+      <p>Explicações simples, dicas de preenchimento e exemplos visuais para usar melhor cada recurso do seu site no Weby.</p>
+      <div class="search-shell">
+        <input type="search" id="search-input" placeholder="Buscar por notícia, página, menu, álbum, banner, lixeira..." aria-label="Buscar guias de ajuda">
+        <span class="search-kbd">/</span>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" data-q="agendar">Agendar notícia</button>
+        <button type="button" class="chip" data-q="pagina">Criar página</button>
+        <button type="button" class="chip" data-q="submenu">Organizar menu</button>
+        <button type="button" class="chip" data-q="album">Álbum de fotos</button>
+        <button type="button" class="chip" data-q="equipe">Dar acesso à equipe</button>
+        <button type="button" class="chip" data-q="lixeira">Recuperar item</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="role-bar">
+      <div class="role-tabs" role="tablist" aria-label="Filtrar por tipo de tarefa">
+        <button type="button" class="role-tab active" data-role="all">Todos</button>
+        <button type="button" class="role-tab" data-role="editor">Editor / Redator</button>
+        <button type="button" class="role-tab" data-role="gestor">Gestor do Site</button>
+        <button type="button" class="role-tab" data-role="admin">Administrador</button>
+      </div>
+      <div class="result-count" id="result-count"></div>
+    </div>
+
+    <div class="layout-2col">
+      <div>
+        <div class="guides-grid" id="guides-grid"></div>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h3>Mais consultados</h3>
+          <div id="top-rank"></div>
+        </div>
+        <div class="panel">
+          <h3>Novidades do Weby</h3>
+          <div id="changelog-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <h2 class="section-title">Dicas rápidas para deixar seu site ainda melhor</h2>
+    <div class="features-strip">
+      <div class="feat-box">
+        <strong>Títulos claros e diretos</strong>
+        <p>Ajuda os visitantes a encontrar o que procuram logo na primeira leitura, inclusive no celular.</p>
+      </div>
+      <div class="feat-box">
+        <strong>Resumos curtos</strong>
+        <p>Use até duas frases no resumo de notícias e eventos para manter as listas bonitas e fáceis de ler.</p>
+      </div>
+      <div class="feat-box">
+        <strong>Datas de início e fim</strong>
+        <p>Agende notícias e banners com período certo para o seu portal nunca ficar desatualizado.</p>
+      </div>
+      <div class="feat-box">
+        <strong>Arquivos bem nomeados</strong>
+        <p>Prefira nomes simples (sem acentos ou espaços excessivos) e revise a lixeira antes de apagar algo.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    Central de Ajuda do Weby · Universidade Federal de Goiás (UFG)
+  </footer>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Guia de ajuda">
+    <div class="drawer" id="drawer-content"></div>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+    <div class="lightbox-card" id="lightbox-body"></div>
+  </div>
+
+  <script id="help-center-data" type="application/json"><%= raw json_escape({ guides: @guides, changelog: @changelog, initialGuideId: @initial_guide_id }.to_json) %></script>
+  <%= javascript_include_tag 'help_center' %>
+</body>
+</html>

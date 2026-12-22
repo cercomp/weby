@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img" aria-label="Comparativo dos 5 papéis padrão do Weby">
+  <rect width="720" height="360" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="324" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Os 5 Papéis Padrão do Weby</text>
+
+  <rect x="46" y="78" width="628" height="38" rx="7" fill="#ede9fe" stroke="#6d28d9"/>
+  <text x="62" y="102" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#5b21b6">Admin Local</text>
+  <text x="190" y="102" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Controle total: usuários, papéis, configurações, extensões, tema* e conteúdo.</text>
+
+  <rect x="46" y="122" width="628" height="38" rx="7" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="62" y="146" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0369a1">Gestor</text>
+  <text x="190" y="146" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Gerencia usuários/papéis, extensões, histórico, estatísticas e todo o conteúdo.</text>
+
+  <rect x="46" y="166" width="628" height="38" rx="7" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="62" y="190" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f766e">Gerente</text>
+  <text x="190" y="190" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Gerencia conteúdo, layout/estilos e consulta histórico. Não altera usuários.</text>
+
+  <rect x="46" y="210" width="628" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="234" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Editor-Chefe</text>
+  <text x="190" y="234" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Cria, edita e publica páginas, notícias, menus, eventos, banners e arquivos.</text>
+
+  <rect x="46" y="254" width="628" height="38" rx="7" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="62" y="278" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Redator</text>
+  <text x="190" y="278" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Cria e edita conteúdo (sem apagar da lixeira). Não altera layout nem banners.</text>
+
+  <text x="46" y="320" font-family="system-ui, sans-serif" font-size="11.5" fill="#92400e">* Com restrição de tema ativa (padrão UFG), mesmo o Admin Local não troca o tema base.</text>
+</svg>

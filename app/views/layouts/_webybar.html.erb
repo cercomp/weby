@@ -10,9 +10,11 @@
           <%= link_to main_app.site_admin_path, class: 'nav-link btn-admin-dash', title: t('.admin_area') do %>
             <i class="fa fa-tachometer" aria-hidden="true"></i> <%= t(".dashboard") %>
           <% end if current_user.has_role_in?(current_site) %>
-          <%= link_to current_settings.help_site, target: '_blank', class: 'nav-link', title: t('.help_site') do %>
+          <% help_url = current_settings.help_site.presence || main_app.help_center_path %>
+          <% help_external = current_settings.help_site.present? %>
+          <%= link_to help_url, target: (help_external ? '_blank' : nil), rel: (help_external ? 'noopener' : nil), class: 'nav-link', title: t('.help_site') do %>
             <i class="fa fa-question-circle" aria-hidden="true"></i> <%= t(".help") %>
-          <% end if current_settings.help_site %>
+          <% end %>
         </nav>
       </div>
 

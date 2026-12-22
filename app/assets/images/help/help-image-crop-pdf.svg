@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img" aria-label="Recorte de imagem, peso ideal e PDFs pesquisáveis no Weby">
+  <rect width="720" height="350" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="314" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Cuidados com Imagens, Recorte (Crop) e PDFs</text>
+
+  <rect x="46" y="80" width="200" height="170" rx="9" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="64" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">1. Peso da imagem</text>
+  <text x="64" y="136" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Prefira entre</text>
+  <text x="64" y="158" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#0077b6">300–500 KB</text>
+  <text x="64" y="186" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Fotos: JPG ou WebP</text>
+  <text x="64" y="204" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Logos: PNG transparente</text>
+
+  <rect x="260" y="80" width="200" height="170" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="278" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">2. Recortar (Crop)</text>
+  <rect x="278" y="126" width="164" height="68" rx="6" fill="#99f6e4" stroke="#0f766e" stroke-dasharray="5 3" stroke-width="1.5"/>
+  <text x="360" y="165" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#0f766e">Área horizontal</text>
+  <text x="278" y="216" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">Ajuste o enquadramento</text>
+  <text x="278" y="232" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">direto em Arquivos.</text>
+
+  <rect x="474" y="80" width="200" height="170" rx="9" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="492" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">3. PDFs acessíveis</text>
+  <text x="492" y="138" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">Exporte do Word ou</text>
+  <text x="492" y="156" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">LibreOffice para PDF.</text>
+  <text x="492" y="186" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#92400e">Evite PDF escaneado</text>
+  <text x="492" y="204" font-family="system-ui, sans-serif" font-size="11.5" fill="#78350f">como imagem (fica</text>
+  <text x="492" y="220" font-family="system-ui, sans-serif" font-size="11.5" fill="#78350f">pesado e inacessível).</text>
+
+  <rect x="46" y="268" width="628" height="44" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="64" y="294" font-family="system-ui, sans-serif" font-size="12" fill="#334155">Nome ideal: <tspan font-family="ui-monospace, monospace" font-weight="700" fill="#0f766e">edital-04-2027-mestrado.pdf</tspan>   (evite espaços, acentos e "FINAL v2!!")</text>
+</svg>

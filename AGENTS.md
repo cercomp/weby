@@ -7,6 +7,7 @@
 1. **Proibição absoluta de acesso a bancos de produção ou homologação remota:** nunca conectar ou executar queries/scripts (`psql`, `rails runner`, `ruby`, `python`, `curl`, etc.) contra IPs ou hosts institucionais (`*.ufg.br`, `*.cercomp.ufg.br`, `200.137.*`) nem bases institucionais.
 2. **Proibição de leitura de credenciais ou dumps reais:** nunca ler, exibir ou incluir no contexto arquivos como `.env.production`, `application-prod.properties`, `config/master.key`, `*.dump`, `*.sql` com `INSERT` de dados reais ou `.csv` exportados de produção.
 3. **Desenvolvimento e testes 100% locais:** usar exclusivamente containers locais, `--network none` (para specs unitários/isolados) ou dados sintéticos/factories.
+4. **Você tem permissão para acessar o conteúdo do site weby.cercomp.ufg.br para coletar dados para construção do menu de ajuda da ferramente /help.
 
 ## 2. Arquitetura e Padrões Técnicos do Weby
 
@@ -19,6 +20,7 @@
   - **Paginação, busca e `/feed`:** `Kaminari.config.max_per_page = 100` e `Weby::ElasticQueryHelper::MAX_PER_PAGE = 100`; consultas Elasticsearch usam `Weby::ElasticQueryHelper.with_db_fallback` e `**kwargs` no Ruby 3.3; `GET /feed` limita a 20 itens, omite `Set-Cookie` e usa cache HTTP/Redis (`race_condition_ttl`).
   - **Proteção contra bots e segurança:** ordenação SQL via `Weby::SortSanitizer`; formulários públicos protegidos por `Weby::FormGuard`; endpoints de download de álbuns/fotos bloqueiam crawlers com `403` e links HTML usam `rel="nofollow"`.
   - **Homologação e assets:** `ASSETS_LOCAL=true` ou `STORAGE_*_ASSETS` isola assets estáticos sem sobrescrever o bucket de produção.
+  - **Central de Ajuda integrada (`/help`):** a fonte única de verdade dos guias do usuário vive em `config/help_center/guides.yml` (servida por `HelpController#index`, com alias `/ajuda` e usada por padrão pelo link `? Ajuda` na `_webybar` e layouts quando `current_settings.help_site` está vazio). Sempre que uma funcionalidade voltada ao usuário for criada ou alterada, atualize `config/help_center/guides.yml` (e a lista `changelog`) no mesmo commit/PR e valide `spec/requests/help_spec.rb`.
 
 ## 3. Como Rodar Testes e Validações Localmente
 

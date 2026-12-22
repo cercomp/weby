@@ -75,10 +75,10 @@
             <li><%= link_to t('.unlock'), new_user_unlock_path %></li>
             <li>•</li>
             <li><%= link_to t('.sites'), root_url(subdomain: nil, protocol: 'http') %></li>
-            <% if current_settings.help_site %>
-              <li>•</li>
-              <li><%= link_to t('.help'), current_settings.help_site, target: '_blank' %></li>
-            <% end %>
+            <% help_url = current_settings.help_site.presence || main_app.help_center_path %>
+            <% help_external = current_settings.help_site.present? %>
+            <li>•</li>
+            <li><%= link_to t('.help'), help_url, target: (help_external ? '_blank' : nil), rel: (help_external ? 'noopener' : nil) %></li>
           </ul>
         </nav>
       </div>

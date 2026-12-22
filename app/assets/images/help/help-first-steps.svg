@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 350" width="720" height="350" role="img" aria-label="Primeiros passos e formas de acesso ao Weby">
+  <rect width="720" height="350" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="314" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Primeiros Passos e Acesso (/admin)</text>
+
+  <rect x="46" y="80" width="200" height="120" rx="9" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="64" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">1. Login Único UFG</text>
+  <text x="64" y="132" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">Padrão para servidores</text>
+  <text x="64" y="149" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">e docentes. Use seu</text>
+  <text x="64" y="166" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">usuário e senha únicos.</text>
+
+  <rect x="260" y="80" width="200" height="120" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="278" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">2. Acesso CAFe</text>
+  <text x="278" y="132" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">Login federado para</text>
+  <text x="278" y="149" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">quem entra pela rede</text>
+  <text x="278" y="166" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">acadêmica CAFe.</text>
+
+  <rect x="474" y="80" width="200" height="120" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="492" y="108" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0b2545">3. Conta Local</text>
+  <text x="492" y="132" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">Para colaboradores</text>
+  <text x="492" y="149" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">externos com conta</text>
+  <text x="492" y="166" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">criada pela gestão.</text>
+
+  <rect x="46" y="220" width="628" height="44" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="64" y="246" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#92400e">Cuidado: se esquecer a senha institucional, redefina no portal de contas da UFG (não no Weby).</text>
+
+  <rect x="46" y="276" width="628" height="38" rx="8" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="64" y="299" font-family="system-ui, sans-serif" font-size="12" fill="#0369a1">Dica: ao entrar, a barra superior (Webybar) aparece com atalho rápido para /admin e ? Ajuda.</text>
+</svg>

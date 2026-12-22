@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Exemplo de cópia de segurança e importação de site no Weby">
+  <rect width="720" height="340" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="304" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Cópia de Segurança (Backup)</text>
+
+  <rect x="46" y="84" width="300" height="184" rx="10" fill="#e0f2fe" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="68" y="114" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#0b2545">1. Salvar uma cópia</text>
+  <text x="68" y="142" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">Reúne páginas, menus, notícias e</text>
+  <text x="68" y="160" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">configurações em um único arquivo.</text>
+  <rect x="68" y="196" width="160" height="36" rx="7" fill="#0077b6"/>
+  <text x="148" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fff">Gerar backup</text>
+
+  <rect x="374" y="84" width="300" height="184" rx="10" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="396" y="114" font-family="system-ui, sans-serif" font-size="15" font-weight="700" fill="#0b2545">2. Restaurar / Importar</text>
+  <text x="396" y="142" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">Envie um arquivo de backup salvo</text>
+  <text x="396" y="160" font-family="system-ui, sans-serif" font-size="12.5" fill="#334155">anteriormente para recuperar dados.</text>
+  <rect x="396" y="196" width="168" height="36" rx="7" fill="#0f766e"/>
+  <text x="480" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#fff">Selecionar arquivo</text>
+
+  <text x="46" y="298" font-family="system-ui, sans-serif" font-size="12" fill="#64748b">Dica: gere uma cópia antes de grandes reformas no site ou troca de gestão.</text>
+</svg>
