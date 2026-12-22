@@ -10,12 +10,6 @@ GIT
       terrapin (~> 0.6.0)
 
 PATH
-  remote: vendor/engines/acadufg
-  specs:
-    acadufg (0.0.1)
-      rails (> 4.0)
-
-PATH
   remote: vendor/engines/calendar
   specs:
     calendar (0.0.1)
@@ -567,7 +561,6 @@ PLATFORMS
   x86_64-linux
 
 DEPENDENCIES
-  acadufg!
   active_model_serializers
   activemodel-serializers-xml
   acts-as-taggable-on (~> 13.0)
