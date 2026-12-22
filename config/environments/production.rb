@@ -27,9 +27,8 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present? || ENV['ASSETS_LOCAL'].to_s == 'true'
 
-  # Compress JavaScripts and CSS (skips re-minifying already-minified *.min.js files).
-  require Rails.root.join('lib/weby/assets')
-  config.assets.js_compressor = Weby::Assets::SkipMinifiedTerserCompressor.new
+  # Compress JavaScripts and CSS.
+  config.assets.js_compressor = :terser
   config.assets.css_compressor = :sass
 
   # `config.assets.precompile` and `config.assets.version` have moved to config/initializers/assets.rb
