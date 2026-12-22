@@ -250,8 +250,6 @@ Rails.application.routes.draw do
         resources :pages, only: [:index, :create, :update, :show]
         resources :components, only: [:index, :update]
         get '/users/find' => 'users#find', as: :find_user
-        #post '/login' => 'sessions#create'
-        #delete '/logout' => 'sessions#destroy'
       end
       get '/' => 'api#root'
       match '*query' => 'api#not_found', via: :all
