@@ -109,7 +109,7 @@ class Sites::Admin::SkinsController < ApplicationController
   end
 
   def add_custom_color
-    return redirect_to :back, flash: { error: t('only_admin') } unless current_user.is_admin?
+    return redirect_back(fallback_location: site_admin_skin_path(@skin), flash: { error: t('only_admin') }) unless current_user.is_admin?
 
     color_name = params[:color_name]
     color_value = params[:color_value]
@@ -135,7 +135,7 @@ class Sites::Admin::SkinsController < ApplicationController
   end
 
   def remove_custom_color
-    return redirect_to :back, flash: { error: t('only_admin') } unless current_user.is_admin?
+    return redirect_back(fallback_location: site_admin_skin_path(@skin), flash: { error: t('only_admin') }) unless current_user.is_admin?
 
     color_name = params[:color_name]
     variable_name = params[:variable_name]

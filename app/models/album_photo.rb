@@ -30,7 +30,7 @@ class AlbumPhoto < ApplicationRecord
       s3_region: region,
       s3_headers: {
         'Cache-Control' => 'public, s-maxage=31536000, maxage=15552000',
-        'Expires' => 1.year.from_now.to_formatted_s(:rfc822).to_s
+        'Expires' => 1.year.from_now.to_fs(:rfc822).to_s
       },
       s3_credentials: {
         bucket: ENV['STORAGE_BUCKET_ALBUM'],

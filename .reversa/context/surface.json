@@ -50,8 +50,7 @@
     "Makefile"
   ],
   "ci_cd": [
-    ".gitlab-ci.yml",
-    ".travis.yml"
+    ".gitlab-ci.yml"
   ],
   "docker": {
     "dockerfile": "docker/Dockerfile",

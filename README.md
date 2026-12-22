@@ -1,7 +1,5 @@
 ![Weby CMS](https://files.cercomp.ufg.br/weby/up/350/o/weby-logo.png)
 
-[![Build Status](https://travis-ci.org/cercomp/weby.png?branch=master)](https://travis-ci.org/cercomp/weby)
-
 Para informações em Português do Brasil acesse o [site do projeto](http://weby.cercomp.ufg.br).
 
 __About__

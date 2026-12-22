@@ -17,7 +17,6 @@ module Weby
     # the framework and any gems in your application.
 
     # Custom directories with classes and modules you want to be autoloadable.
-    config.enable_dependency_loading = true
     config.autoload_paths += Dir["#{config.root}/lib"]
     Rails.autoloaders.main.ignore(Rails.root.join('lib/puma'))
     config.autoload_paths += Dir["#{config.root}/lib/weby/components/**/*"]
