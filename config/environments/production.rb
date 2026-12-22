@@ -2,7 +2,7 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
-  config.cache_classes = true
+  config.enable_reloading = false
 
   # Eager load code on boot. This eager loads most of Rails and
   # your application in memory, allowing both threaded web servers
@@ -27,8 +27,9 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present? || ENV['ASSETS_LOCAL'].to_s == 'true'
 
-  # Compress JavaScripts and CSS.
-  config.assets.js_compressor = :terser
+  # Compress JavaScripts and CSS (skips re-minifying already-minified *.min.js files).
+  require Rails.root.join('lib/weby/assets')
+  config.assets.js_compressor = Weby::Assets::SkipMinifiedTerserCompressor.new
   config.assets.css_compressor = :sass
 
   # `config.assets.precompile` and `config.assets.version` have moved to config/initializers/assets.rb
@@ -73,7 +74,7 @@ Rails.application.configure do
       s3_region: region,
       s3_headers: {
         'Cache-Control' => 'public, s-maxage=31536000, maxage=15552000',
-        'Expires' => 1.year.from_now.to_formatted_s(:rfc822).to_s
+        'Expires' => 1.year.from_now.to_fs(:rfc822).to_s
       },
       s3_credentials: {
         bucket: ENV['STORAGE_BUCKET'],

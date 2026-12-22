@@ -63,6 +63,10 @@ precompile:
   only:
     - master
     - develop
+  cache:
+    key: "sprockets-${CI_PROJECT_ENV}"
+    paths:
+      - tmp/cache/assets/
   script:
     - mkdir -p log
     ## Assets precompile

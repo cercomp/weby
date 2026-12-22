@@ -48,41 +48,168 @@ module Weby
       end
     end
 
-    def self.should_compile? path
-      BLACKLIST.each do |black|
-        return false if path.to_s.match(black)
+    class SkipMinifiedTerserCompressor
+      VERSION = '1'
+
+      def initialize(options = {})
+        require 'terser'
+        @compressor = ::Terser::Compressor.new(options)
+        @cache_key = -"SkipMinifiedTerser:#{::Terser::VERSION}:#{VERSION}:#{@compressor.cache_key}"
       end
-      #puts path
-      return true
+
+      def self.instance
+        @instance ||= new
+      end
+
+      def self.call(input)
+        instance.call(input)
+      end
+
+      def self.cache_key
+        instance.cache_key
+      end
+
+      attr_reader :cache_key
+
+      def call(input)
+        name = input[:name].to_s
+        filename = input[:filename].to_s
+        return input[:data] if name.end_with?('.min') || filename.end_with?('.min.js')
+
+        @compressor.call(input)
+      end
+    end
+
+    def self.should_compile?(path)
+      logical = path.to_s
+      return false if logical.empty?
+      return false if logical.match?(%r{(?:\A|/)_}) # Sass partials
+
+      # Always keep binary/static assets (images, icons, fonts) except sourcemaps/archives
+      return true if logical.match?(STATIC_EXTENSIONS)
+
+      # TinyMCE loads plugins/skins/themes/langs dynamically from window.tinymce.baseURL = '/assets/tinymce'
+      return true if logical.start_with?('tinymce/') && logical.end_with?('.js', '.css')
+
+      # FullCalendar locale files loaded dynamically via I18n.locale
+      return true if logical.match?(%r{\Afullcalendar/lang/[^/]+\.js\z})
+
+      # Exact JS/CSS entrypoints used by app, themes, engines and components
+      WHITELIST.include?(logical)
     end
 
     private
 
-    BLACKLIST = [
-        /^codeMirror\//,
-        /^datetimepicker\//,
-        /^fileupload\//,
-        /^floatthead\//,
-        /jquery\.cookie\.js/,
-        /jquery\.lightbox\_me\.js/,
-        /jquery\.nivo\.slider\.pack\.js/,
-        /nestedsortable\/jquery\.ui\.nestedSortable\.js/,
-        /rgbcolor\.js/,
-        /google\/lato\.css/,
-        /jquery\.datetimepicker\./,
-        /select2\-bootstrap\.css/,
-        /^daterangepicker/,
-        /^moment(\/|\.js)/,
-        #/^fullcalendar/,
-        /font\-awesome\.css/,
-        /^cropper\.js/,
-        /^d3(\.min)?\.js/,
-        /^select2/,
-        /bootstrap/,
-        /^jquery(\.ui\.|\.min\.js|\_ujs\.js|\-ui)/,
-        /^@?playwright/,
-        /^_/
-      ]
+    STATIC_EXTENSIONS = /\.(?:png|jpe?g|gif|svg|ico|webp|woff2?|ttf|eot|otf)\z/i
+
+    WHITELIST = Set.new(%w[
+      application.js
+      admin.js
+      admin/custom_colors.js
+      base.js
+      weby_pages.js
+      weby_sessions.js
+      error_pages.js
+      help_center.js
+      albums.form.js
+      albums.photos.js
+      components.form.js
+      extended.form.js
+      image_size_picker.js
+      menus.index.js
+      notifications.form.js
+      pages.admin.index.js
+      pages.form.js
+      pages.index.js
+      repositories.crop.js
+      repositories.index.js
+      repositories.new.js
+      repository.dialog.js
+      roles.index.js
+      search_action.js
+      searches.js
+      settings.index.js
+      sites.form.js
+      skins.js
+      statistics.index.js
+      styles.form.js
+      target.dialog.js
+      users.enrole.js
+      users.enroled.js
+      init/codemirror.js
+      init/datetime.js
+      init/sortable.js
+      init/tinymce.js
+      toastui-editor-all.min.js
+      toastui-editor-pt-br.js
+      jquery.tagcanvas.min.js
+      fullcalendar.js
+      alternative.js
+      jornal.js
+      level2.js
+      level3.js
+      portal.js
+      ufg2.js
+      calendar/events.form.js
+      calendar/events.index.js
+      feedback/admin.groups.index.js
+      journal/admin.news.fronts.js
+      journal/admin.news.index.js
+      journal/admin.news.newsletter.js
+      journal/news.form.js
+      journal/news.index.js
+      sticker/admin.banners.fronts.js
+      sticker/admin.banners.index.js
+      albums_list.js
+      auto_translate.js
+      changeContrast.js
+      jquery.flexslider-photo_slider.js
+      lightbox-photo_slider.js
+      news_as_home.js
+      photo_slider.js
+      show.js
+      application.css
+      weby_pages.css
+      weby_sessions.css
+      weby-assets.css
+      webybar.css
+      help_center.css
+      auto_translate.css
+      banner_list_flexslider.css
+      cropper.css
+      datetime.css
+      fullcalendar.css
+      image_size_picker.css
+      maxi_layout.css
+      mini_layout.css
+      repository_search.css
+      search_results.css
+      sortable.css
+      target.dialog.css
+      toastui-editor.min.css
+      shared/contrast_black.css
+      shared/contrast_blue.css
+      shared/contrast_yellow.css
+      alternative.css
+      jornal.css
+      level2.css
+      level3.css
+      portal.css
+      this2.css
+      ufg.css
+      ufg2.css
+      breadcrumb.css
+      feed.css
+      flexslider-photo_slider.css
+      institutional_links.css
+      lightbox-photo_slider.css
+      menu_accessibility.css
+      menu_i18n.css
+      news_as_home.css
+      old_gov_bar.css
+      photo_slider.css
+      search_box.css
+    ]).freeze
 
   end
 end
