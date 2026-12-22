@@ -77,9 +77,15 @@ describe Sites::PagesController do
   end
 
   describe "GET #frame" do
-    it "renders plain message when URL is invalid or missing" do
+    it "returns 422 with plain message when URL is invalid or missing" do
       get :frame, params: { url: 'javascript:alert(1)' }
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to eq('URL inválida')
+    end
+
+    it "blocks loopback SSRF attempts with 422" do
+      get :frame, params: { url: 'http://127.0.0.1:8080/internal-status' }
+      expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to eq('URL inválida')
     end
   end

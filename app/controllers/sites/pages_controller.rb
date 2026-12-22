@@ -37,17 +37,22 @@ class Sites::PagesController < ApplicationController
   end
 
   def frame
-    if params[:url].present? && params[:url].match(/^(http|ftp)/)
-      begin
-        uri = URI(params[:url])
-        cnt = URI.open(uri).read
-        render html: cnt.html_safe
-      rescue => exception
-        render plain: 'URL inválida'
-      end
-    else
-      render plain: 'URL inválida'
-    end
+    result = Weby::SafeFrameFetcher.fetch(params[:url].to_s)
+    sanitized = Weby::SafeFrameFetcher.sanitize_html(result.body)
+
+    response.set_header('Content-Security-Policy', Weby::SafeFrameFetcher::RESTRICTIVE_CSP)
+    response.set_header('X-Content-Type-Options', 'nosniff')
+    render html: sanitized.html_safe, layout: false
+  rescue Weby::SafeFrameFetcher::InvalidUrlError,
+         Weby::SafeFrameFetcher::BlockedAddressError,
+         Weby::SafeFrameFetcher::TooManyRedirectsError,
+         Weby::SafeFrameFetcher::UnsupportedContentTypeError
+    render plain: 'URL inválida', status: :unprocessable_entity
+  rescue Weby::SafeFrameFetcher::TimeoutError
+    render plain: 'Tempo limite ao carregar URL', status: :gateway_timeout
+  rescue Weby::SafeFrameFetcher::ResponseTooLargeError,
+         Weby::SafeFrameFetcher::FetchError
+    render plain: 'Erro ao carregar URL', status: :bad_gateway
   end
 
   private
