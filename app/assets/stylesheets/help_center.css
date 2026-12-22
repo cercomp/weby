@@ -167,7 +167,8 @@ code {
   text-transform: uppercase;
   margin-bottom: 16px;
 }
-.hero h1 { margin: 0 0 12px; font-size: clamp(28px, 4.4vw, 44px); line-height: 1.12; letter-spacing: -0.025em; }
+.hero h1 { margin: 0 0 12px; font-size: 42px; line-height: 1.12; letter-spacing: -0.025em; }
+@media (max-width: 640px) { .hero h1 { font-size: 30px; } }
 .hero p { margin: 0 auto 28px; max-width: 600px; font-size: 16.5px; color: #dbeafe; }
 
 .search-shell {
@@ -321,7 +322,8 @@ code {
 }
 .drawer-backdrop.open { display: flex; }
 .drawer {
-  width: min(640px, 100vw);
+  width: 100%;
+  max-width: 640px;
   height: 100%;
   background: var(--surface);
   box-shadow: var(--shadow-lg);
