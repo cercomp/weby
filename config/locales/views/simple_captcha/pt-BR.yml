@@ -4,7 +4,7 @@ pt-BR:
     label: "Confirmação de segurança"
     refresh_button_text: "Atualizar código"
     captcha_code: "O código digitado não confere com a imagem. Tente novamente."
-    hint: "Insira os 5 caracteres exibidos acima (não diferencia maiúsculas de minúsculas)."
+    hint: "Insira os 6 caracteres exibidos acima (não diferencia maiúsculas de minúsculas)."
     message:
       default: "O código digitado não confere com a imagem"
       user: "A imagem e o código são diferentes"
