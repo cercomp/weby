@@ -1,7 +1,7 @@
 print('Updating Roles...')
 Role.find_each do |role|
   if role.permissions && role.permissions.match(/^{/)
-    perm = eval(role.permissions)
+    perm = Weby::SafeHashSerializer.parse(role.permissions)
 
     next if perm['pages'].blank?
     actions = perm['pages'].dup
@@ -10,13 +10,13 @@ Role.find_each do |role|
     actions.delete('sort')
     perm['events'] = actions
     perm['pages'] = actions
-    role.update_attribute :permissions, perm.to_s
+    role.update_attribute :permissions, Weby::SafeHashSerializer.dump(perm)
   end
 end
 print("OK\n")
 print("Updating Components...")
 Component.where(name: 'front_news').find_each do |component|
-  sett = eval(component.settings)
+  sett = Weby::SafeHashSerializer.parse(component.settings)
   if sett['type_filter'] == 'events'
     component.name = 'event_list'
     sett['template'] = 'front'
@@ -26,7 +26,7 @@ Component.where(name: 'front_news').find_each do |component|
     sett['order_by'] = 'created_at'
   end
   sett.delete('type_filter')
-  component.settings = sett.to_s
+  component.settings = Weby::SafeHashSerializer.dump(sett)
   component.save
 end
 print("OK\n")

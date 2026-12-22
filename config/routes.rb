@@ -201,7 +201,6 @@ Rails.application.routes.draw do
       get 'journal', to: redirect { |_, _| site = Site.active.first; site ? "/admin/sites/#{site.id}/edit" : "/admin/sites" }
       get 'news', to: redirect { |_, _| site = Site.active.first; site ? "/admin/sites/#{site.id}/edit" : "/admin/sites" }
       match 'settings' => 'settings#index', via: [:get, :put]
-      post 'settings/exec' => 'settings#exec', as: :exec
       resources :users do
         collection do
           get :manage_roles
