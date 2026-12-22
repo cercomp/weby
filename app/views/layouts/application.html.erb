@@ -8,6 +8,7 @@
     <%= favicon_link_tag asset_url('favicon.ico') %>
     <title>Weby | UFG<%= " - #{yield :title}" if content_for?(:title) %></title>
     <%= stylesheet_link_tag 'application' %>
+    <%= stylesheet_link_tag 'contextual_help' %>
     <%# NOTE: review here %>
     <%= yield :stylesheets %>
     <%= yield :components_stylesheets %>
@@ -121,8 +122,40 @@
     </footer>
 
     <%# NOTE: review here %>
+    <button type="button"
+            id="ch-trigger"
+            class="ch-fab"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="ch-drawer"
+            aria-label="Ajuda desta tela (atalho Alt+H)"
+            data-controller-path="<%= controller_path %>"
+            data-help-endpoint="<%= main_app.help_center_context_path %>">
+      <span class="ch-fab-icon" aria-hidden="true">?</span>
+      <span>Ajuda</span>
+    </button>
+
+    <div id="ch-backdrop" class="ch-backdrop" hidden>
+      <aside id="ch-drawer" class="ch-drawer" role="dialog" aria-modal="true" aria-labelledby="ch-title">
+        <div class="ch-head">
+          <div>
+            <div class="ch-eyebrow">Ajuda desta tela</div>
+            <h2 id="ch-title" class="ch-title">Ajuda do painel</h2>
+          </div>
+          <button type="button" id="ch-close" class="ch-close" aria-label="Fechar ajuda">×</button>
+        </div>
+        <div id="ch-body" class="ch-body"></div>
+        <div class="ch-foot">
+          <a id="ch-full-link" class="ch-full-link" href="<%= main_app.help_center_path %>">Ver guia completo →</a>
+          <span class="ch-kbd-hint">Atalho: Alt+H · Esc para fechar</span>
+        </div>
+        <div id="ch-status" class="sr-only" aria-live="polite"></div>
+      </aside>
+    </div>
+
     <%= yield :body_end %>
     <%= javascript_include_tag "application" %>
+    <%= javascript_include_tag "contextual_help" %>
     <%= yield :javascripts %>
   </body>
 </html>

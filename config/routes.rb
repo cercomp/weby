@@ -308,6 +308,7 @@ Rails.application.routes.draw do
     end
   end
   get 'help' => 'help#index', as: :help_center
+  get 'help/context' => 'help#context', as: :help_center_context
   get 'ajuda' => redirect('/help')
   get 'robots.txt' => 'sites#robots', format: 'txt'
   get '*not_found' => 'application#render_404'

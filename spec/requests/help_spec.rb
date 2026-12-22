@@ -44,4 +44,21 @@ RSpec.describe 'Central de Ajuda (/help)' do
       expect(entry['desc']).to be_a(String).and(satisfy { |v| !v.strip.empty? })
     end
   end
+
+  it 'mapeia form_contexts para guias validos com dicas de campos em String' do
+    contexts = data['form_contexts']
+    guide_ids = guides.map { |g| g['id'] }
+    expect(contexts).to be_a(Hash)
+    expect(contexts).to have_key('default')
+
+    contexts.each do |ctrl, ctx|
+      expect(ctx['title']).to be_a(String).and(satisfy { |v| !v.strip.empty? }), "Sem title em #{ctrl}"
+      expect(guide_ids).to include(ctx['guide']), "Guia invalido '#{ctx['guide']}' em #{ctrl}"
+      expect(ctx['fields']).to be_an(Array).and(be_any), "Sem fields em #{ctrl}"
+      ctx['fields'].each do |field|
+        expect(field['name']).to be_a(String).and(satisfy { |v| !v.strip.empty? })
+        expect(field['help']).to be_a(String).and(satisfy { |v| !v.strip.empty? })
+      end
+    end
+  end
 end

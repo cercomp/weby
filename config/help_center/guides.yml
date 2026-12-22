@@ -513,3 +513,274 @@ changelog:
   - date: "2026-12"
     title: Download completo de álbuns aprimorado
     desc: Baixar álbuns com muitas fotos agora funciona sem deixar o site lento.
+
+form_contexts:
+  default:
+    title: Ajuda do painel Weby
+    guide: primeiros-passos-acesso
+    quick_tip: Use o atalho Alt+H para abrir ou fechar esta ajuda em qualquer tela administrativa.
+    fields:
+      - name: Barra superior
+        help: Alterna rapidamente entre o site público, o painel /admin e a Central de Ajuda completa.
+
+  sites/admin/pages:
+    title: Formulário de Páginas
+    guide: paginas-e-busca
+    quick_tip: 'Publicar uma página não a coloca no menu automaticamente. Depois de salvar, crie um item em Conteúdo → Menus.'
+    fields:
+      - name: Idioma (abas)
+        help: Escolha a aba desejada (Português, English, etc.) antes de digitar o conteúdo daquela versão.
+      - name: Título
+        help: Use um nome claro e fácil de entender, pois ele aparece no topo, nas buscas e no menu.
+      - name: Conteúdo
+        help: Prefira parágrafos curtos, subtítulos e listas para facilitar a leitura no celular e por leitores de tela.
+      - name: Anexos
+        help: Envie o arquivo primeiro no Repositório do próprio site para que ele apareça disponível aqui.
+
+  journal/admin/news:
+    title: Formulário de Notícias
+    guide: agendar-noticias
+    quick_tip: Uma notícia marcada como publicada com data futura fica agendada e entra no ar automaticamente na hora definida.
+    fields:
+      - name: Título e Resumo
+        help: Escreva um título direto e um resumo de até 2 frases para deixar as listas mais organizadas.
+      - name: Data de início / término
+        help: Use data futura para agendar e data de término para tirar do destaque da capa sozinha.
+      - name: Destacar na capa
+        help: Ative apenas para os avisos mais importantes do momento na página inicial.
+      - name: Compartilhar
+        help: Divulgue a mesma notícia em outros portais da rede sem precisar cadastrar duas vezes.
+
+  journal/admin/newsletters:
+    title: Boletins (Newsletters)
+    guide: boletins-newsletters
+    quick_tip: Selecione apenas os destaques mais relevantes do período para uma leitura agradável.
+    fields:
+      - name: Nome da edição
+        help: 'Use um padrão fácil de identificar no histórico (ex.: Informativo Semanal — Dezembro).'
+      - name: Notícias incluídas
+        help: Marque somente as publicações já revisadas e publicadas antes de enviar.
+
+  journal/admin/newsletter_histories:
+    title: Histórico de Boletins
+    guide: boletins-newsletters
+    quick_tip: Use esta lista para conferir rapidamente quais edições já foram enviadas e evitar repetições.
+    fields:
+      - name: Edições enviadas
+        help: Mostra data e resumo de cada boletim enviado pelo seu portal.
+
+  sites/admin/menus:
+    title: Organização de Menus
+    guide: menus-e-temas
+    quick_tip: Mantenha até 6 itens no primeiro nível para evitar que o menu do topo quebre em telas menores.
+    fields:
+      - name: Nome do menu
+        help: 'Identifica onde o menu é exibido (ex.: Menu Principal, Lateral, Rodapé).'
+
+  sites/admin/menus/menu_items:
+    title: Itens e Subitens de Menu
+    guide: menus-e-temas
+    quick_tip: Ao ocultar um item principal, todos os subitens abaixo dele também ficam ocultos para os visitantes.
+    fields:
+      - name: Título do link
+        help: 'Use palavras curtas e diretas (ex.: Sobre, Cursos, Editais, Contato).'
+      - name: Destino (link)
+        help: 'Escolha uma página do site ou cole um endereço externo completo (com https://).'
+      - name: Publicado
+        help: Desmarque para deixar o link oculto enquanto a página ainda está em construção.
+
+  sites/admin/repositories:
+    title: Envio de Arquivos (Repositório)
+    guide: recorte-e-peso-de-imagens
+    quick_tip: Prefira fotos entre 300 KB e 500 KB e PDFs exportados do Word/LibreOffice (pesquisáveis).
+    fields:
+      - name: Arquivo
+        help: 'Use nomes curtos, em minúsculas, sem acentos nem espaços (ex.: edital-04-2027.pdf).'
+      - name: Título (obrigatório)
+        help: Nome amigável que facilita localizar o arquivo depois dentro do painel.
+      - name: Legenda / Descrição
+        help: Descreva o conteúdo da imagem ou documento para ajudar na busca e na acessibilidade.
+
+  sites/admin/albums:
+    title: Formulário de Álbuns de Fotos
+    guide: albuns-e-zip
+    quick_tip: Escolha uma foto de capa horizontal e bem iluminada para destacar o álbum na galeria.
+    fields:
+      - name: Título do álbum
+        help: 'Inclua o nome do evento e o ano (ex.: Colação de Grau 2026).'
+      - name: Endereço curto (slug)
+        help: 'Use letras minúsculas e hífen, com pelo menos uma letra (ex.: colacao-2026).'
+      - name: Foto de capa
+        help: Obrigatória para exibir o álbum na listagem pública.
+
+  sites/admin/album_photos:
+    title: Fotos do Álbum
+    guide: albuns-e-zip
+    quick_tip: Fotos com nomes repetidos no mesmo álbum são bloqueadas automaticamente para evitar duplicidade.
+    fields:
+      - name: Envio de fotos
+        help: Selecione várias imagens de uma vez; prefira arquivos otimizados para carregamento rápido.
+      - name: Legenda
+        help: Descreve o momento ou identifica pessoas/eventos para facilitar a leitura.
+
+  sites/admin/album_tags:
+    title: Etiquetas (Tags) de Álbuns
+    guide: tags-e-albuns
+    quick_tip: Padronize os nomes das etiquetas no singular ou plural para não criar categorias repetidas.
+    fields:
+      - name: Nome da etiqueta
+        help: 'Use termos curtos e objetivos (ex.: formatura, extensão, pesquisa).'
+
+  sites/admin/roles:
+    title: Formulário de Papéis e Permissões
+    guide: niveis-de-acesso-e-papeis
+    quick_tip: Dê sempre o menor conjunto de permissões necessário para o trabalho de cada pessoa.
+    fields:
+      - name: Nome do papel
+        help: 'Escolha um nome descritivo (ex.: Redator de Notícias, Revisor de Páginas).'
+      - name: Permissões
+        help: Marque somente as áreas que esse perfil realmente precisa criar, editar ou publicar.
+
+  sites/admin/users:
+    title: Vínculo de Usuários do Site
+    guide: usuarios-e-papeis
+    quick_tip: Não consegue excluir um usuário antigo? Isso protege o histórico de autoria — basta desmarcar os papéis dele.
+    fields:
+      - name: Usuário
+        help: Localize o colega pelo login ou e-mail institucional.
+      - name: Papel atribuído
+        help: Defina a função dele neste site (Admin Local, Gestor, Gerente, Editor-Chefe ou Redator).
+
+  sites/admin/skins:
+    title: Tema e Aparência do Site
+    guide: menus-e-temas
+    quick_tip: Se a troca de tema estiver bloqueada, a restrição de tema está ativa para manter a identidade visual da UFG.
+    fields:
+      - name: Tema ativo
+        help: Define a estrutura visual geral do portal (apenas um tema fica ativo por vez).
+
+  sites/admin/layouts:
+    title: Organização do Layout
+    guide: componentes-do-layout
+    quick_tip: Arraste os blocos entre regiões para testar a melhor disposição da sua página inicial.
+    fields:
+      - name: Regiões da página
+        help: Organize blocos no topo, área principal, lateral e rodapé.
+
+  sites/admin/components:
+    title: Formulário de Componentes (Blocos)
+    guide: componentes-do-layout
+    quick_tip: Para esconder um bloco temporariamente, apenas desative a exibição em vez de apagá-lo.
+    fields:
+      - name: Posição / Região
+        help: Define onde o bloco aparece no site (topo, principal, lateral ou rodapé).
+      - name: Configurações do bloco
+        help: 'Preencha apenas os campos necessários (ex.: qual menu, quantas notícias ou qual imagem exibir).'
+
+  sites/admin/styles:
+    title: Editor de Estilos (CSS)
+    guide: estilos-e-css
+    quick_tip: Confira sempre na pré-visualização ao vivo antes de marcar o estilo como Publicado.
+    fields:
+      - name: Nome do estilo
+        help: Identifica facilmente a finalidade desse ajuste visual.
+      - name: Publicar
+        help: Deixe desmarcado enquanto estiver testando alterações.
+      - name: Código CSS
+        help: Use os botões auxiliares para formatar, comentar e inserir imagens do repositório.
+
+  sites/admin/extensions:
+    title: Extensões do Site
+    guide: extensoes-do-site
+    quick_tip: Mantenha ativas apenas as extensões que a sua equipe realmente usa e mantém atualizadas.
+    fields:
+      - name: Extensão
+        help: Ao ativar Notícias, Eventos, Galeria, Banners ou Fale Conosco, o menu lateral é atualizado automaticamente.
+
+  sites/admin/backups:
+    title: Cópia de Segurança (Backup)
+    guide: backup-e-importacao
+    quick_tip: Gere um backup antes de grandes reformas no site ou troca de equipe gestora.
+    fields:
+      - name: Gerar backup
+        help: Salva páginas, menus, notícias e configurações em um arquivo único.
+      - name: Importar
+        help: Restaura dados a partir de um arquivo de backup salvo anteriormente.
+
+  sites/admin/activity_records:
+    title: Histórico de Atividades
+    guide: historico-e-lixeira
+    quick_tip: Use o Histórico sempre que precisar saber quem alterou um conteúdo e comparar o antes e o depois.
+    fields:
+      - name: Buscar / Módulo / Ação
+        help: Combine os filtros para encontrar rapidamente uma edição ou exclusão.
+      - name: Data inicial e final
+        help: Restringe a busca ao período desejado.
+
+  sites/admin/statistics:
+    title: Estatísticas do Site
+    guide: estatisticas-do-site
+    quick_tip: Revise os conteúdos mais acessados todo mês para manter sempre em dia o que o público mais procura.
+    fields:
+      - name: Indicadores
+        help: Mostram quais páginas, notícias e galerias têm mais visualizações.
+
+  sites:
+    title: Configurações do Site
+    guide: dados-do-site
+    quick_tip: Todo site precisa de pelo menos um idioma ativo. Ative outros idiomas apenas se for manter traduções em dia.
+    fields:
+      - name: Imagem / Logo
+        help: Use uma logo nítida e leve (PNG transparente funciona muito bem).
+      - name: Título (até 50 caracteres)
+        help: Aparece na aba do navegador e nos resultados de busca do Google.
+      - name: Descrição
+        help: Resumo curto do setor ou curso exibido nas pesquisas.
+      - name: Idiomas
+        help: Padrão Português do Brasil; marque outros apenas se a equipe for traduzir os conteúdos.
+
+  calendar/admin/events:
+    title: Formulário de Eventos (Agenda)
+    guide: eventos-e-banners
+    quick_tip: Preencha corretamente data e hora de início e término para que o evento apareça na agenda no período certo.
+    fields:
+      - name: Endereço curto (slug)
+        help: 'Use apenas letras minúsculas e hífen (ex.: semana-cultura).'
+      - name: Período (início e fim)
+        help: Obrigatório para exibição na agenda pública.
+      - name: Tipo e Categorias
+        help: Ajudam visitantes a filtrar eventos por assunto.
+      - name: E-mail e Site
+        help: Opcionais; úteis para dúvidas e link de inscrição.
+
+  sticker/admin/banners:
+    title: Formulário de Banners
+    guide: banners-destaque
+    quick_tip: Marque "Nova aba" quando o banner apontar para um site externo para manter o visitante no seu portal.
+    fields:
+      - name: Imagem e tamanho
+        help: Escolha uma imagem leve e com texto bem legível.
+      - name: Título
+        help: Frase curta que descreve a campanha ou aviso.
+      - name: Link de destino
+        help: Selecione uma página do próprio site ou informe o endereço externo.
+      - name: Compartilhar
+        help: Permite que outros portais da rede também exibam o mesmo banner.
+
+  feedback/admin/groups:
+    title: Grupos do Fale Conosco
+    guide: fale-conosco
+    quick_tip: 'Separe assuntos por setor (ex.: Secretaria, Comunicação) para agilizar o atendimento.'
+    fields:
+      - name: Nome do grupo
+        help: Assunto exibido para o visitante escolher ao enviar uma mensagem.
+      - name: E-mails
+        help: Informe um ou mais e-mails separados por vírgula (,).
+
+  feedback/admin/messages:
+    title: Mensagens do Fale Conosco
+    guide: fale-conosco
+    quick_tip: Responda usando o e-mail oficial do setor para manter o registro institucional.
+    fields:
+      - name: Mensagens recebidas
+        help: Organizadas por grupo/assunto para facilitar o acompanhamento pela equipe.
