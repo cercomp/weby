@@ -30,6 +30,8 @@ Rails.application.configure do
   # Compress JavaScripts and CSS.
   config.assets.js_compressor = :terser
   config.assets.css_compressor = :sass
+  # Never fall back to runtime asset compilation in production (prevents Puma workers from spawning node/ExecJS).
+  config.assets.compile = false
 
   # `config.assets.precompile` and `config.assets.version` have moved to config/initializers/assets.rb
 
