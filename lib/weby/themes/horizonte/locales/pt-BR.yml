@@ -1,0 +1,13 @@
+pt-BR:
+  themes:
+    horizonte:
+      title: "Horizonte"
+      placeholders:
+        first_place: "Barra Superior"
+        top: "Cabeçalho"
+        hero: "Destaque Principal (Hero)"
+        home: "Página Inicial"
+        aside: "Barra Lateral"
+        bottom: "Rodapé"
+      variables:
+        color_scheme: "Paleta de Cores"

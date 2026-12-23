@@ -1,0 +1,13 @@
+en:
+  themes:
+    horizonte:
+      title: "Horizonte"
+      placeholders:
+        first_place: "Top Bar"
+        top: "Header"
+        hero: "Hero Section"
+        home: "Home Page"
+        aside: "Sidebar"
+        bottom: "Footer"
+      variables:
+        color_scheme: "Color Palette"

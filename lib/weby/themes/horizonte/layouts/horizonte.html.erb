@@ -1,0 +1,152 @@
+<% load_components %>
+<%
+  hz_scheme = current_site&.active_skin&.get_variable_config('color_scheme') rescue nil
+  hz_main = (hz_scheme && (hz_scheme['main'] || hz_scheme[:main])).presence || '#1d4ed8'
+  hz_sub  = (hz_scheme && (hz_scheme['sub'] || hz_scheme[:sub])).presence  || '#0ea5e9'
+  hz_has_aside = content_for?(:layout_aside)
+  hz_has_hero  = content_for?(:layout_hero)
+  hz_has_breadcrumb = content_for?(:layout_breadcrumb)
+  hz_is_home   = (request.path == '/' || (controller_name == 'sites' && action_name == 'show'))
+%>
+<!doctype html>
+<html lang="<%= current_locale %>">
+  <head>
+    <%= current_site&.google_analytics_code %>
+    <title><%= @site.try(:description) || @site.try(:title) || 'Weby' %><%= yield :title %></title>
+    <meta charset="utf-8"/>
+    <meta name="description" content="<%= @site.try(:description) %>"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tag %>
+    <%= favicon_link_tag favicon(@site) %>
+    <%= auto_discovery_link_tag(:rss, main_app.site_feed_url(format: 'rss'), { title: "#{@site.try(:title)} - RSS" }) %>
+    <%= auto_discovery_link_tag(:atom, main_app.site_feed_url(format: 'atom'), { title: "#{@site.try(:title)} - ATOM" }) %>
+    <%= render 'sites/shared/social_meta' %>
+    <link href="//stackpath.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" media="screen">
+    <%= stylesheet_link_tag 'webybar' %>
+    <%= stylesheet_link_tag 'weby-assets' %>
+    <%= yield :stylesheets %>
+    <%= yield :components_stylesheets %>
+    <%= stylesheet_link_tag 'horizonte' %>
+    <style>
+      :root {
+        --hz-primary: <%= hz_main %>;
+        --hz-accent: <%= hz_sub %>;
+      }
+    </style>
+    <%= render 'sites/shared/loadStyles' %>
+    <%= current_site&.head_html_code %>
+  </head>
+  <body id="top" class="theme-horizonte <%= yield :body_class %>">
+    <a class="hz-skip-link" href="#hz-main-content">Ir para o conteúdo principal</a>
+
+    <%= render_webybar %>
+
+    <div class="hz-first-place">
+      <%= yield :layout_first_place %>
+    </div>
+
+    <div id="wrapper" class="hz-wrapper">
+      <header class="hz-header" role="banner">
+        <div class="hz-container">
+          <%= yield :layout_top %>
+        </div>
+      </header>
+
+      <% if hz_has_hero %>
+        <section class="hz-hero<%= ' hz-hero-compact' unless hz_is_home %>" aria-label="Destaque principal">
+          <div class="hz-container">
+            <%= yield :layout_hero %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if !hz_is_home %>
+        <%
+          hz_en = current_locale.to_s.start_with?('en')
+          hz_bc_label = hz_en ? 'You are here:' : 'Você está em:'
+          hz_bc_home  = hz_en ? 'Home' : 'Início'
+          hz_bc_current =
+            if @news.present? && !@news.is_a?(Array)
+              @news.title
+            elsif @event.present? && !@event.is_a?(Array)
+              @event.name
+            elsif @page.present?
+              @page.title
+            elsif @message.present?
+              hz_en ? 'Contact Us' : 'Fale Conosco'
+            elsif request.path.start_with?('/news')
+              hz_en ? 'News' : 'Notícias'
+            elsif request.path.start_with?('/events')
+              hz_en ? 'Events' : 'Eventos'
+            elsif request.path.start_with?('/feedback')
+              hz_en ? 'Contact Us' : 'Fale Conosco'
+            elsif request.path.start_with?('/albums')
+              hz_en ? 'Albums' : 'Álbuns'
+            elsif request.path.start_with?('/help') || request.path.start_with?('/ajuda')
+              hz_en ? 'Help Center' : 'Central de Ajuda'
+            elsif content_for?(:title)
+              yield(:title).to_s.sub(/\A\s*[-–|]\s*/, '')
+            else
+              controller_name.titleize
+            end
+          hz_bc_parent =
+            if @news.present? && !@news.is_a?(Array)
+              [hz_en ? 'News' : 'Notícias', '/news']
+            elsif @event.present? && !@event.is_a?(Array)
+              [hz_en ? 'Events' : 'Eventos', '/events']
+            end
+        %>
+        <div class="hz-breadcrumb-bar" aria-label="Breadcrumb">
+          <div class="hz-container">
+            <nav class="breadcrumb_component" aria-label="<%= hz_en ? 'Breadcrumb navigation' : 'Hierarquia da navegação' %>">
+              <ol>
+                <li class="breadcrumb-label"><%= hz_bc_label %></li>
+                <li class="breadcrumb-home">
+                  <%= link_to hz_bc_home, main_app.site_path %>
+                  <span class="breadcrumb-divider"></span>
+                </li>
+                <% if hz_bc_parent %>
+                  <li>
+                    <%= link_to hz_bc_parent[0], hz_bc_parent[1] %>
+                    <span class="breadcrumb-divider"></span>
+                  </li>
+                <% end %>
+                <li aria-current="location"><%= hz_bc_current %></li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      <% end %>
+
+      <main id="hz-main-content" class="hz-main" role="main">
+        <div class="hz-container">
+          <% if hz_has_aside %>
+            <div class="hz-layout-grid">
+              <div class="hz-content-col">
+                <%= yield %>
+              </div>
+              <aside class="hz-aside-col" aria-label="Barra lateral">
+                <%= yield :layout_aside %>
+              </aside>
+            </div>
+          <% else %>
+            <div class="hz-content-full">
+              <%= yield %>
+            </div>
+          <% end %>
+        </div>
+      </main>
+
+      <footer class="hz-footer" role="contentinfo">
+        <div class="hz-container">
+          <%= yield :layout_bottom %>
+        </div>
+      </footer>
+    </div>
+
+    <%= javascript_include_tag 'base' %>
+    <script src="//stackpath.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <%= javascript_include_tag 'horizonte' %>
+    <%= yield :javascripts %>
+  </body>
+</html>

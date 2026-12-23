@@ -1,0 +1,184 @@
+first_place:
+  -
+    name: components_group
+    position: 1
+    publish: true
+    alias: Barra de Acessibilidade e Idiomas
+    settings: '{:html_class=>"hz-utility-bar"}'
+    children:
+      -
+        name: menu_accessibility
+        position: 1
+        publish: true
+        alias: Acessibilidade
+        settings: '{:font_size=>"1", :contrast=>"1", :extended_accessibility=>"0", :template=>"bar", :label_contrast=>{"pt-BR"=>"Alto contraste", "en"=>"High contrast"}, :label_font_size=>{"pt-BR"=>"Fonte", "en"=>"Font size"}}'
+      -
+        name: menu_i18n
+        position: 2
+        publish: true
+        alias: Idiomas
+        settings: '{:dropdown=>"0", :template=>"code", :use_translator=>"0"}'
+top:
+  -
+    name: components_group
+    position: 1
+    publish: true
+    alias: Cabeçalho Principal
+    settings: '{:html_class=>"hz-header-inner"}'
+    children:
+      -
+        name: text
+        position: 1
+        publish: true
+        alias: Marca do Portal
+        settings: '{:html_class=>"hz-brand", :body=>{"pt-BR"=>"<a href=\"/\" class=\"hz-brand-link\"><span class=\"hz-brand-mark\">W</span><span class=\"hz-brand-text\"><strong>Portal Horizonte</strong><small>CMS Multisite Weby</small></span></a>", "en"=>"<a href=\"/\" class=\"hz-brand-link\"><span class=\"hz-brand-mark\">W</span><span class=\"hz-brand-text\"><strong>Horizonte Portal</strong><small>Weby Multisite CMS</small></span></a>"}}'
+      -
+        name: menu
+        position: 2
+        publish: true
+        alias: Menu Principal
+        settings: '{:menu_id => "%{menu_id}", :dropdown => "1", :style => "dropdown"}'
+        menu:
+          name: "Principal"
+          items:
+            -
+              title: 'Início'
+              url: '/'
+              position: 1
+            -
+              title: 'Sobre'
+              url: '#sobre-portal'
+              position: 2
+            -
+              title: 'Notícias'
+              url: '/news'
+              position: 3
+            -
+              title: 'Eventos'
+              url: '/events'
+              position: 4
+            -
+              title: 'Ajuda'
+              url: '/help'
+              position: 5
+hero:
+  -
+    name: text
+    position: 1
+    publish: true
+    alias: Banner Hero
+    settings: '{:html_class=>"hz-hero-block", :body=>{"pt-BR"=>"<div class=\"hz-hero-content\"><span class=\"hz-badge\">Tema Horizonte</span><h1>Um portal moderno, rápido e pronto para crescer</h1><p>Explore notícias, calendário de eventos, páginas dinâmicas, busca integrada, encurtador nativo e galerias de mídia em uma experiência responsiva.</p><div class=\"hz-hero-actions\"><a href=\"/news\" class=\"hz-btn hz-btn-primary\">Ver notícias</a><a href=\"/events\" class=\"hz-btn hz-btn-outline\">Agenda de eventos</a></div></div>", "en"=>"<div class=\"hz-hero-content\"><span class=\"hz-badge\">Horizonte Theme</span><h1>A modern, fast portal built to scale</h1><p>Explore news, event calendar, dynamic pages, integrated search, native URL shortener, and media galleries in a responsive experience.</p><div class=\"hz-hero-actions\"><a href=\"/news\" class=\"hz-btn hz-btn-primary\">View news</a><a href=\"/events\" class=\"hz-btn hz-btn-outline\">Event schedule</a></div></div>"}}'
+breadcrumb:
+  -
+    name: breadcrumb
+    position: 1
+    publish: true
+    alias: Breadcrumb
+    settings: '{:label=>{"pt-BR"=>"Você está em:", "en"=>"You are here:"}, :home_label=>{"pt-BR"=>"Início", "en"=>"Home"}}'
+home:
+  -
+    name: news_as_home
+    position: 1
+    publish: true
+    alias: Sobre o Portal
+    settings: '{:page_id=>"%{page_id}", :show_title=>"1", :show_info=>"0"}'
+    page:
+      title: 'Sobre o Portal'
+      text: '<section id="sobre-portal" class="hz-about-section">
+              <p>Este portal utiliza o tema <strong>Horizonte</strong>, projetado para oferecer leitura confortável, navegação intuitiva e adaptação automática a diferentes dispositivos e identidades visuais.</p>
+              <div class="hz-feature-grid">
+                <div class="hz-feature-card">
+                  <h3>Design Dinâmico</h3>
+                  <p>Alterne paletas de cores diretamente no painel de aparência sem editar CSS.</p>
+                </div>
+                <div class="hz-feature-card">
+                  <h3>Pronto para Mobile</h3>
+                  <p>Layout fluido, menu acessível e hierarquia tipográfica clara em qualquer tela.</p>
+                </div>
+                <div class="hz-feature-card">
+                  <h3>Modular</h3>
+                  <p>Integração nativa com notícias, calendário, feedback, banners e central de ajuda.</p>
+                </div>
+              </div>
+            </section>'
+  -
+    name: banner_list
+    position: 2
+    publish: true
+    alias: Banners em Destaque
+    settings: '{:category=>"destaque", :orientation=>"horizontal", :timer=>"5", :show_title=>"1", :show_description=>"1", :show_controls=>"0", :html_class=>"hz-banner-list"}'
+  -
+    name: front_news
+    position: 3
+    publish: true
+    alias: Últimas Notícias
+    settings: '{:quant=>"4", :max_char=>"160", :filter_by=>"", :image_size=>"m", :avatar_width=>"380", :avatar_height=>"", :tag_as_label=>"1", :read_more=>"1", :show_author=>"1", :show_date=>"1", :order_by=>"position", :new_tab=>"0", :label=>{"pt-BR"=>"Últimas Notícias", "en"=>"Latest News"}, :link_to_all=>{"pt-BR"=>"Ver todas as notícias", "en"=>"View all news"}}'
+  -
+    name: event_list
+    position: 4
+    publish: true
+    alias: Próximos Eventos
+    settings: '{:template=>"basic", :quant=>"4", :max_char=>"120", :filter_by=>"", :image_size=>"m", :avatar_width=>"", :avatar_height=>"", :read_more=>"1", :label=>{"pt-BR"=>"Próximos Eventos", "en"=>"Upcoming Events"}, :link_to_all=>{"pt-BR"=>"Abrir calendário completo", "en"=>"Open full calendar"}, :date_format=>"short"}'
+aside:
+  -
+    name: search_box
+    position: 1
+    publish: true
+    alias: Busca Rápida
+    settings: '{:width=>"", :align=>"left"}'
+  -
+    name: feedback
+    position: 2
+    publish: true
+    alias: Fale Conosco
+    settings: '{:label=>{"pt-BR"=>"Fale Conosco", "en"=>"Contact Us"}, :groups_id=>"", :html_class=>"hz-feedback-btn"}'
+  -
+    name: text
+    position: 3
+    publish: true
+    alias: Acesso Rápido
+    settings: '{:html_class=>"hz-sidebar-card", :body=>{"pt-BR"=>"<h4>Acesso Rápido</h4><ul class=\"hz-quick-links\"><li><a href=\"/news\">Notícias e comunicados</a></li><li><a href=\"/events\">Agenda de eventos</a></li><li><a href=\"/albums\">Álbuns de fotos</a></li><li><a href=\"/feedback\">Fale Conosco</a></li><li><a href=\"/help\">Central de Ajuda</a></li></ul>", "en"=>"<h4>Quick Links</h4><ul class=\"hz-quick-links\"><li><a href=\"/news\">News and announcements</a></li><li><a href=\"/events\">Event schedule</a></li><li><a href=\"/albums\">Photo albums</a></li><li><a href=\"/feedback\">Contact Us</a></li><li><a href=\"/help\">Help Center</a></li></ul>"}}'
+bottom:
+  -
+    name: components_group
+    position: 1
+    publish: true
+    alias: Rodapé Principal
+    settings: '{:html_class=>"hz-footer-grid"}'
+    children:
+      -
+        name: text
+        position: 1
+        publish: true
+        alias: Institucional
+        settings: '{:html_class=>"hz-footer-col", :body=>{"pt-BR"=>"<h4>Portal Horizonte</h4><p>Exemplo de portal multisite construído com o Weby CMS. Personalize textos, links, logo e paleta de cores pelo painel administrativo.</p>", "en"=>"<h4>Horizonte Portal</h4><p>Sample multisite portal built with Weby CMS. Customize texts, links, logo, and color palette from the admin panel.</p>"}}'
+      -
+        name: text
+        position: 2
+        publish: true
+        alias: Navegação
+        settings: '{:html_class=>"hz-footer-col", :body=>{"pt-BR"=>"<h4>Navegação</h4><ul><li><a href=\"/\">Página inicial</a></li><li><a href=\"/news\">Notícias</a></li><li><a href=\"/events\">Eventos</a></li><li><a href=\"/help\">Central de Ajuda</a></li></ul>", "en"=>"<h4>Navigation</h4><ul><li><a href=\"/\">Home</a></li><li><a href=\"/news\">News</a></li><li><a href=\"/events\">Events</a></li><li><a href=\"/help\">Help Center</a></li></ul>"}}'
+      -
+        name: text
+        position: 3
+        publish: true
+        alias: Contato
+        settings: '{:html_class=>"hz-footer-col", :body=>{"pt-BR"=>"<h4>Contato</h4><p>contato@exemplo.local<br />Segunda a sexta, 8h às 18h<br />Dados sintéticos de demonstração</p>", "en"=>"<h4>Contact</h4><p>contato@exemplo.local<br />Monday to Friday, 8am to 6pm<br />Synthetic demo data</p>"}}'
+  -
+    name: feed
+    position: 2
+    publish: true
+    alias: Feed RSS / Atom
+    settings: '{:rss_icon=>"rss001.png", :atom_icon=>"atom001.png", :align=>"center"}'
+  -
+    name: text
+    position: 3
+    publish: true
+    alias: Copyright
+    settings: '{:html_class=>"hz-copyright", :body=>{"pt-BR"=>"<p>Weby CMS · Tema Horizonte · Software Livre sob licença GPL-2.0.</p>", "en"=>"<p>Weby CMS · Horizonte Theme · Free Software under GPL-2.0 license.</p>"}}'
+  -
+    name: blank
+    position: 4
+    publish: true
+    alias: Voltar ao Topo
+    settings: '{:body=>"<a class=\"hz-back-to-top\" href=\"#top\" aria-label=\"Voltar ao topo\"><i class=\"fa fa-chevron-up\" aria-hidden=\"true\"></i></a>", :put_at_end=>"0"}'
