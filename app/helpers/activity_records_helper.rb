@@ -202,7 +202,7 @@ module ActivityRecordsHelper
     "#{name}#{locale_suffix}"
   end
 
-  def format_diff_display(attribute, value)
+  def format_diff_display(attribute, value, other_value: nil, side: :before)
     return content_tag(:span, I18n.t('activity_records.empty_value', default: '(vazio)'), class: 'text-muted') if value.blank?
 
     base_attr = attribute.to_s.sub(/\s*\([^)]+\)\z/, '')
@@ -223,14 +223,39 @@ module ActivityRecordsHelper
       else
         content_tag(:span, I18n.t('activity_records.no', default: 'Não'), class: 'label label-default')
       end
-    when 'text', 'summary'
-      if value.to_s.length > 200
+    when 'text', 'summary', 'information'
+      value_str = value.to_s
+      if other_value.present? && (value_str.length > 120 || other_value.to_s.length > 120)
+        before_val = side == :before ? value_str : other_value.to_s
+        after_val = side == :before ? other_value.to_s : value_str
+        diff = Weby::DiffHighlighter.compute(before_val, after_val, context: 45, max_length: 300)
+
+        unless diff[:identical]
+          changed = side == :before ? diff[:changed_before] : diff[:changed_after]
+          mark_bg = side == :before ? '#fecaca' : '#bbf7d0'
+          mark_color = side == :before ? '#7f1d1d' : '#14532d'
+
+          parts = []
+          parts << '…' if diff[:truncated_before]
+          parts << h(diff[:prefix_context]) if diff[:prefix_context].present?
+          parts << content_tag(:mark, h(changed), style: "background-color: #{mark_bg}; color: #{mark_color}; padding: 1px 3px; border-radius: 2px; font-weight: 600;") if changed.present?
+          parts << h(diff[:suffix_context]) if diff[:suffix_context].present?
+          parts << '…' if diff[:truncated_after]
+
+          return content_tag(:div, class: 'diff-text-block') do
+            safe_join(parts) +
+              content_tag(:small, " (trecho alterado de #{value_str.length} caracteres)", class: 'text-muted', style: 'display: block; margin-top: 4px;')
+          end
+        end
+      end
+
+      if value_str.length > 200
         content_tag(:div, class: 'diff-text-block') do
-          content_tag(:span, truncate(value.to_s, length: 180)) +
-          content_tag(:small, " (#{value.to_s.length} caracteres)", class: 'text-muted')
+          content_tag(:span, truncate(value_str, length: 180)) +
+          content_tag(:small, " (#{value_str.length} caracteres)", class: 'text-muted')
         end
       else
-        simple_format(h(value.to_s))
+        simple_format(h(value_str))
       end
     else
       h(value.to_s)
@@ -245,9 +270,10 @@ module ActivityRecordsHelper
       if diffs.size == 1
         attr_name, (before_val, after_val) = diffs.first
         label = activity_record_attr_name(activity_record, attr_name)
+        before_short, after_short = Weby::DiffHighlighter.summary_pair(before_val, after_val)
 
-        before_display = before_val.present? ? content_tag(:del, before_val, style: 'color: #b91c1c;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
-        after_display = after_val.present? ? content_tag(:strong, after_val, style: 'color: #15803d;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
+        before_display = before_short.present? ? content_tag(:del, before_short, style: 'color: #b91c1c;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
+        after_display = after_short.present? ? content_tag(:strong, after_short, style: 'color: #15803d;') : content_tag(:em, I18n.t('activity_records.empty', default: 'vazio'), class: 'text-muted')
 
         "<i class=\"fa fa-exchange text-info\" style=\"margin-right: 3px;\"></i> <strong>#{h(label)}:</strong> de #{before_display} para #{after_display}".html_safe
       else
