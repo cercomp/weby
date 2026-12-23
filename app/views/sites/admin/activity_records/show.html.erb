@@ -49,10 +49,10 @@
                   <br><small class="text-muted"><code><%= attribute %></code></small>
                 </td>
                 <td style="background-color: #fef2f2; word-break: break-word;">
-                  <%= format_diff_display(attribute, before_val) %>
+                  <%= format_diff_display(attribute, before_val, other_value: after_val, side: :before) %>
                 </td>
                 <td style="background-color: #f0fdf4; word-break: break-word;">
-                  <%= format_diff_display(attribute, after_val) %>
+                  <%= format_diff_display(attribute, after_val, other_value: before_val, side: :after) %>
                 </td>
               </tr>
             <% end %>
