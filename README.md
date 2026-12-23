@@ -23,6 +23,7 @@ Desenvolvida pelo [Cercomp / UFG](https://www.cercomp.ufg.br) (Universidade Fede
 
 <p>
   <a href="#sobre">Sobre</a> •
+  <a href="#capturas-de-tela">Capturas de Tela</a> •
   <a href="#principais-funcionalidades">Funcionalidades</a> •
   <a href="#arquitetura-e-stack">Arquitetura</a> •
   <a href="#como-executar-localmente">Quickstart</a> •
@@ -46,6 +47,14 @@ Seus três pilares de projeto são:
 - **Extensível:** arquitetura modular baseada em engines Rails em `vendor/engines/*`, permitindo acoplar novas funcionalidades ao núcleo.
 
 > Veja portais reais construídos com o Weby em **[portais.ufg.br](https://portais.ufg.br)**.
+
+---
+
+## Capturas de Tela
+
+| Portal publicado | Painel administrativo | Calendário de eventos |
+| :---: | :---: | :---: |
+| ![Portal Weby](docs/images/portal.png) | ![Painel Administrativo](docs/images/painel_admin.png) | ![Calendário de Eventos](docs/images/calendario.png) |
 
 ---
 

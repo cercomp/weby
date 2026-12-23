@@ -23,6 +23,7 @@ Developed by [Cercomp / UFG](https://www.cercomp.ufg.br) (Federal University of 
 
 <p>
   <a href="#about">About</a> •
+  <a href="#screenshots">Screenshots</a> •
   <a href="#key-features">Features</a> •
   <a href="#architecture-and-stack">Architecture</a> •
   <a href="#running-locally">Quickstart</a> •
@@ -46,6 +47,14 @@ Its three core design pillars are:
 - **Extensible:** a modular architecture built on Rails engines under `vendor/engines/*`, allowing new capabilities to be linked to the core.
 
 > Explore live portals built with Weby at **[portais.ufg.br](https://portais.ufg.br)**.
+
+---
+
+## Screenshots
+
+| Published portal | Admin panel | Event calendar |
+| :---: | :---: | :---: |
+| ![Weby Portal](docs/images/portal.png) | ![Admin Panel](docs/images/painel_admin.png) | ![Event Calendar](docs/images/calendario.png) |
 
 ---
 
