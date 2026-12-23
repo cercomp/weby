@@ -1,80 +1,201 @@
-![Weby CMS](https://files.cercomp.ufg.br/weby/up/350/o/weby-logo.png)
+<div align="center">
 
-Para informações em Português do Brasil acesse o [site do projeto](http://weby.cercomp.ufg.br).
+<img src="https://files.cercomp.ufg.br/weby/up/350/o/weby-logo.png" alt="Weby CMS" width="220" />
 
-__About__
+# Weby CMS
 
-The Weby project is a multisite web content manager, this means that you can manage several sites at once. It was initially developed  by [Federal University of Goiás](http://www.ufg.br) and released as a Free Software. A Web content manager is system that allows you to manage in a simple way pages from the internet (World Wide Web) or intranet (Corporate or Domestic networks). It integrates the necessary tools to manage CRUD (Create, Read, Update and Delete) content in real time, without programming any code. Our main motivation is to make content available in a simple way making it possible to manage information.
+**Plataforma open source de gestão de conteúdo multisite e multidomínio.**
 
-The project was developed with [Ruby on Rails](http://rubyonrails.org) (open source tool kit, written on Ruby programming language) with focus on being simple, flexible and extensible.
+Desenvolvida pelo [Cercomp / UFG](https://www.cercomp.ufg.br) (Universidade Federal de Goiás) para gerenciar portais institucionais, páginas, notícias, eventos e repositórios de arquivos de forma simples, flexível e extensível.
 
-* Simple: Make it easier for beginners users, with dynamism and interactivity.
-* Flexible: In order to attract more experienced users, advanced options are necessary. Without losing the focus on the simplicity, we developed mechanisms to support advanced settings.
-* Extensible: An extensible system can provide new functionalities beyond those that already exist in its core. The most common way to provide these functionalities is creating extensions (plugins) and easily linking them to the core.
+<p>
+  <a href="README.en.md"><strong>🇺🇸 Read in English</strong></a>
+</p>
 
-__Features__
+<p>
+  <img src="https://img.shields.io/badge/Ruby-3.3.14-CC342D?style=flat-square&logo=ruby&logoColor=white" alt="Ruby 3.3.14" />
+  <img src="https://img.shields.io/badge/Rails-8.1.4.1-D30001?style=flat-square&logo=rubyonrails&logoColor=white" alt="Rails 8.1.4.1" />
+  <img src="https://img.shields.io/badge/PostgreSQL-13+-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis 7" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0-blue?style=flat-square" alt="License GPL-2.0" /></a>
+</p>
 
-The main features are:
+<p>
+  <a href="#sobre">Sobre</a> •
+  <a href="#principais-funcionalidades">Funcionalidades</a> •
+  <a href="#arquitetura-e-stack">Arquitetura</a> •
+  <a href="#como-executar-localmente">Quickstart</a> •
+  <a href="#testes">Testes</a> •
+  <a href="#documentação">Documentação</a> •
+  <a href="#contribuição">Contribuição</a>
+</p>
 
-* Multisite;
-* Multidomain;
-* Flexibe users, permission and roles;
-* Repositories for files;
-* Internationalization;
-* Dynamic layout and style;
-* Manageable pages and menus;
-* Extensions for banners, feedbacks and news.
+</div>
 
-__Demo__
+---
 
-http://weby.ufg.br
+## Sobre
 
-In process.
+O **Weby** permite administrar múltiplos sites e domínios a partir de uma única instalação, oferecendo criação e publicação de conteúdo em tempo real sem necessidade de programação.
 
-  user: admin
-  pass: Admin1
-  
-Everyday the data are resetting!
+Seus três pilares de projeto são:
 
-__Sites Examples__
+- **Simples:** interface intuitiva e interativa para editores e usuários iniciantes.
+- **Flexível:** recursos avançados de layout, estilos e permissões para equipes experientes.
+- **Extensível:** arquitetura modular baseada em engines Rails em `vendor/engines/*`, permitindo acoplar novas funcionalidades ao núcleo.
 
-See sites made with Weby in [portais.ufg.br](http://portais.ufg.br).
+> Veja portais reais construídos com o Weby em **[portais.ufg.br](https://portais.ufg.br)**.
 
-__Authors__
+---
 
-See the [principal collaborators](http://weby.cercomp.ufg.br/pages/67630-collaborators?locale=en).
+## Principais Funcionalidades
 
-__License__
+### Gestão de Conteúdo e Portais
+- **Multisite e Multidomínio:** gerencie diversos portais independentes na mesma instância.
+- **Páginas, menus e layouts dinâmicos:** organização visual configurável com componentes e estilos próprios.
+- **Internacionalização (i18n):** suporte a múltiplos idiomas (padrão `pt-BR`).
+- **Central de Ajuda integrada (`/help`):** guias de uso servidos diretamente pela aplicação (alias `/ajuda`).
 
-Released under the GPL.
+### Mídia, Compartilhamento e Engajamento
+- **Repositórios de arquivos e álbuns:** armazenamento compatível com S3/Ceph, com geração assíncrona de ZIPs via Sidekiq e downloads diretos via URLs pré-assinadas.
+- **Encurtador nativo de URLs:** links curtos em `/r/:code` com painel administrativo em `/admin/short_urls`.
+- **Feed RSS/Atom (`/feed`):** publicação com cache HTTP/Redis.
+- **Busca integrada:** indexação com Elasticsearch (`searchkick`) e fallback automático para o banco de dados.
 
-__Docs__
+### Segurança e Controle de Acesso
+- **Usuários, papéis e permissões granulares:** autenticação via Devise, LDAP e Shibboleth (OmniAuth).
+- **Proteção contra bots e abuso:** validação em formulários públicos, sanitização de ordenação SQL e bloqueio de crawlers em endpoints pesados.
 
-* [Wiki](http://github.com/cercomp/weby/wiki)
-* [Project Site](http://weby.cercomp.ufg.br)
+### Engines Modulares (`vendor/engines/*`)
+- **Journal** — publicação de notícias e conteúdo editorial.
+- **Calendar** — calendário de eventos com filtro por intervalo de datas e exportação para Google Calendar.
+- **Feedback** — coleta de sugestões e retorno dos usuários.
+- **Sticker** — banners, destaques e elementos promocionais.
 
-__Debug__
+---
 
-No vs-code, inclua o `launch.json`:
+## Arquitetura e Stack
 
+```mermaid
+flowchart LR
+    U[Navegador / Cliente] --> W[Weby - Rails 8.1 + Puma 8]
+    W --> PG[(PostgreSQL)]
+    W --> R[(Redis 7)]
+    W --> ES[(Elasticsearch / Searchkick)]
+    W --> S3[(Storage S3 / Ceph)]
+    R --> SK[Sidekiq Worker]
+    SK --> PG
+    SK --> S3
+```
+
+| Camada | Tecnologia |
+| :--- | :--- |
+| **Linguagem & Framework** | Ruby `3.3.14` · Rails `8.1.4.1` |
+| **Servidor & Jobs** | Puma `8.x` · Sidekiq `7.3` |
+| **Banco & Cache** | PostgreSQL · Redis `7` |
+| **Busca** | Elasticsearch · Searchkick `4.3` |
+| **Armazenamento** | S3 / Ceph (`paperclip` + `aws-sdk-s3`) |
+| **API Docs** | OpenAPI / Swagger (`rswag`) |
+| **Testes** | RSpec `8.x` · Shoulda Matchers |
+| **Autenticação** | Devise · OmniAuth Shibboleth · LDAP |
+
+---
+
+## Como Executar Localmente
+
+### Pré-requisitos
+- [Docker](https://www.docker.com/) e Docker Compose
+
+### Passo a passo
+
+1. **Clone o repositório:**
+   ```bash
+   git clone https://github.com/cercomp/weby.git
+   cd weby
+   ```
+
+2. **Configure as variáveis de ambiente:**
+   Garanta que exista um arquivo `.env` local compatível com o `docker-compose.yml` (nunca utilize credenciais de produção).
+
+3. **Suba o ambiente de desenvolvimento:**
+   ```bash
+   docker compose up --build
+   ```
+   O serviço será disponibilizado em `http://localhost:3000` com:
+   - `weby_app` (Rails server na porta `3000`)
+   - `weby_worker` (Sidekiq)
+   - `weby_db` (PostgreSQL 13 na porta `5432`)
+   - `weby_redis` (Redis 7 na porta `6379`)
+
+4. **Prepare o banco de dados** (em outro terminal, na primeira execução):
+   ```bash
+   docker compose exec weby bundle exec rails db:prepare db:seed
+   ```
+
+---
+
+## Testes
+
+Para rodar specs unitários/isolados sem depender de banco de dados ou rede externa:
+
+```bash
+docker run --rm --network none \
+  -v "$(pwd)":/opt/weby \
+  -v weby_bundle_cache:/usr/local/bundle \
+  -w /opt/weby weby_weby:latest \
+  bundle exec rspec --options /dev/null --require spec_helper --format documentation spec/lib/weby/<arquivo>_spec.rb
+```
+
+Para validar o compose de produção:
+
+```bash
+docker compose --project-directory . -f docker/docker-compose.yml config
+```
+
+---
+
+## Depuração no VS Code (Opcional)
+
+Adicione em `.vscode/launch.json`:
+
+```json
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "name": "Rails server",
-            "type": "Ruby",
-            "request": "launch",
-            "program": "${workspaceRoot}/bin/rails",
-            "args": [
-              "server",
-              "-p",
-              "3000",
-              "-b",
-              "lvh.me"
-            ]
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Rails server",
+      "type": "Ruby",
+      "request": "launch",
+      "program": "${workspaceFolder}/bin/rails",
+      "args": ["server", "-p", "3000", "-b", "lvh.me"]
+    }
+  ]
 }
+```
+
+---
+
+## Documentação
+
+- **Especificação técnica do repositório:** diretório `_reversa_sdd/`
+- **Central de Ajuda do usuário:** rota `/help` (fonte em `config/help_center/guides.yml`)
+- **Site do projeto:** [weby.cercomp.ufg.br](https://weby.cercomp.ufg.br)
+- **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
+
+---
+
+## Contribuição
+
+1. Crie uma branch a partir da branch principal.
+2. Siga o padrão **Conventional Commits** (`feat(escopo): ...`, `fix(escopo): ...`, `docs(escopo): ...`).
+3. Inclua testes RSpec para novas funcionalidades ou correções.
+4. Ao alterar funcionalidades voltadas ao usuário, atualize `config/help_center/guides.yml`.
+5. Abra um Pull Request descrevendo o contexto e como validar a mudança.
+
+---
+
+## Autores e Licença
+
+- **Autores e colaboradores:** [Lista de colaboradores](https://weby.cercomp.ufg.br/pages/67630-collaborators?locale=en) · Desenvolvido pelo Cercomp / UFG.
+- **Licença:** Software Livre distribuído sob a licença **[GPL-2.0](LICENSE)**.

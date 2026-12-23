@@ -1,0 +1,34 @@
+title: Horizonte
+width: 1200
+private: false
+placeholders:
+  - names: ['first_place']
+  - names: ['top']
+  - names: ['hero']
+  - names: ['breadcrumb']
+  - names: ['home']
+    height: 220
+  - names: ['aside']
+  - names: ['bottom']
+variables:
+  color_scheme:
+    type: 'color'
+    values:
+      ocean:
+        main: '#1d4ed8'
+        sub: '#0ea5e9'
+      indigo:
+        main: '#3730a3'
+        sub: '#6366f1'
+      emerald:
+        main: '#047857'
+        sub: '#10b981'
+      slate:
+        main: '#0f172a'
+        sub: '#334155'
+      amber:
+        main: '#b45309'
+        sub: '#f59e0b'
+      crimson:
+        main: '#991b1b'
+        sub: '#e11d48'
