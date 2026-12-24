@@ -81,22 +81,26 @@ Seus três pilares de projeto são:
 - **Páginas, menus e layouts dinâmicos:** organização visual configurável com componentes e estilos próprios.
 - **Internacionalização (i18n):** suporte a múltiplos idiomas (padrão `pt-BR`).
 - **Central de Ajuda integrada (`/help`):** guias de uso servidos diretamente pela aplicação (alias `/ajuda`).
+- **Backup e restauração (`/admin/backups`):** geração e importação de backups de sites diretamente pelo painel administrativo.
 
 ### Mídia, Compartilhamento e Engajamento
 - **Repositórios de arquivos e álbuns:** armazenamento compatível com S3/Ceph, com geração assíncrona de ZIPs via Sidekiq e downloads diretos via URLs pré-assinadas.
 - **Encurtador nativo de URLs:** links curtos em `/r/:code` com painel administrativo em `/admin/short_urls`.
 - **Feed RSS/Atom (`/feed`):** publicação com cache HTTP/Redis.
 - **Busca integrada:** indexação com Elasticsearch (`searchkick`) e fallback automático para o banco de dados.
+- **Integração com redes sociais (`admin/edit` → Redes Sociais):** configuração de compartilhamento para Twitter, Facebook e WhatsApp.
 
 ### Segurança e Controle de Acesso
 - **Usuários, papéis e permissões granulares:** autenticação via Devise, LDAP e Shibboleth (OmniAuth).
 - **Proteção contra bots e abuso:** validação em formulários públicos, sanitização de ordenação SQL e bloqueio de crawlers em endpoints pesados.
+- **Monitoramento e diagnóstico de erros (`/admin/error_logs`):** erros internos 500 geram código único correlacionado ao `request_id`, log estruturado em `stdout` (`[WEBY_500]`) e consulta restrita a administradores no painel.
 
-### Engines Modulares (`vendor/engines/*`)
-- **Journal** — publicação de notícias e conteúdo editorial.
-- **Calendar** — calendário de eventos com filtro por intervalo de datas e exportação para Google Calendar.
-- **Feedback** — coleta de sugestões e retorno dos usuários.
-- **Sticker** — banners, destaques e elementos promocionais.
+### Extensões e Módulos (`vendor/engines/*` e core)
+- **Notícias** (`vendor/engines/journal`) — publicação de notícias e conteúdo editorial.
+- **Eventos** (`vendor/engines/calendar`) — calendário de eventos com filtro por intervalo de datas e exportação para Google Calendar.
+- **Banners** (`vendor/engines/sticker`) — banners, destaques e elementos promocionais.
+- **Galeria de fotos** (`core` — álbuns) — álbuns fotográficos com capa, tags e download assíncrono em ZIP.
+- **Fale conosco** (`vendor/engines/feedback`) — coleta de sugestões e retorno dos usuários.
 
 ---
 
@@ -173,8 +177,6 @@ flowchart LR
 | `docker/docker-compose.yml` | Compose oficial de produção (usado pelo pipeline) |
 | `docker/entrypoint.sh` | Script de inicialização e SSL interno opcional |
 
-> Os arquivos legados/duplicados `Dockerfile.dev` (raiz), `docker-compose.dev.yml` (raiz) e `docker/Dockerfile-precompile` foram removidos para manter uma única estrutura oficial.
-
 - **Documentação do pipeline CI/CD (PDF didático):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
 - **Plano técnico:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
 
@@ -225,7 +227,7 @@ Adicione em `.vscode/launch.json`:
 
 - **Especificação técnica do repositório:** diretório `_reversa_sdd/`
 - **Central de Ajuda do usuário:** rota `/help` (fonte em `config/help_center/guides.yml`)
-- **Site do projeto:** [weby.cercomp.ufg.br](https://weby.cercomp.ufg.br)
+- **Site do projeto:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
 - **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
 
 ---

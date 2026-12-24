@@ -81,22 +81,26 @@ Its three core design pillars are:
 - **Dynamic pages, menus, and layouts:** configurable visual structure with reusable components and custom styles.
 - **Internationalization (i18n):** multi-language support (default `pt-BR`).
 - **Built-in Help Center (`/help`):** user guides served directly by the application (alias `/ajuda`).
+- **Backup and restore (`/admin/backups`):** site backup generation and import directly from the admin panel.
 
 ### Media, Sharing & Engagement
 - **File repositories and albums:** S3/Ceph-compatible storage with asynchronous ZIP generation via Sidekiq and direct downloads through presigned URLs.
 - **Native URL shortener:** short links at `/r/:code` with an admin dashboard at `/admin/short_urls`.
 - **RSS/Atom feed (`/feed`):** publishing with HTTP/Redis caching.
 - **Integrated search:** Elasticsearch indexing (`searchkick`) with automatic database fallback.
+- **Social media integration (`admin/edit` → Social Media):** sharing configuration for Twitter, Facebook, and WhatsApp.
 
 ### Security & Access Control
 - **Flexible users, roles, and permissions:** authentication via Devise, LDAP, and Shibboleth (OmniAuth).
 - **Bot and abuse protection:** validation on public forms, SQL sorting sanitization, and crawler blocking on heavy endpoints.
+- **Error monitoring and diagnostics (`/admin/error_logs`):** internal 500 errors generate a unique code correlated with `request_id`, structured JSON logging to `stdout` (`[WEBY_500]`), and admin-only lookup in the dashboard.
 
-### Modular Engines (`vendor/engines/*`)
-- **Journal** — news and editorial publishing.
-- **Calendar** — event calendar with date-range filtering and Google Calendar export.
-- **Feedback** — user suggestions and feedback collection.
-- **Sticker** — banners, highlights, and promotional elements.
+### Extensions & Modules (`vendor/engines/*` and core)
+- **News** (`vendor/engines/journal`) — news and editorial publishing.
+- **Events** (`vendor/engines/calendar`) — event calendar with date-range filtering and Google Calendar export.
+- **Banners** (`vendor/engines/sticker`) — banners, highlights, and promotional elements.
+- **Photo Gallery** (`core` — albums) — photo albums with covers, tags, and asynchronous ZIP downloads.
+- **Contact Us** (`vendor/engines/feedback`) — user suggestions and feedback collection.
 
 ---
 
@@ -173,8 +177,6 @@ flowchart LR
 | `docker/docker-compose.yml` | Official production compose file (used by CI/CD) |
 | `docker/entrypoint.sh` | Startup script and optional internal SSL bootstrap |
 
-> Legacy/duplicate files `Dockerfile.dev` (root), `docker-compose.dev.yml` (root), and `docker/Dockerfile-precompile` were removed to keep a single official structure.
-
 - **CI/CD pipeline documentation (didactic PDF, pt-BR):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
 - **Technical plan:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
 
@@ -225,7 +227,7 @@ Add to `.vscode/launch.json`:
 
 - **Technical specification:** `_reversa_sdd/` directory
 - **Built-in Help Center:** `/help` route (source in `config/help_center/guides.yml`)
-- **Project website:** [weby.cercomp.ufg.br](https://weby.cercomp.ufg.br)
+- **Project website:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
 - **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
 
 ---
