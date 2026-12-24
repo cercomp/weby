@@ -72,10 +72,6 @@ Seus três pilares de projeto são:
   </tr>
 </table>
 
-**Novo — Diagnóstico de Erros Internos (`/admin/error_logs`):**
-
-![Diagnóstico de Erro 500 e painel Logs de Erro](docs/images/logs_erro.svg)
-
 ---
 
 ## Principais Funcionalidades
@@ -85,7 +81,6 @@ Seus três pilares de projeto são:
 - **Páginas, menus e layouts dinâmicos:** organização visual configurável com componentes e estilos próprios.
 - **Internacionalização (i18n):** suporte a múltiplos idiomas (padrão `pt-BR`).
 - **Central de Ajuda integrada (`/help`):** guias de uso servidos diretamente pela aplicação (alias `/ajuda`).
-- **Logs de Erro integrados (`/admin/error_logs`):** erros internos 500 geram código único correlacionado ao `request_id` (`YYMMDD-XXXXXXXX`), com botão **Copiar**, log estruturado em JSON no `stdout` (`[WEBY_500]`) e consulta direta no painel administrativo (com limpeza de registros antigos).
 
 ### Mídia, Compartilhamento e Engajamento
 - **Repositórios de arquivos e álbuns:** armazenamento compatível com S3/Ceph, com geração assíncrona de ZIPs via Sidekiq e downloads diretos via URLs pré-assinadas.
