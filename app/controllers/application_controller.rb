@@ -165,9 +165,6 @@ class ApplicationController < ActionController::Base
   rescue_from ActionController::InvalidAuthenticityToken, with: :handle_invalid_authenticity_token
   rescue_from ActionController::InvalidCrossOriginRequest, with: :render_404
 
-  @@weby_error_logger = Logger.new("#{Rails.root}/log/error.log")
-  @@weby_error_logger.formatter = ->(severity, datetime, progname, msg) { msg }
-
   def handle_invalid_authenticity_token(exception = nil)
     logger.warn "Invalid authenticity token on #{request.method} #{request.fullpath} from #{request.remote_ip}: #{exception&.message}"
     msg = t('invalid_authenticity_token', default: 'Sua sessão expirou ou o token de segurança é inválido. Por favor, tente novamente.')
@@ -195,14 +192,60 @@ class ApplicationController < ActionController::Base
 
   def render_500(exception)
     @error = exception
-    @error_code = (Time.current.to_f * 10).to_i
-    @@weby_error_logger.error("#{@error_code}:#{Time.current}|#{current_site ? current_site.title : '[no-site]'}|#{exception.class}|"\
-      "#{exception.message.gsub(/\n/, '⏎')}|#{(filter_backtrace(exception) || []).join('⏎')}|#{request.host_with_port}#{request.fullpath} from #{request.remote_ip}|"\
-      "#{request.filtered_parameters}\n")
-    Rollbar.error(exception, error_code: @error_code) if Rails.env.production?
+    @request_id = request.try(:request_id)
+    @error_code = ErrorLog.generate_error_code(@request_id)
+    filtered_trace = filter_backtrace(exception) || []
+    hostname = ErrorLog.safe_hostname
+
+    payload = {
+      error_code: @error_code,
+      request_id: @request_id,
+      timestamp: Time.current.iso8601,
+      hostname: hostname,
+      site: current_site ? current_site.title : '[no-site]',
+      user_id: current_user&.id,
+      method: request.try(:request_method),
+      url: "#{request.host_with_port}#{request.fullpath}",
+      ip: request.remote_ip,
+      exception: exception.class.to_s,
+      message: exception.message.to_s,
+      backtrace: filtered_trace,
+      params: (request.filtered_parameters rescue '[unavailable]')
+    }
+
+    Rails.logger.error("[WEBY_500] #{payload.to_json}")
+
+    if ENV['RAILS_LOG_TO_STDOUT'].blank?
+      begin
+        weby_error_logger.error("#{payload.to_json}\n")
+      rescue StandardError
+      end
+    end
+
+    ErrorLog.record_exception(
+      error_code: @error_code,
+      exception: exception,
+      request: request,
+      site: current_site,
+      user: current_user,
+      backtrace: filtered_trace,
+      hostname: hostname
+    )
+
+    Rollbar.error(exception, error_code: @error_code, request_id: @request_id) if Rails.env.production?
+
     respond_to do |format|
       format.html { render template: 'errors/500', layout: 'weby_pages', status: 500 }
+      format.json { render json: { error: t('server_error_title', default: 'Erro interno do servidor'), error_code: @error_code, request_id: @request_id }, status: 500 }
       format.all { head 500 }
+    end
+  end
+
+  def weby_error_logger
+    @@weby_error_logger ||= begin
+      logger = Logger.new("#{Rails.root}/log/error.log", 5, 20.megabytes)
+      logger.formatter = ->(_severity, _datetime, _progname, msg) { msg }
+      logger
     end
   end
 

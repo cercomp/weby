@@ -239,6 +239,11 @@ Rails.application.routes.draw do
       resources :groupings, except: [:show]
       resources :notifications
       resources :activity_records, only: [:index, :show, :destroy]
+      resources :error_logs, only: [:index, :show, :destroy] do
+        collection do
+          delete :clear_old
+        end
+      end
 
       get 'stats' => 'statistics#index'
 

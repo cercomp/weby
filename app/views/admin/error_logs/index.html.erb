@@ -1,0 +1,55 @@
+<div class="error-logs-filters" style="margin-bottom: 20px;">
+  <%= form_tag admin_error_logs_path, method: 'get', autocapitalize: "off", class: 'search' do %>
+    <div class="row">
+      <div class="col-xs-12 col-sm-6 col-md-4 form-group">
+        <%= search_input params[:search], placeholder: t('.search_placeholder', default: "Buscar por código, request_id, erro ou URL...") %>
+      </div>
+      <div class="col-xs-12 col-sm-6 col-md-3 form-group">
+        <%= select_tag :site_id,
+            options_for_select((@sites_list || []).map { |site| [site.title || site.name, site.id] }, params[:site_id]),
+            include_blank: t('.all_sites', default: "Todos os sites"),
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+      <div class="col-xs-12 col-sm-6 col-md-3 form-group">
+        <%= select_tag :exception_class,
+            options_for_select(@exception_classes || [], params[:exception_class]),
+            include_blank: t('.all_exceptions', default: "Todos os tipos de erro"),
+            class: 'form-control',
+            onchange: 'this.form.submit()' %>
+      </div>
+      <div class="col-xs-12 col-sm-6 col-md-2 form-group text-right">
+        <%= link_to icon('trash', text: t('.clear_old', default: "Limpar >90d")),
+                    clear_old_admin_error_logs_path(days: 90),
+                    method: :delete,
+                    data: { confirm: t('.confirm_clear_old', default: "Remover todos os registros de erro com mais de 90 dias?") },
+                    class: 'btn btn-danger btn-block' %>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top: 5px;">
+      <div class="col-xs-12 col-sm-8 col-md-6 form-group">
+        <div class="input-group date-range-group">
+          <%= text_field_tag :start_date, params[:start_date], placeholder: t('.start_date', default: "Data inicial"), class: 'datepicker form-control', autocomplete: 'off', readonly: true, style: "background-color:#fff" %>
+          <span class="input-group-addon" style="background-color:#fff; border:none">-</span>
+          <%= text_field_tag :end_date, params[:end_date], placeholder: t('.end_date', default: "Data final"), class: 'datepicker form-control', autocomplete: 'off', readonly: true, style: "background-color:#fff" %>
+          <span class="input-group-btn">
+            <button type="submit" class="btn btn-primary" title="<%= t('search') %>">
+              <%= icon('search') %>
+            </button>
+            <% if params[:search].present? || params[:site_id].present? || params[:exception_class].present? || params[:start_date].present? || params[:end_date].present? %>
+              <%= link_to icon('times', text: t('.clear_filters', default: "Limpar")), admin_error_logs_path, class: 'btn btn-default' %>
+            <% end %>
+          </span>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div id="list">
+  <%= render partial: 'list' %>
+</div>
+
+<% content_for :javascripts, javascript_include_tag("init/datetime") %>
+<% content_for :stylesheets, stylesheet_link_tag("datetime") %>

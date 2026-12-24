@@ -1,0 +1,65 @@
+<% if @error_logs.empty? %>
+  <div class="alert alert-info">
+    <%= t('.no_error_logs', default: "Nenhum erro interno registrado para os filtros selecionados.") %>
+  </div>
+<% else %>
+  <div class="pull-right"><%= paginate @error_logs, remote: true %></div>
+  <div class="pull-left"><%= info_page @error_logs %></div>
+  <div class="clearfix"></div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+      <thead>
+        <tr>
+          <th width="14%"><%= t('.created_at', default: "Data / Hora") %></th>
+          <th width="14%"><%= t('.error_code', default: "Código") %></th>
+          <th class="hidden-xs" width="13%"><%= t('.site', default: "Site") %></th>
+          <th width="18%"><%= t('.exception_class', default: "Exceção") %></th>
+          <th><%= t('.message', default: "Mensagem / URL") %></th>
+          <th class="actions text-right"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @error_logs.each do |error_log| %>
+          <tr>
+            <td><small class="text-muted"><%= l(error_log.created_at, format: :short) %></small></td>
+            <td>
+              <%= link_to admin_error_log_path(error_log) do %>
+                <code><%= error_log.error_code %></code>
+              <% end %>
+            </td>
+            <td class="hidden-xs">
+              <% if error_log.site %>
+                <%= link_to error_log.site.name, site_url(subdomain: error_log.site), title: error_log.site.title, target: :_blank %>
+              <% else %>
+                <span class="text-muted">[global]</span>
+              <% end %>
+            </td>
+            <td><span class="label label-danger"><%= error_log.exception_class %></span></td>
+            <td style="word-break: break-word;">
+              <div><%= truncate(error_log.message.to_s, length: 120) %></div>
+              <% if error_log.url.present? %>
+                <small class="text-muted"><code><%= error_log.http_method %></code> <%= truncate(error_log.url, length: 90) %></small>
+              <% end %>
+            </td>
+            <td class="actions text-right">
+              <%= render_dropdown_menu do %>
+                <%= link_to(icon('search', text: t('.details', default: "Ver detalhes")),
+                            admin_error_log_path(error_log), class: 'action-link') %>
+                <%= link_to(icon('trash', text: t('.destroy', default: "Excluir")),
+                            admin_error_log_path(error_log),
+                            method: :delete,
+                            data: { confirm: t('are_you_sure_del_item', item: error_log.error_code) },
+                            class: 'action-link') %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pull-left"><%= per_page_links @error_logs, true, :sm %></div>
+  <div class="pull-right"><%= paginate @error_logs, remote: true %></div>
+  <div class="clearfix"></div>
+<% end %>

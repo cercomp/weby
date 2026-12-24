@@ -12,8 +12,40 @@
     <%= image_tag '404/astronaut.svg', class: 'wlax-layer astronaut', data: {rangex: 10, rangey: 10} %>
     <%= content_tag :div, class: 'wlax-layer speak-box', data: {rangex: 5, rangey: 5} do %>
         <h5><%= t('server_error_title') %></h5>
-        <%= t('server_error_body') %> <b class="layer-safe"><%= @error_code %></b>
+        <%= t('server_error_body') %>
+        <b class="layer-safe" id="weby-error-code"><%= @error_code %></b>
+        <button type="button" class="btn btn-xs btn-default layer-safe" id="weby-copy-error-code" style="margin-left: 6px;">
+          <%= t('copy', default: 'Copiar') %>
+        </button>
+        <% if current_user&.is_admin? && @error_code.present? %>
+          <div class="layer-safe" style="margin-top: 8px; font-size: 12px;">
+            <% begin %>
+              <%= link_to t('view_error_details', default: 'Ver detalhes no painel'),
+                          main_app.admin_error_log_url(id: @error_code, subdomain: nil),
+                          class: 'layer-safe' %>
+            <% rescue StandardError %>
+            <% end %>
+            <% if @request_id.present? %>
+              <br><small>Request ID: <code><%= @request_id %></code></small>
+            <% end %>
+          </div>
+        <% end %>
     <% end %>
   </div>
 </div>
+<script>
+  (function() {
+    var btn = document.getElementById('weby-copy-error-code');
+    var codeEl = document.getElementById('weby-error-code');
+    if (!btn || !codeEl) return;
+    btn.addEventListener('click', function() {
+      var text = codeEl.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          btn.textContent = '<%= j t("copied", default: "Copiado!") %>';
+        });
+      }
+    });
+  })();
+</script>
 <% content_for :javascripts, javascript_include_tag('error_pages') %>

@@ -500,7 +500,30 @@ guides:
       - 'Use PDFs pesquisáveis exportados de editores de texto, evitando documentos escaneados como imagem.'
       - 'Mantenha título e descrição do site atualizados em Configurações (eles aparecem na aba do navegador e no Google).'
 
+  - id: consultar-logs-de-erro
+    title: Como consultar erros internos pelo código no painel
+    role: admin
+    role_label: Administrador
+    ext: Logs de Erro
+    time: 2 min
+    views: 120
+    image: help/help-error-logs.svg
+    summary: Quando ocorrer um erro 500, use o código exibido na tela para encontrar imediatamente a causa no painel /admin/error_logs, sem precisar procurar em backups ou arquivos de log.
+    keywords: erro 500 codigo log falha diagnostico request_id backtrace suporte admin
+    mock_url: Exemplo · /admin/error_logs
+    mock_text: "Cole o código no formato YYMMDD-XXXXXXXX para abrir a mensagem, URL, request_id e backtrace completo."
+    tip: 'Se você estiver logado como administrador quando o erro acontecer, a própria página 500 já exibe o link direto "Ver detalhes no painel" e o botão Copiar.'
+    steps:
+      - 'Copie o código exibido na página de erro 500 (formato YYMMDD-XXXXXXXX) usando o botão Copiar.'
+      - 'No painel global /admin, abra o menu lateral Logs de Erro (/admin/error_logs).'
+      - 'Cole o código ou o request_id no campo de busca e filtre por site, tipo de erro ou período se necessário.'
+      - 'Clique no código para visualizar a mensagem, URL, usuário, container/host, parâmetros filtrados e backtrace.'
+      - 'Use o botão "Limpar >90d" periodicamente para remover registros antigos e manter a base enxuta.'
+
 changelog:
+  - date: "2026-12"
+    title: Novo painel de Logs de Erro (/admin/error_logs)
+    desc: Erros internos 500 agora geram código correlacionado ao request_id, botão de copiar e consulta direta no painel administrativo (além de log estruturado em stdout).
   - date: "2026-12"
     title: Nova Central de Ajuda no próprio Weby
     desc: Agora o link Ajuda abre guias simples, diretos e ilustrados dentro do sistema.
@@ -784,3 +807,13 @@ form_contexts:
     fields:
       - name: Mensagens recebidas
         help: Organizadas por grupo/assunto para facilitar o acompanhamento pela equipe.
+
+  admin/error_logs:
+    title: Logs de Erro (500)
+    guide: consultar-logs-de-erro
+    quick_tip: 'Cole o código exibido na página 500 (YYMMDD-XXXXXXXX) para ir direto aos detalhes técnicos, sem abrir arquivos de backup.'
+    fields:
+      - name: Busca
+        help: Pesquise pelo código do erro, request_id, classe da exceção, mensagem ou URL.
+      - name: Limpar >90d
+        help: Remove registros mais antigos que 90 dias para manter a tabela leve.

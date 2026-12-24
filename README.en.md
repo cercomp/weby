@@ -56,6 +56,10 @@ Its three core design pillars are:
 | :---: | :---: | :---: |
 | ![Weby Portal](docs/images/portal.png) | ![Admin Panel](docs/images/painel_admin.png) | ![Event Calendar](docs/images/calendario.png) |
 
+**New — Internal Error Diagnostics (`/admin/error_logs`):**
+
+![500 Error diagnostics and Error Logs admin panel](docs/images/logs_erro.svg)
+
 ---
 
 ## Key Features
@@ -65,6 +69,7 @@ Its three core design pillars are:
 - **Dynamic pages, menus, and layouts:** configurable visual structure with reusable components and custom styles.
 - **Internationalization (i18n):** multi-language support (default `pt-BR`).
 - **Built-in Help Center (`/help`):** user guides served directly by the application (alias `/ajuda`).
+- **Integrated Error Logs (`/admin/error_logs`):** internal 500 errors generate a unique code correlated with `request_id` (`YYMMDD-XXXXXXXX`), with a **Copy** button, structured JSON logging to `stdout` (`[WEBY_500]`), and direct lookup in the admin panel (with old-record pruning).
 
 ### Media, Sharing & Engagement
 - **File repositories and albums:** S3/Ceph-compatible storage with asynchronous ZIP generation via Sidekiq and direct downloads through presigned URLs.
