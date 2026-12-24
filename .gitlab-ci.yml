@@ -15,6 +15,26 @@ include:
     ref: main
     file: '/templates/deploy-webhook.yml'
 
+.app_build_rules: &app_build_rules
+  rules:
+    - if: '($CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop") && $CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - app/**/*
+        - bin/**/*
+        - config/**/*
+        - db/**/*
+        - lib/**/*
+        - public/**/*
+        - vendor/**/*
+        - docker/**/*
+        - Gemfile
+        - Gemfile.lock
+        - config.ru
+        - Rakefile
+        - .gitlab-ci.yml
+        - .dockerignore
+
 # ==============================================================================
 # 1. BUILD BASE (Kaniko - Zero-Trust: Sem dind, sem root no host, sem socket)
 # ==============================================================================
@@ -38,41 +58,46 @@ base:
         --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA
         --build-arg RAILS_ENV=$RAILS_ENV
         --build-arg SECRET_KEY_BASE=$SECRET_KEY_BASE
-        --destination "${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_VERSION_ENV}"
-        --destination "${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_COMMIT_SHORT_SHA}"
+        --destination "${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_COMMIT_SHORT_SHA}-base"
         --skip-tls-verify
         --cache=true
+        --cache-repo="${CI_REGISTRY_IMAGE}/cache"
+        --cache-ttl=168h
   tags:
     - kaniko
-  only:
-    - master
-    - develop
+  <<: *app_build_rules
 
 # ==============================================================================
 # 2. PRECOMPILAÇÃO DE ASSETS (Rails Rake isolado, sem dind)
 # ==============================================================================
 precompile:
   stage: precompile
-  image: ${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_VERSION_ENV}
+  image: ${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_COMMIT_SHORT_SHA}-base
   environment:
     name: $CI_COMMIT_BRANCH
   needs:
     - job: base
   tags:
     - docker
-  only:
-    - master
-    - develop
+  <<: *app_build_rules
+  cache:
+    key:
+      files:
+        - Gemfile.lock
+        - config/initializers/assets.rb
+    paths:
+      - tmp/cache/assets
   script:
-    - mkdir -p log
+    - mkdir -p log tmp/cache/assets
     ## Assets precompile
-    - bundle exec rake assets:precompile --trace
-    - bundle exec rake assets:clean
+    - bundle exec rake assets:precompile
     ## Cleanup (preserva public/assets na imagem quando ASSETS_LOCAL=true)
     - cp public/assets/.sprockets-manifest-*.json .
     - |
-      if [ "${ASSETS_LOCAL:-false}" != "true" ]; then
-        bundle exec rake assets:clobber
+      if [ "${ASSETS_LOCAL:-false}" = "true" ]; then
+        bundle exec rake assets:clean
+      else
+        rm -rf public/assets/*
         mkdir -p public/assets
         cp .sprockets-manifest-*.json public/assets/
       fi
@@ -102,16 +127,17 @@ attach-assets:
         --build-arg CI_REGISTRY_IMAGE=$CI_REGISTRY_IMAGE
         --build-arg CI_PROJECT_ENV=$CI_PROJECT_ENV
         --build-arg CI_VERSION_ENV=$CI_VERSION_ENV
+        --build-arg BASE_IMAGE_TAG=${CI_COMMIT_SHORT_SHA}-base
         --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA
         --destination "${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_VERSION_ENV}"
         --destination "${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_COMMIT_SHORT_SHA}"
         --skip-tls-verify
         --cache=true
+        --cache-repo="${CI_REGISTRY_IMAGE}/cache"
+        --cache-ttl=168h
   needs:
     - job: precompile
       artifacts: true
   tags:
     - docker
-  only:
-    - master
-    - develop
+  <<: *app_build_rules
