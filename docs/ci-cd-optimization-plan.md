@@ -57,3 +57,10 @@
 - Validar sintaxe do Compose: `docker compose --project-directory . -f docker/docker-compose.yml config`.
 - Conferir YAML do `.gitlab-ci.yml` (sintaxe e âncoras).
 - Revisar impacto na primeira execução após o merge (build fria) vs execuções seguintes (cache quente).
+
+## Resultados medidos no GitLab CI
+
+| Execução | Cenário | Tempo total | Variação |
+| :--- | :--- | :---: | :---: |
+| **1ª pipeline** | Cache frio (populando `--cache-repo` e `tmp/cache/assets`) | `21m34s` | baseline |
+| **2ª pipeline** | Cache quente | `9m04s` | **-12m30s (-57,9%)** |
