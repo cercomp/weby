@@ -58,15 +58,15 @@ Its three core design pillars are:
 <table>
   <tr>
     <td align="center">
-      <a href="docs/images/portal.png"><img src="docs/images/portal.png" alt="Weby Portal" width="240" /></a><br />
+      <a href="docs/images/portal.png"><img src="docs/images/portal.png" alt="Weby Portal" width="140" /></a><br />
       <sub><strong>Published portal</strong></sub>
     </td>
     <td align="center">
-      <a href="docs/images/painel_admin.png"><img src="docs/images/painel_admin.png" alt="Admin Panel" width="240" /></a><br />
+      <a href="docs/images/painel_admin.png"><img src="docs/images/painel_admin.png" alt="Admin Panel" width="140" /></a><br />
       <sub><strong>Admin panel</strong></sub>
     </td>
     <td align="center">
-      <a href="docs/images/calendario.png"><img src="docs/images/calendario.png" alt="Event Calendar" width="240" /></a><br />
+      <a href="docs/images/calendario.png"><img src="docs/images/calendario.png" alt="Event Calendar" width="140" /></a><br />
       <sub><strong>Event calendar</strong></sub>
     </td>
   </tr>
@@ -175,18 +175,8 @@ flowchart LR
 
 > Legacy/duplicate files `Dockerfile.dev` (root), `docker-compose.dev.yml` (root), and `docker/Dockerfile-precompile` were removed to keep a single official structure.
 
-### GitLab CI Pipeline (Kaniko)
-
-`.gitlab-ci.yml` runs three chained stages without Docker-in-Docker:
-
-1. **`base` (Kaniko):** uses `--cache-repo` (`--cache-ttl=168h`) and isolates `Gemfile`, `Gemfile.lock`, `vendor/gems/`, and engine specs before `bundle install`, pushing the intermediate `:${CI_COMMIT_SHORT_SHA}-base` tag.
-2. **`precompile`:** runs on `:${CI_COMMIT_SHORT_SHA}-base`, caches `tmp/cache/assets` (keyed by `Gemfile.lock` + `config/initializers/assets.rb`), and skips redundant `assets:clean` when `ASSETS_LOCAL != true`.
-3. **`attach-assets` (Kaniko):** pushes `:latest` and `:${CI_COMMIT_SHORT_SHA}` **once**, only after assets are attached.
-4. **Smart triggers (`rules: changes:`):** docs-only commits (`README*.md`, `docs/**`, `spec/**`, `LICENSE`) skip the full build.
-
-- **Full didactic report (PDF, pt-BR):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
+- **CI/CD pipeline documentation (didactic PDF, pt-BR):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
 - **Technical plan:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
-- **Measured cold-run baseline (1st GitLab run):** `21m34s` (populating initial caches); subsequent warm-cache runs are estimated at `~2–4 min` for typical code commits.
 
 ---
 

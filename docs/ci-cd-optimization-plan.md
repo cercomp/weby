@@ -15,7 +15,11 @@
 | 3 | `precompile` sem cache do Sprockets (`tmp/cache/assets`), usando `--trace` e `assets:clean` antes de `assets:clobber` | `.gitlab-ci.yml` | ~3–6 min / pipeline | [x] Concluído |
 | 4 | Tag `:latest` / `:${CI_COMMIT_SHORT_SHA}` sobrescrita entre `base` e `attach-assets` (+ runners distintos `kaniko` vs `docker`) | `.gitlab-ci.yml` | ~2–4 min + risco de corrida | [x] Concluído |
 | 5 | Pipeline inteiro dispara mesmo em commits apenas de documentação (`README*.md`, `docs/**`) e sem `rules: changes:` para pular `precompile` | `.gitlab-ci.yml` | Evita pipelines de ~20 min desnecessários | [x] Concluído |
+<<<<<<< HEAD
+| 6 | Revisão do legado `docker/Dockerfile-precompile` | `docker/Dockerfile-precompile` | Manutenção | [ ] Pendente |
+=======
 | 6 | Revisão do legado `docker/Dockerfile-precompile` (e limpeza de `Dockerfile.dev` / `docker-compose.dev.yml` da raiz) | `docker/Dockerfile-precompile`, `Dockerfile.dev`, `docker-compose.dev.yml` | Manutenção | [x] Concluído |
+>>>>>>> perf/ci-cd-pipeline
 
 ---
 
@@ -53,3 +57,10 @@
 - Validar sintaxe do Compose: `docker compose --project-directory . -f docker/docker-compose.yml config`.
 - Conferir YAML do `.gitlab-ci.yml` (sintaxe e âncoras).
 - Revisar impacto na primeira execução após o merge (build fria) vs execuções seguintes (cache quente).
+
+## Resultados medidos no GitLab CI
+
+| Execução | Cenário | Tempo total | Variação |
+| :--- | :--- | :---: | :---: |
+| **1ª pipeline** | Cache frio (populando `--cache-repo` e `tmp/cache/assets`) | `21m34s` | baseline |
+| **2ª pipeline** | Cache quente | `9m04s` | **-12m30s (-57,9%)** |

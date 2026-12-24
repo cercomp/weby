@@ -58,15 +58,15 @@ Seus três pilares de projeto são:
 <table>
   <tr>
     <td align="center">
-      <a href="docs/images/portal.png"><img src="docs/images/portal.png" alt="Portal Weby" width="240" /></a><br />
+      <a href="docs/images/portal.png"><img src="docs/images/portal.png" alt="Portal Weby" width="140" /></a><br />
       <sub><strong>Portal publicado</strong></sub>
     </td>
     <td align="center">
-      <a href="docs/images/painel_admin.png"><img src="docs/images/painel_admin.png" alt="Painel Administrativo" width="240" /></a><br />
+      <a href="docs/images/painel_admin.png"><img src="docs/images/painel_admin.png" alt="Painel Administrativo" width="140" /></a><br />
       <sub><strong>Painel administrativo</strong></sub>
     </td>
     <td align="center">
-      <a href="docs/images/calendario.png"><img src="docs/images/calendario.png" alt="Calendário de Eventos" width="240" /></a><br />
+      <a href="docs/images/calendario.png"><img src="docs/images/calendario.png" alt="Calendário de Eventos" width="140" /></a><br />
       <sub><strong>Calendário de eventos</strong></sub>
     </td>
   </tr>
@@ -175,18 +175,8 @@ flowchart LR
 
 > Os arquivos legados/duplicados `Dockerfile.dev` (raiz), `docker-compose.dev.yml` (raiz) e `docker/Dockerfile-precompile` foram removidos para manter uma única estrutura oficial.
 
-### Pipeline GitLab CI (Kaniko)
-
-O arquivo `.gitlab-ci.yml` executa 3 estágios encadeados com foco em velocidade e segurança (sem Docker-in-Docker):
-
-1. **`base` (Kaniko):** usa `--cache-repo` (`--cache-ttl=168h`) e isola `Gemfile`, `Gemfile.lock`, `vendor/gems/` e specs das engines antes do `bundle install`, publicando a tag intermediária `:${CI_COMMIT_SHORT_SHA}-base`.
-2. **`precompile`:** roda sobre `:${CI_COMMIT_SHORT_SHA}-base`, reaproveita `tmp/cache/assets` (chave em `Gemfile.lock` + `config/initializers/assets.rb`) e evita `assets:clean` redundante quando `ASSETS_LOCAL != true`.
-3. **`attach-assets` (Kaniko):** publica `:latest` e `:${CI_COMMIT_SHORT_SHA}` **apenas uma vez**, ao final do processo, evitando sobrescrita de imagem sem assets.
-4. **Disparo inteligente (`rules: changes:`):** commits apenas de documentação (`README*.md`, `docs/**`, `spec/**`, `LICENSE`) não disparam rebuild completo.
-
-- **Referência completa (PDF didático):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
+- **Documentação do pipeline CI/CD (PDF didático):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
 - **Plano técnico:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
-- **Baseline medida (1ª execução fria no GitLab):** `21m34s` (populando caches iniciais); execuções seguintes com cache quente têm estimativa de `~2–4 min` para commits comuns de código.
 
 ---
 
