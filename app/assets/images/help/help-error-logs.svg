@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img" aria-label="Exemplo do painel de Logs de Erro no Weby com busca por código e filtros">
+  <rect width="720" height="380" rx="12" fill="#f1f5f9"/>
+  <rect x="20" y="18" width="680" height="344" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="20" y="18" width="680" height="42" rx="10" fill="#0b2545"/>
+  <rect x="20" y="48" width="680" height="12" fill="#0b2545"/>
+  <text x="42" y="44" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#ffffff">Logs de Erro (/admin/error_logs)</text>
+  <text x="560" y="44" font-family="system-ui, sans-serif" font-size="12" fill="#bae6fd">Somente administradores</text>
+
+  <!-- Linha 1 de filtros -->
+  <rect x="46" y="80" width="236" height="34" rx="6" fill="#f8fafc" stroke="#0077b6" stroke-width="1.5"/>
+  <text x="58" y="101" font-family="system-ui, sans-serif" font-size="11.5" fill="#0f172a">261224-9F3A1C7E</text>
+
+  <rect x="294" y="80" width="124" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="306" y="101" font-family="system-ui, sans-serif" font-size="11.5" fill="#0f172a">Todos os sites ▾</text>
+
+  <rect x="430" y="80" width="136" height="34" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="442" y="101" font-family="system-ui, sans-serif" font-size="11.5" fill="#0f172a">Tipo de erro ▾</text>
+
+  <rect x="578" y="80" width="96" height="34" rx="6" fill="#dc2626"/>
+  <text x="626" y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">Limpar &gt;90d</text>
+
+  <!-- Linha 2: Data -->
+  <rect x="46" y="126" width="130" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="58" y="146" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Data inicial</text>
+  <text x="184" y="146" font-family="system-ui, sans-serif" font-size="12" fill="#475569">—</text>
+  <rect x="200" y="126" width="130" height="32" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="212" y="146" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Data final</text>
+  <rect x="340" y="126" width="76" height="32" rx="6" fill="#0077b6"/>
+  <text x="378" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#fff">Buscar</text>
+  <circle cx="436" cy="142" r="11" fill="#0077b6"/>
+  <text x="436" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#fff">1</text>
+  <text x="454" y="146" font-family="system-ui, sans-serif" font-size="11.5" fill="#475569">Cole o código da tela 500 ou request_id</text>
+
+  <!-- Tabela de erros -->
+  <rect x="46" y="176" width="628" height="30" rx="6" fill="#e2e8f0"/>
+  <text x="60" y="195" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">DATA / HORA</text>
+  <text x="155" y="195" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">CÓDIGO</text>
+  <text x="295" y="195" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">EXCEÇÃO</text>
+  <text x="445" y="195" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#334155">MENSAGEM / URL</text>
+
+  <!-- Linha 1 -->
+  <rect x="46" y="210" width="628" height="44" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="60" y="236" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">24/12 11:42</text>
+  <rect x="152" y="220" width="126" height="22" rx="4" fill="#ffffff" stroke="#fca5a5"/>
+  <text x="215" y="235" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#991b1b">261224-9F3A1C7E</text>
+  <rect x="292" y="221" width="134" height="20" rx="4" fill="#dc2626"/>
+  <text x="359" y="235" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#ffffff">NoMethodError</text>
+  <text x="445" y="229" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">undefined method `title' for nil</text>
+  <text x="445" y="244" font-family="ui-monospace, monospace" font-size="10" fill="#64748b">GET /p/horarios</text>
+
+  <!-- Linha 2 -->
+  <rect x="46" y="256" width="628" height="44" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="60" y="282" font-family="system-ui, sans-serif" font-size="11.5" fill="#334155">24/12 10:18</text>
+  <rect x="152" y="266" width="126" height="22" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="215" y="281" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="600" fill="#0077b6">261224-4B8E2D10</text>
+  <rect x="292" y="267" width="134" height="20" rx="4" fill="#b91c1c"/>
+  <text x="359" y="281" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#ffffff">ActiveRecord::Timeout</text>
+  <text x="445" y="275" font-family="system-ui, sans-serif" font-size="11" fill="#0f172a">Query canceled due to timeout</text>
+  <text x="445" y="290" font-family="ui-monospace, monospace" font-size="10" fill="#64748b">GET /search?q=edital</text>
+
+  <!-- Dica -->
+  <rect x="46" y="312" width="628" height="34" rx="6" fill="#e0f2fe" stroke="#0077b6"/>
+  <text x="64" y="333" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#075985">2  Clique no código para ver mensagem completa, request_id, backtrace e parâmetros filtrados.</text>
+</svg>

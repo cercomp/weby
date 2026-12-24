@@ -1,0 +1,61 @@
+<div class="panel panel-danger">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <%= fa_icon('bug') %> <%= t('.details_title', default: "Erro Interno") %> — <code><%= @error_log.error_code %></code>
+    </h3>
+  </div>
+  <div class="panel-body">
+    <div class="row">
+      <div class="col-md-6">
+        <p><strong><%= t('.error_code', default: "Código do Erro") %>:</strong> <code><%= @error_log.error_code %></code></p>
+        <p><strong><%= t('.request_id', default: "Request ID") %>:</strong> <code><%= @error_log.request_id.presence || '-' %></code></p>
+        <p><strong><%= t('.created_at', default: "Data / Hora") %>:</strong> <%= l(@error_log.created_at, format: :medium) %></p>
+        <p><strong><%= t('.exception_class', default: "Exceção") %>:</strong> <span class="label label-danger"><%= @error_log.exception_class %></span></p>
+        <p><strong><%= t('.hostname', default: "Container / Host") %>:</strong> <code><%= @error_log.hostname.presence || '-' %></code></p>
+      </div>
+      <div class="col-md-6">
+        <p>
+          <strong><%= t('.site', default: "Site") %>:</strong>
+          <% if @error_log.site %>
+            <%= link_to("#{@error_log.site.title} (#{@error_log.site.name})", site_url(subdomain: @error_log.site), target: :_blank) %>
+          <% else %>
+            <span class="text-muted">[global / sem site]</span>
+          <% end %>
+        </p>
+        <p>
+          <strong><%= t('.user', default: "Usuário") %>:</strong>
+          <% if @error_log.user %>
+            <%= "#{@error_log.user.first_name} (#{@error_log.user.login})" %>
+          <% else %>
+            <span class="text-muted">[não autenticado]</span>
+          <% end %>
+        </p>
+        <p><strong><%= t('.url', default: "Requisição") %>:</strong> <code><%= @error_log.http_method %></code> <%= @error_log.url %></p>
+        <p><strong><%= t('.ip', default: "Endereço IP") %>:</strong> <code><%= @error_log.ip_address.presence || '-' %></code></p>
+        <p><strong><%= t('.user_agent', default: "User-Agent") %>:</strong> <small class="text-muted"><%= @error_log.user_agent.presence || '-' %></small></p>
+      </div>
+    </div>
+
+    <hr>
+    <h4><%= t('.message', default: "Mensagem") %></h4>
+    <pre style="background-color: #fef2f2; color: #991b1b; white-space: pre-wrap; word-break: break-word;"><%= @error_log.message %></pre>
+
+    <% if @error_log.backtrace.present? %>
+      <hr>
+      <h4><%= t('.backtrace', default: "Backtrace (aplicação)") %></h4>
+      <pre style="max-height: 360px; overflow-y: auto; background-color: #1f2937; color: #f3f4f6; font-size: 12px;"><%= @error_log.backtrace %></pre>
+    <% end %>
+
+    <% if @error_log.params.present? %>
+      <hr>
+      <h4><%= t('.params', default: "Parâmetros Filtrados") %></h4>
+      <pre style="max-height: 250px; overflow-y: auto; background-color: #f8f9fa; font-size: 12px;"><%= @error_log.params %></pre>
+    <% end %>
+  </div>
+</div>
+
+<div class="form-actions">
+  <%= link_to icon('trash', text: t('.destroy', default: "Excluir")), admin_error_log_path(@error_log), method: :delete, data: { confirm: t('are_you_sure_del_item', item: @error_log.error_code) }, class: 'btn btn-danger' %>
+  <%= link_to icon('list', text: t('.list_all', default: "Voltar para a Lista")), admin_error_logs_path, class: 'btn btn-default' %>
+  <%= link_to icon('chevron-left', text: t('back', default: "Voltar")), :back, class: 'btn btn-default' %>
+</div>

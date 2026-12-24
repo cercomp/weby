@@ -50,6 +50,7 @@
           <%= menu_item_to fa_icon('users fw', text: t(".users")), main_app.admin_users_path %>
           <%= menu_item_to fa_icon('bell-o fw', text: t(".notifications")), main_app.admin_notifications_path %>
           <%= menu_item_to fa_icon('list-alt fw', text: t(".activity_records")), main_app.admin_activity_records_path %>
+          <%= menu_item_to fa_icon('bug fw', text: t(".error_logs", default: "Logs de Erro")), main_app.admin_error_logs_path, active: (request.path.match?(%r{\A/admin/error_logs\b}) || params[:controller].to_s.include?('error_logs')) %>
           <%= menu_item_to fa_icon('laptop fw', text: t(".apps")), main_app.admin_apps_path %>
           <%= menu_item_to fa_icon('cog fw', text: t(".settings")), main_app.admin_settings_path %>
         <% end %>

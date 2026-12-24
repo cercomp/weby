@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_131500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_114500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -205,6 +205,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_131500) do
     t.datetime "updated_at", precision: nil, null: false
     t.integer "skin_id"
     t.index ["skin_id"], name: "index_components_on_skin_id"
+  end
+
+  create_table "error_logs", force: :cascade do |t|
+    t.string "error_code", null: false
+    t.string "request_id"
+    t.integer "site_id"
+    t.integer "user_id"
+    t.string "exception_class", null: false
+    t.text "message"
+    t.text "backtrace"
+    t.string "http_method"
+    t.text "url"
+    t.text "params"
+    t.string "ip_address"
+    t.text "user_agent"
+    t.string "hostname"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_error_logs_on_created_at"
+    t.index ["error_code"], name: "index_error_logs_on_error_code", unique: true
+    t.index ["exception_class"], name: "index_error_logs_on_exception_class"
+    t.index ["request_id"], name: "index_error_logs_on_request_id"
+    t.index ["site_id"], name: "index_error_logs_on_site_id"
+    t.index ["user_id"], name: "index_error_logs_on_user_id"
   end
 
   create_table "extensions", id: :serial, force: :cascade do |t|
@@ -460,6 +483,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_131500) do
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
     t.string "group"
+  end
+
+  create_table "short_urls", force: :cascade do |t|
+    t.bigint "site_id", null: false
+    t.bigint "user_id"
+    t.string "code", limit: 64, null: false
+    t.text "target_url", null: false
+    t.string "title", limit: 255
+    t.integer "clicks_count", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["site_id", "active"], name: "index_short_urls_on_site_id_and_active"
+    t.index ["site_id", "code"], name: "index_short_urls_on_site_id_and_code", unique: true
+    t.index ["site_id", "created_at"], name: "index_short_urls_on_site_id_and_created_at"
+    t.index ["site_id"], name: "index_short_urls_on_site_id"
+    t.index ["user_id"], name: "index_short_urls_on_user_id"
   end
 
   create_table "simple_captcha_data", id: :serial, force: :cascade do |t|
