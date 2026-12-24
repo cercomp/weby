@@ -56,7 +56,7 @@ docker run --rm --network none \
 ### Specs integrados com banco (PostgreSQL local)
 
 ```bash
-docker compose -f docker-compose.dev.yml exec weby bundle exec rspec spec/requests/<spec_file>.rb
+docker compose exec weby bundle exec rspec spec/requests/<spec_file>.rb
 ```
 
 ### Validacao de infraestrutura Docker Compose
