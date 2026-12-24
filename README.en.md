@@ -27,6 +27,7 @@ Developed by [Cercomp / UFG](https://www.cercomp.ufg.br) (Federal University of 
   <a href="#key-features">Features</a> •
   <a href="#architecture-and-stack">Architecture</a> •
   <a href="#running-locally">Quickstart</a> •
+  <a href="#cicd-and-docker">CI/CD & Docker</a> •
   <a href="#tests">Tests</a> •
   <a href="#documentation">Documentation</a> •
   <a href="#contributing">Contributing</a>
@@ -52,9 +53,24 @@ Its three core design pillars are:
 
 ## Screenshots
 
-| Published portal | Admin panel | Event calendar |
-| :---: | :---: | :---: |
-| ![Weby Portal](docs/images/portal.png) | ![Admin Panel](docs/images/painel_admin.png) | ![Event Calendar](docs/images/calendario.png) |
+<sub>Click any thumbnail to open the full-size image.</sub>
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/images/portal.png"><img src="docs/images/portal.png" alt="Weby Portal" width="240" /></a><br />
+      <sub><strong>Published portal</strong></sub>
+    </td>
+    <td align="center">
+      <a href="docs/images/painel_admin.png"><img src="docs/images/painel_admin.png" alt="Admin Panel" width="240" /></a><br />
+      <sub><strong>Admin panel</strong></sub>
+    </td>
+    <td align="center">
+      <a href="docs/images/calendario.png"><img src="docs/images/calendario.png" alt="Event Calendar" width="240" /></a><br />
+      <sub><strong>Event calendar</strong></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -141,6 +157,36 @@ flowchart LR
    ```bash
    docker compose exec weby bundle exec rails db:prepare db:seed
    ```
+
+---
+
+## CI/CD and Docker
+
+### Official Docker file layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `docker-compose.yml` (root) | Local development (`weby_app`, `weby_worker`, `weby_db`, `weby_redis`) |
+| `docker/Dockerfile.dev` | Local development image (with gem caching) |
+| `docker/Dockerfile` | Production/CI base build (slim `base` stage + non-root `10001:10001` runtime) |
+| `docker/Dockerfile-gitlab` | Packages precompiled assets on top of the intermediate `:${CI_COMMIT_SHORT_SHA}-base` tag |
+| `docker/docker-compose.yml` | Official production compose file (used by CI/CD) |
+| `docker/entrypoint.sh` | Startup script and optional internal SSL bootstrap |
+
+> Legacy/duplicate files `Dockerfile.dev` (root), `docker-compose.dev.yml` (root), and `docker/Dockerfile-precompile` were removed to keep a single official structure.
+
+### GitLab CI Pipeline (Kaniko)
+
+`.gitlab-ci.yml` runs three chained stages without Docker-in-Docker:
+
+1. **`base` (Kaniko):** uses `--cache-repo` (`--cache-ttl=168h`) and isolates `Gemfile`, `Gemfile.lock`, `vendor/gems/`, and engine specs before `bundle install`, pushing the intermediate `:${CI_COMMIT_SHORT_SHA}-base` tag.
+2. **`precompile`:** runs on `:${CI_COMMIT_SHORT_SHA}-base`, caches `tmp/cache/assets` (keyed by `Gemfile.lock` + `config/initializers/assets.rb`), and skips redundant `assets:clean` when `ASSETS_LOCAL != true`.
+3. **`attach-assets` (Kaniko):** pushes `:latest` and `:${CI_COMMIT_SHORT_SHA}` **once**, only after assets are attached.
+4. **Smart triggers (`rules: changes:`):** docs-only commits (`README*.md`, `docs/**`, `spec/**`, `LICENSE`) skip the full build.
+
+- **Full didactic report (PDF, pt-BR):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
+- **Technical plan:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
+- **Measured cold-run baseline (1st GitLab run):** `21m34s` (populating initial caches); subsequent warm-cache runs are estimated at `~2–4 min` for typical code commits.
 
 ---
 
