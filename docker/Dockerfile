@@ -1,19 +1,46 @@
-## First stage (base)
+## First stage (base - only compiles and installs gems)
 FROM ruby:3.3.14-slim-bookworm AS base
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends imagemagick libpng-dev libpq-dev libncurses-dev libffi-dev curl build-essential libssl-dev libreadline-dev zlib1g-dev zlib1g libsqlite3-dev libmagickwand-dev libxslt-dev ghostscript gsfonts fonts-dejavu-core ntpdate nodejs file git && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      curl \
+      git \
+      libffi-dev \
+      libmagickwand-dev \
+      libncurses-dev \
+      libpng-dev \
+      libpq-dev \
+      libreadline-dev \
+      libsqlite3-dev \
+      libssl-dev \
+      libxslt-dev \
+      zlib1g \
+      zlib1g-dev && \
     rm -rf /var/lib/apt/lists/*
 
-COPY . /opt/weby
 WORKDIR /opt/weby
 
-# Install bundler, dependency resolver
+# Install bundler first so changes to Gemfile or app code don't reinstall it
 RUN gem install bundler -v '2.4.20'
-# Bundle install
-RUN bundle install --jobs 4 --retry 3 --without development test
 
-## Second stage
+# Copy only dependency manifests and local gem/engine specs so bundle install stays cached
+COPY Gemfile Gemfile.lock ./
+COPY vendor/gems/ ./vendor/gems/
+COPY vendor/engines/calendar/calendar.gemspec ./vendor/engines/calendar/
+COPY vendor/engines/calendar/lib/calendar/version.rb ./vendor/engines/calendar/lib/calendar/
+COPY vendor/engines/feedback/feedback.gemspec ./vendor/engines/feedback/
+COPY vendor/engines/feedback/lib/feedback/version.rb ./vendor/engines/feedback/lib/feedback/
+COPY vendor/engines/journal/journal.gemspec ./vendor/engines/journal/
+COPY vendor/engines/journal/lib/journal/version.rb ./vendor/engines/journal/lib/journal/
+COPY vendor/engines/sticker/sticker.gemspec ./vendor/engines/sticker/
+COPY vendor/engines/sticker/lib/sticker/version.rb ./vendor/engines/sticker/lib/sticker/
+
+# Bundle install
+RUN bundle config set --local without 'development test' && \
+    bundle install --jobs 4 --retry 3
+
+## Second stage (runtime)
 FROM ruby:3.3.14-slim-bookworm
 
 MAINTAINER DevOps Team "bd-sistemas.cercomp@ufg.br"
@@ -43,16 +70,18 @@ ENV SECRET_KEY_BASE $SECRET_KEY_BASE
 RUN groupadd --system --gid 10001 weby && \
     useradd --system --uid 10001 --gid weby --create-home --home-dir /home/weby --shell /usr/sbin/nologin weby
 
-COPY . /opt/weby
 WORKDIR /opt/weby
+
+# Copy installed gems from first stage (cached unless Gemfile/vendor specs change)
+COPY --from=base /usr/local/bundle/ /usr/local/bundle/
+
+# Copy application code after gems so code edits don't invalidate bundle layers
+COPY . /opt/weby
 
 # Files to logs, tmp and SSL directory (only runtime dirs are writable by weby)
 RUN mkdir -p tmp/cache tmp/pids tmp/sockets log /etc/weby/ssl && \
     touch log/error.log log/production.log && \
     ln -sf /dev/stderr log/error.log
-
-# Copy installed gems from first stage
-COPY --from=base /usr/local/bundle/ /usr/local/bundle/
 
 # Env to system
 ENV PATH=/opt/weby/bin:$PATH
