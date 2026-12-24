@@ -1,7 +1,8 @@
 # Plano de Otimização do Pipeline CI/CD (`.gitlab-ci.yml`)
 
 > Branch: `perf/ci-cd-pipeline` (criada a partir de `develop`)  
-> Objetivo: reduzir o tempo médio de build/precompile/deploy de **~20 min** para **~2–4 min** em commits comuns (sem mudança de gems ou assets).
+> Objetivo: reduzir o tempo médio de build/precompile/deploy de **~20 min** para **~2–4 min** em commits comuns (sem mudança de gems ou assets).  
+> Relatório didático completo em PDF: [relatorio_otimizacao_cicd_weby.pdf](relatorio_otimizacao_cicd_weby.pdf).
 
 ---
 
