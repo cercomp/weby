@@ -1,0 +1,54 @@
+# Plano de Otimização do Pipeline CI/CD (`.gitlab-ci.yml`)
+
+> Branch: `perf/ci-cd-pipeline` (criada a partir de `develop`)  
+> Objetivo: reduzir o tempo médio de build/precompile/deploy de **~20 min** para **~2–4 min** em commits comuns (sem mudança de gems ou assets).
+
+---
+
+## Gargalos identificados
+
+| # | Gargalo | Arquivo(s) | Impacto estimado | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | `COPY . /opt/weby` antes do `bundle install` (quebra cache do Kaniko em todo commit) | `docker/Dockerfile` | ~8–12 min / pipeline | [x] Concluído |
+| 2 | `.dockerignore` não exclui `docs/`, `spec/`, `_reversa_*`, `*.md`, `*.pdf`, etc. | `.dockerignore` | Invalida cache + upload/snapshot maior | [x] Concluído |
+| 3 | `precompile` sem cache do Sprockets (`tmp/cache/assets`), usando `--trace` e `assets:clean` antes de `assets:clobber` | `.gitlab-ci.yml` | ~3–6 min / pipeline | [x] Concluído |
+| 4 | Tag `:latest` / `:${CI_COMMIT_SHORT_SHA}` sobrescrita entre `base` e `attach-assets` (+ runners distintos `kaniko` vs `docker`) | `.gitlab-ci.yml` | ~2–4 min + risco de corrida | [x] Concluído |
+| 5 | Pipeline inteiro dispara mesmo em commits apenas de documentação (`README*.md`, `docs/**`) e sem `rules: changes:` para pular `precompile` | `.gitlab-ci.yml` | Evita pipelines de ~20 min desnecessários | [x] Concluído |
+| 6 | Revisão do legado `docker/Dockerfile-precompile` | `docker/Dockerfile-precompile` | Manutenção | [ ] Pendente |
+
+---
+
+## Ordem de implementação (uma por vez)
+
+### Etapa 1 — `.dockerignore`
+- Excluir arquivos que não fazem parte do runtime: `docs/`, `spec/`, `_reversa_sdd/`, `_reversa_docs/`, `_reversa_bugs/`, `.reversa/`, `.agents/`, `*.md`, `*.pdf`.
+- Reduz o contexto enviado ao Kaniko e evita invalidar o cache por alterações de documentação.
+
+### Etapa 2 — `docker/Dockerfile` (cache de gems no Kaniko)
+- No estágio `base`:
+  - Instalar apenas dependências necessárias para compilar gems (remover `ghostscript`, `gsfonts`, `fonts-dejavu-core`, `ntpdate`, `nodejs` do estágio `base`).
+  - Executar `gem install bundler -v '2.4.20'` antes de copiar código.
+  - Copiar apenas `Gemfile` e `Gemfile.lock` (e `.gemspec` de engines locais, se houver `path:` no `Gemfile`) antes de `bundle install --jobs 4 --retry 3 --without development test`.
+- No estágio final:
+  - Avaliar `COPY --chown=10001:10001` para reduzir duplicação de camada com `chown -R`.
+
+### Etapa 3 — `.gitlab-ci.yml` (Kaniko cache explícito + tag intermediária)
+- Adicionar `--cache-repo="${CI_REGISTRY_IMAGE}/cache"` e `--cache-ttl=168h` nas builds Kaniko.
+- Publicar tag intermediária dedicada no job `base` (ex.: `:${CI_COMMIT_SHORT_SHA}-base`).
+- Fazer `precompile` e `attach-assets` partirem da tag `-base`, e publicar `:latest` e `:${CI_COMMIT_SHORT_SHA}` apenas ao final do `attach-assets`.
+- Alinhar runner tags (`kaniko` vs `docker`) conforme disponibilidade dos runners.
+
+### Etapa 4 — `.gitlab-ci.yml` (`precompile` mais rápido e com cache)
+- Reativar cache do Sprockets apontando para diretório gravável pelo usuário não-root (`10001:10001`), persistido no `cache:` do GitLab CI.
+- Remover `--trace` de `assets:precompile`.
+- Quando `ASSETS_LOCAL != "true"`, remover o `assets:clean` redundante antes do `assets:clobber` (salvar `.sprockets-manifest-*.json` e limpar `public/assets/*`).
+
+### Etapa 5 — `.gitlab-ci.yml` (`rules: changes:`)
+- Substituir `only:` por `rules:` para:
+  - Não disparar rebuild completo em commits que alterem apenas documentação (`README*.md`, `docs/**`).
+  - Pular ou otimizar `precompile` quando nenhum arquivo de asset for alterado.
+
+### Etapa 6 — Validação
+- Validar sintaxe do Compose: `docker compose --project-directory . -f docker/docker-compose.yml config`.
+- Conferir YAML do `.gitlab-ci.yml` (sintaxe e âncoras).
+- Revisar impacto na primeira execução após o merge (build fria) vs execuções seguintes (cache quente).

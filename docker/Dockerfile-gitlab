@@ -2,9 +2,10 @@
 ARG CI_REGISTRY_IMAGE
 ARG CI_PROJECT_ENV
 ARG CI_VERSION_ENV
+ARG BASE_IMAGE_TAG
 
-## Only stage to precompile
-FROM ${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${CI_VERSION_ENV} as base
+## Only stage to attach precompiled assets onto the exact base image of this commit
+FROM ${CI_REGISTRY_IMAGE}/${CI_PROJECT_ENV}:${BASE_IMAGE_TAG} as base
 
 MAINTAINER DevOps Team "bd-sistemas.cercomp@ufg.br"
 
