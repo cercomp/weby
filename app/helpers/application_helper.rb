@@ -424,14 +424,14 @@ module ApplicationHelper
 
   def pagination_page_url(page_num, param_name = :page, extra_params = nil)
     base_params = if respond_to?(:request) && request.respond_to?(:query_parameters)
-                    request.query_parameters.dup
+                    request.query_parameters.stringify_keys
                   else
                     {}
                   end
-    base_params.merge!(extra_params.to_h) if extra_params.respond_to?(:to_h)
+    base_params.merge!(extra_params.to_h.stringify_keys) if extra_params.respond_to?(:to_h)
     base_params[param_name.to_s] = page_num
-    base_params.delete(param_name.to_sym)
-    url_for(params.to_unsafe_h.merge(base_params).merge(only_path: true))
+    merged = params.to_unsafe_h.stringify_keys.merge(base_params)
+    url_for(merged.merge('only_path' => true))
   rescue StandardError
     query = base_params.to_query
     path = respond_to?(:request) && request.respond_to?(:path) ? request.path : ''

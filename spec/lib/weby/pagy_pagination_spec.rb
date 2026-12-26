@@ -79,6 +79,81 @@ RSpec.describe 'Weby::Pagination (Pagy 9.4 migration)' do
     end
   end
 
+  describe 'Weby::Pagination::ActiveRecordExtension chaining across spawned relations' do
+    let(:fake_ar_relation_class) do
+      Class.new do
+        include Weby::Pagination::ActiveRecordExtension
+
+        attr_reader :limit_value, :offset_value
+
+        def initialize(total:, limit_value: nil, offset_value: 0)
+          @total = total
+          @limit_value = limit_value
+          @offset_value = offset_value
+        end
+
+        # Mimics ActiveRecord::Relation#limit / #offset returning a NEW relation without copying ivars
+        def limit(val)
+          self.class.new(total: @total, limit_value: val, offset_value: @offset_value)
+        end
+
+        def offset(val)
+          self.class.new(total: @total, limit_value: @limit_value, offset_value: val)
+        end
+
+        def except(*)
+          self
+        end
+
+        def references_eager_loaded_tables?
+          false
+        end
+
+        def count(*)
+          @total
+        end
+      end
+    end
+
+    it 'preserves page 2 when chaining .page(2).per(25)' do
+      rel = fake_ar_relation_class.new(total: 100).page('2').per('25')
+      expect(rel.current_page).to eq(2)
+      expect(rel.limit_value).to eq(25)
+      expect(rel.offset_value).to eq(25)
+      expect(rel.total_pages).to eq(4)
+      expect(rel.pagy.page).to eq(2)
+    end
+
+    it 'recomputes offset accurately when chaining .page(3).per(10)' do
+      rel = fake_ar_relation_class.new(total: 100).page(3).per(10)
+      expect(rel.current_page).to eq(3)
+      expect(rel.limit_value).to eq(10)
+      expect(rel.offset_value).to eq(20)
+      expect(rel.total_pages).to eq(10)
+    end
+
+    it 'preserves limit when chaining .per(10).page(3)' do
+      rel = fake_ar_relation_class.new(total: 100).per(10).page(3)
+      expect(rel.current_page).to eq(3)
+      expect(rel.limit_value).to eq(10)
+      expect(rel.offset_value).to eq(20)
+      expect(rel.total_pages).to eq(10)
+    end
+
+    it 'infers current_page from offset_value/limit_value even after relation spawn drops ivars' do
+      rel = fake_ar_relation_class.new(total: 100, limit_value: 20, offset_value: 40)
+      expect(rel.current_page).to eq(3)
+      expect(rel.pagy.page).to eq(3)
+    end
+
+    it 'clamps per_page > 100 in ActiveRecordExtension#per' do
+      rel = fake_ar_relation_class.new(total: 500).page(2).per(9999)
+      expect(rel.limit_value).to eq(100)
+      expect(rel.offset_value).to eq(100)
+      expect(rel.current_page).to eq(2)
+    end
+  end
+
   describe 'ApplicationHelper#paginate rendering' do
     let(:helper_context) do
       ctx = ActionView::Base.empty
