@@ -5,12 +5,12 @@ require 'active_support/all'
 require 'action_controller'
 require 'action_dispatch/testing/test_request'
 require 'action_dispatch/testing/test_response'
-require 'kaminari'
+require 'pagy'
 require 'responders'
 
 RSpec.describe 'BUG-20261214-FHR7: pagination cap, /feed cache and N+1 elimination' do
   let(:repo_root) { File.expand_path('../../..', __dir__) }
-  let(:kaminari_initializer) { File.join(repo_root, 'config/initializers/kaminari.rb') }
+  let(:pagy_initializer) { File.join(repo_root, 'config/initializers/pagy.rb') }
   let(:elastic_helper_path) { File.join(repo_root, 'lib/weby/elastic_query_helper.rb') }
   let(:news_controller_path) { File.join(repo_root, 'vendor/engines/journal/app/controllers/journal/news_controller.rb') }
   let(:news_model_path) { File.join(repo_root, 'vendor/engines/journal/app/models/journal/news.rb') }
@@ -24,9 +24,10 @@ RSpec.describe 'BUG-20261214-FHR7: pagination cap, /feed cache and N+1 eliminati
   end
 
   describe 'reproduction: unbounded per_page, missing cache and N+1 includes' do
-    it 'sets Kaminari.config.max_per_page to 100 in config/initializers/kaminari.rb' do
-      load kaminari_initializer
-      expect(Kaminari.config.max_per_page).to eq(100)
+    it 'sets Pagy::DEFAULT[:limit_max] to 100 in config/initializers/pagy.rb' do
+      load pagy_initializer
+      expect(Pagy::DEFAULT[:limit_max]).to eq(100)
+      expect(Weby::Pagination::MAX_PER_PAGE).to eq(100)
     end
 
     it 'caps per_page in Weby::ElasticQueryHelper.normalize_pagination to MAX_PER_PAGE (100)' do

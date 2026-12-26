@@ -45,7 +45,7 @@ gem 'non-stupid-digest-assets', '~> 1.0.11' # Generate assets without digest.
 gem 'simple_form', '~> 5.0.2'
 gem 'rails-observers', '~> 0.1.5'
 gem 'devise', '~> 5.0'
-gem 'kaminari', '~> 1.2.0'
+gem 'pagy', '~> 9.4'
 gem 'paperclip', :git => 'https://github.com/leo-souza/paperclip.git'
 gem 'acts-as-taggable-on', '~> 13.0'
 gem 'gretel', '~> 3.0.9'

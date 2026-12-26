@@ -329,6 +329,115 @@ module ApplicationHelper
     end
   end
 
+  # Pagy-backed pagination helper preserving Weby's Bootstrap markup,
+  # remote AJAX links, page_links mode and compact <select> page jump.
+  def paginate(collection, remote: false, size: nil, page_links: false, param_name: :page, **options)
+    return ''.html_safe if collection.nil?
+
+    total_pages = collection.respond_to?(:total_pages) ? collection.total_pages.to_i : 0
+    return ''.html_safe if total_pages <= 1
+
+    current_num = collection.respond_to?(:current_page) ? collection.current_page.to_i : 1
+    current_num = 1 if current_num < 1
+    limit_num = collection.respond_to?(:limit_value) && collection.limit_value.to_i.positive? ? collection.limit_value.to_i : Weby::Pagination::DEFAULT_PER_PAGE
+    total_count = collection.respond_to?(:total_count) ? collection.total_count.to_i : collection.length
+
+    pagy = if collection.respond_to?(:pagy) && collection.pagy
+             collection.pagy
+           else
+             Weby::Pagination.build_pagy(count: total_count, page: current_num, limit: limit_num)
+           end
+
+    size_class = size ? " pagination-#{size}" : ''
+    link_opts = { remote: remote }.merge(options.slice(:class, :rel))
+    items = []
+
+    if page_links && pagy.page > 1
+      items << content_tag(:li, class: 'first') do
+        link_to(raw(t('views.pagination.first')), pagination_page_url(1, param_name, options[:params]), **link_opts)
+      end
+    end
+
+    if pagy.prev || !page_links
+      items << if pagy.prev
+                 content_tag(:li, class: 'prev') do
+                   link_to(raw(t('views.pagination.previous')), pagination_page_url(pagy.prev, param_name, options[:params]), **link_opts.merge(rel: 'prev'))
+                 end
+               else
+                 content_tag(:li, class: 'prev disabled') do
+                   content_tag(:span, raw(t('views.pagination.previous')))
+                 end
+               end
+    end
+
+    if page_links
+      pagy.series.each do |item|
+        case item
+        when Integer
+          items << content_tag(:li, class: 'page') do
+            link_to(item.to_s, pagination_page_url(item, param_name, options[:params]), **link_opts)
+          end
+        when String
+          items << content_tag(:li, class: 'page active') do
+            content_tag(:span, item)
+          end
+        when :gap
+          items << content_tag(:li, class: 'page gap disabled') do
+            content_tag(:span, raw(t('views.pagination.truncate')))
+          end
+        end
+      end
+    else
+      select_classes = "input-mini#{" input-#{size}" if size} form-control"
+      option_tags = (1..pagy.pages).map do |page_num|
+        attrs = { 'data-url' => pagination_page_url(page_num, param_name, options[:params]) }
+        attrs[:selected] = 'selected' if page_num == pagy.page
+        content_tag(:option, page_num.to_s, attrs)
+      end
+      items << content_tag(:li, class: 'page select-page') do
+        content_tag(:select, safe_join(option_tags), class: select_classes)
+      end
+    end
+
+    if pagy.next || !page_links
+      items << if pagy.next
+                 content_tag(:li, class: 'next') do
+                   link_to(raw(t('views.pagination.next')), pagination_page_url(pagy.next, param_name, options[:params]), **link_opts.merge(rel: 'next'))
+                 end
+               else
+                 content_tag(:li, class: 'next disabled') do
+                   content_tag(:span, raw(t('views.pagination.next')))
+                 end
+               end
+    end
+
+    if page_links && pagy.page < pagy.pages
+      items << content_tag(:li, class: 'last') do
+        link_to(raw(t('views.pagination.last')), pagination_page_url(pagy.pages, param_name, options[:params]), **link_opts)
+      end
+    end
+
+    content_tag(:div, class: 'pagination-wrapper') do
+      content_tag(:ul, safe_join(items), class: "pagination#{size_class}")
+    end
+  end
+
+  def pagination_page_url(page_num, param_name = :page, extra_params = nil)
+    base_params = if respond_to?(:request) && request.respond_to?(:query_parameters)
+                    request.query_parameters.dup
+                  else
+                    {}
+                  end
+    base_params.merge!(extra_params.to_h) if extra_params.respond_to?(:to_h)
+    base_params[param_name.to_s] = page_num
+    base_params.delete(param_name.to_sym)
+    url_for(params.to_unsafe_h.merge(base_params).merge(only_path: true))
+  rescue StandardError
+    query = base_params.to_query
+    path = respond_to?(:request) && request.respond_to?(:path) ? request.path : ''
+    query.empty? ? path : "#{path}?#{query}"
+  end
+
   # Generate links in order to select the amount of intes per page
   def per_page_links(collection, remote = false, size = nil)
     if collection.length >= per_page_array.first.to_i || params[:page].to_i > 1
