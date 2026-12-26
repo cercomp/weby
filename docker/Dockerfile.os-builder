@@ -1,0 +1,28 @@
+FROM ruby:3.3.14-slim-bookworm
+
+LABEL maintainer="DevOps Team <bd-sistemas.cercomp@ufg.br>" \
+      org.opencontainers.image.title="weby-os-builder" \
+      org.opencontainers.image.description="OS base image with Debian build dependencies and Bundler 2.4.20 for Weby" \
+      org.opencontainers.image.version="ruby3.3.14-bookworm-v1"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      curl \
+      git \
+      libffi-dev \
+      libmagickwand-dev \
+      libncurses-dev \
+      libpng-dev \
+      libpq-dev \
+      libreadline-dev \
+      libsqlite3-dev \
+      libssl-dev \
+      libxslt-dev \
+      zlib1g \
+      zlib1g-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/weby
+
+RUN gem install bundler -v '2.4.20'

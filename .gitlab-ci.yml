@@ -6,6 +6,8 @@ stages:
 variables:
   CI_PROJECT_ENV: ${CI_PROJECT_NAME}_${CI_COMMIT_BRANCH}
   CI_VERSION_ENV: "latest"
+  OS_BUILDER_IMAGE: "${CI_REGISTRY_IMAGE}/os-builder:ruby3.3.14-bookworm-v1"
+  OS_RUNTIME_IMAGE: "${CI_REGISTRY_IMAGE}/os-runtime:ruby3.3.14-bookworm-v1"
   TARGET_PORT: ${DEPLOY_TARGET_PORT:-9000}
   COMPOSE_FILE: "docker/docker-compose.yml"
   RUNNER_SCRIPT_TIMEOUT: 50m
@@ -53,6 +55,8 @@ base:
     - /kaniko/executor
         --context "${CI_PROJECT_DIR}"
         --dockerfile "${CI_PROJECT_DIR}/docker/Dockerfile"
+        --build-arg OS_BUILDER_IMAGE=$OS_BUILDER_IMAGE
+        --build-arg OS_RUNTIME_IMAGE=$OS_RUNTIME_IMAGE
         --build-arg CI_PROJECT_ENV=$CI_PROJECT_ENV
         --build-arg CI_VERSION_ENV=$CI_VERSION_ENV
         --build-arg CI_COMMIT_SHORT_SHA=$CI_COMMIT_SHORT_SHA

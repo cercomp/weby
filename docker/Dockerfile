@@ -1,28 +1,11 @@
-## First stage (base - only compiles and installs gems)
-FROM ruby:3.3.14-slim-bookworm AS base
+## Prebuilt OS base images (generated from docker/Dockerfile.os-builder and docker/Dockerfile.os-runtime)
+ARG OS_BUILDER_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-builder:ruby3.3.14-bookworm-v1
+ARG OS_RUNTIME_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-runtime:ruby3.3.14-bookworm-v1
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-      build-essential \
-      curl \
-      git \
-      libffi-dev \
-      libmagickwand-dev \
-      libncurses-dev \
-      libpng-dev \
-      libpq-dev \
-      libreadline-dev \
-      libsqlite3-dev \
-      libssl-dev \
-      libxslt-dev \
-      zlib1g \
-      zlib1g-dev && \
-    rm -rf /var/lib/apt/lists/*
+## First stage (base - only compiles and installs gems)
+FROM ${OS_BUILDER_IMAGE} AS base
 
 WORKDIR /opt/weby
-
-# Install bundler first so changes to Gemfile or app code don't reinstall it
-RUN gem install bundler -v '2.4.20'
 
 # Copy only dependency manifests and local gem/engine specs so bundle install stays cached
 COPY Gemfile Gemfile.lock ./
@@ -41,18 +24,12 @@ RUN bundle config set --local without 'development test' && \
     bundle install --jobs 4 --retry 3
 
 ## Second stage (runtime)
-FROM ruby:3.3.14-slim-bookworm
+FROM ${OS_RUNTIME_IMAGE}
 
 MAINTAINER DevOps Team "bd-sistemas.cercomp@ufg.br"
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends tzdata imagemagick libpng-dev libpq-dev libmagickwand-dev ghostscript gsfonts fonts-dejavu-core ntpdate nodejs file && \
-    rm -rf /var/lib/apt/lists/*
-
-# Config time zones
 ENV TZ=America/Sao_Paulo
 ENV MALLOC_ARENA_MAX=2
-RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 ARG CI_PROJECT_ENV
 ARG CI_VERSION_ENV
@@ -65,10 +42,6 @@ ENV CI_VERSION_ENV $CI_VERSION_ENV
 ENV CI_COMMIT_SHORT_SHA $CI_COMMIT_SHORT_SHA
 ENV RAILS_ENV $RAILS_ENV
 ENV SECRET_KEY_BASE $SECRET_KEY_BASE
-
-# Create dedicated non-root system user/group (UID/GID 10001)
-RUN groupadd --system --gid 10001 weby && \
-    useradd --system --uid 10001 --gid weby --create-home --home-dir /home/weby --shell /usr/sbin/nologin weby
 
 WORKDIR /opt/weby
 
