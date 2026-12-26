@@ -49,11 +49,58 @@ class Repository < ApplicationRecord
     user || ActivityRecord.where(loggeable_type: 'Repository', loggeable_id: id, note: 'uploaded_file').order(created_at: :asc).first&.user
   end
 
+  ALLOWED_ARCHIVE_CONTENT_TYPES = [
+    %r{\Aimage/(png|jpe?g|gif|webp|bmp|tiff|x-icon|vnd\.microsoft\.icon|svg\+xml)\z}i,
+    'application/pdf',
+    'application/msword',
+    'application/vnd.ms-excel',
+    'application/vnd.ms-powerpoint',
+    %r{\Aapplication/vnd\.openxmlformats-officedocument\..+\z}i,
+    %r{\Aapplication/vnd\.oasis\.opendocument\..+\z}i,
+    'application/rtf',
+    'text/rtf',
+    'text/plain',
+    'text/csv',
+    'text/markdown',
+    'text/xml',
+    'application/xml',
+    'application/json',
+    'application/zip',
+    'application/x-zip-compressed',
+    'application/x-rar-compressed',
+    'application/vnd.rar',
+    'application/x-7z-compressed',
+    'application/gzip',
+    'application/x-gzip',
+    %r{\Aaudio/(mpeg|mp3|ogg|wav|x-wav|mp4|aac|webm|flac)\z}i,
+    %r{\Avideo/(mp4|webm|ogg|quicktime)\z}i
+  ].freeze
+
+  BLOCKED_ARCHIVE_EXTENSIONS = %w[
+    html htm xhtml js mjs cjs php phtml php5 sh bash zsh bat cmd exe msi dll com scr pif jar
+  ].freeze
+
   validates_attachment_presence :archive,
                                 message: I18n.t('activerecord.errors.messages.attachment_presence'),
                                 on: :create
 
-  do_not_validate_attachment_file_type :archive
+  validates_attachment_size :archive, less_than: proc { |item| item.max_file_size_bytes }
+  validates_attachment_content_type :archive, content_type: ALLOWED_ARCHIVE_CONTENT_TYPES
+  validate :reject_dangerous_archive_extension
+
+  def max_file_size_bytes
+    Weby::StorageClient.max_file_size_bytes
+  end
+
+  def reject_dangerous_archive_extension
+    return if archive_file_name.blank?
+
+    ext = File.extname(archive_file_name.to_s).delete_prefix('.').downcase
+    if BLOCKED_ARCHIVE_EXTENSIONS.include?(ext)
+      errors.add(:archive, "extensão de arquivo não permitida (.#{ext})")
+    end
+  end
+  private :reject_dangerous_archive_extension
 
   scope :description_or_filename, ->(text) {
     text = text.try(:downcase)

@@ -20,31 +20,7 @@ class AlbumPhoto < ApplicationRecord
   }
 
   if ENV['STORAGE_HOST_ALBUM'].present?
-    region = ENV['STORAGE_REGION'].presence || 'us-east-1'
-    is_aws = ENV['STORAGE_HOST_ALBUM'].to_s.include?('aws')
-
-    attach_options.merge!({
-      storage: :s3,
-      s3_protocol: :https,
-      s3_permissions: 'private',
-      s3_region: region,
-      s3_headers: {
-        'Cache-Control' => 'public, s-maxage=31536000, maxage=15552000',
-        'Expires' => 1.year.from_now.to_fs(:rfc822).to_s
-      },
-      s3_credentials: {
-        bucket: ENV['STORAGE_BUCKET_ALBUM'],
-        access_key_id: ENV['STORAGE_ACCESS_KEY_ALBUM'],
-        secret_access_key: ENV['STORAGE_ACCESS_SECRET_ALBUM']
-      },
-      s3_host_alias: is_aws ?
-        "#{ENV['STORAGE_BUCKET_ALBUM']}.s3-#{region}.amazonaws.com" :
-        "#{ENV['STORAGE_HOST_ALBUM']}/#{ENV['STORAGE_BUCKET_ALBUM']}",
-      s3_options: {
-        endpoint: "https://#{ENV['STORAGE_HOST_ALBUM']}",
-        force_path_style: !is_aws
-      }
-    })
+    attach_options.merge!(Weby::StorageClient.paperclip_s3_options(:album))
   end
 
   has_attached_file :image, attach_options
@@ -107,12 +83,12 @@ class AlbumPhoto < ApplicationRecord
   end
 
   def get_current_file_size_limit
-    lim = 107374182400
     if album&.site
       ext = album.site.extensions.find_by(name: 'gallery')
-      lim = 1048576 if ext&.limit_photo_size.to_i == 1
+      return 1.megabyte if ext&.limit_photo_size.to_i == 1
     end
-    lim
+
+    Weby::StorageClient.max_file_size_bytes
   end
 
   # ================= PRIVATE =================
