@@ -37,6 +37,7 @@ class AlbumPhoto < ApplicationRecord
   after_save    :refresh_photos_count
   after_destroy :refresh_photos_count
   after_commit  :enqueue_album_zip_cache_cleanup, on: %i[create update destroy]
+  after_commit  :enqueue_media_variants_job, on: %i[create update]
 
   scope :cover, -> { where is_cover: true }
 
@@ -124,5 +125,15 @@ class AlbumPhoto < ApplicationRecord
     CleanupAlbumZipCacheJob.set(wait: Weby::AlbumZipService::PRESIGNED_URL_TTL).perform_later(target_site_id, album_id)
   rescue StandardError => e
     Rails.logger.warn("[AlbumPhoto] Failed to enqueue zip cache cleanup for album_id=#{album_id}: #{e.class} - #{e.message}")
+  end
+
+  def enqueue_media_variants_job
+    return if destroyed_by_association.present?
+    return unless saved_change_to_image_updated_at? || saved_change_to_image_fingerprint?
+    return unless Weby::MediaVariantProcessor.vips_available?
+
+    ProcessMediaVariantsJob.perform_later('AlbumPhoto', id, generate_webp: true)
+  rescue StandardError => e
+    Rails.logger.warn("[AlbumPhoto] Failed to enqueue media variants job for id=#{id}: #{e.class} - #{e.message}")
   end
 end

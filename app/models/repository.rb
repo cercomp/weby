@@ -87,6 +87,24 @@ class Repository < ApplicationRecord
   validates_attachment_size :archive, less_than: proc { |item| item.max_file_size_bytes }
   validates_attachment_content_type :archive, content_type: ALLOWED_ARCHIVE_CONTENT_TYPES
   validate :reject_dangerous_archive_extension
+  validate :validate_archive_magic_bytes
+
+  after_commit :enqueue_media_variants_job, on: %i[create update]
+
+  BLOCKED_DETECTED_CONTENT_TYPES = %w[
+    text/html
+    application/xhtml+xml
+    application/javascript
+    text/javascript
+    application/x-sh
+    application/x-shellscript
+    application/x-php
+    application/x-msdownload
+    application/x-dosexec
+    application/x-executable
+    application/x-mach-binary
+    application/x-elf
+  ].freeze
 
   def max_file_size_bytes
     Weby::StorageClient.max_file_size_bytes
@@ -101,6 +119,37 @@ class Repository < ApplicationRecord
     end
   end
   private :reject_dangerous_archive_extension
+
+  def validate_archive_magic_bytes
+    queued = archive.queued_for_write[:original]
+    return if queued.blank? || !defined?(Marcel::MimeType)
+
+    io = queued.respond_to?(:path) && queued.path.present? && File.exist?(queued.path) ? File.open(queued.path, 'rb') : nil
+    return if io.nil?
+
+    begin
+      detected = Marcel::MimeType.for(io, name: archive_file_name)
+      if BLOCKED_DETECTED_CONTENT_TYPES.include?(detected)
+        errors.add(:archive, "conteúdo de arquivo não permitido (#{detected})")
+      end
+    ensure
+      io.close unless io.closed?
+    end
+  rescue StandardError => e
+    Rails.logger.warn("[Repository] Magic bytes check failed for archive=#{archive_file_name}: #{e.class} - #{e.message}") if defined?(Rails)
+  end
+  private :validate_archive_magic_bytes
+
+  def enqueue_media_variants_job
+    return unless image?
+    return unless saved_change_to_archive_updated_at? || saved_change_to_archive_fingerprint?
+    return unless Weby::MediaVariantProcessor.vips_available?
+
+    ProcessMediaVariantsJob.perform_later('Repository', id, generate_webp: true)
+  rescue StandardError => e
+    Rails.logger.warn("[Repository] Failed to enqueue media variants job for id=#{id}: #{e.class} - #{e.message}") if defined?(Rails)
+  end
+  private :enqueue_media_variants_job
 
   scope :description_or_filename, ->(text) {
     text = text.try(:downcase)

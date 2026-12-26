@@ -11,64 +11,37 @@ class Sites::Admin::BackupsController < ApplicationController
   end
 
   def generate
-    require 'zip/zip'
-    require 'find'
-    require 'fileutils'
+    backup_options = params.permit(
+      :pages, :news, :events, :repositories, :files,
+      :banners, :menus, :themes, :extensions, :locales, :messages
+    ).to_h
 
-    s = current_site
-    h = { include: {} }
-    h[:include][:pages] = { include: [:i18ns, :related_files] } if params[:pages]
-    h[:include][:own_news] = { include: { i18ns: {}, related_files: {}, own_news_site: {include: :categories} } } if params[:news]
-    #h[:include][:news_sites] = { include: [:categories ] } if params[:news]
-    h[:include][:events] = { include: [:categories, :i18ns, :related_files] } if params[:events]
-    h[:include][:repositories] = {}  if params[:repositories]
-    h[:include][:own_banners] = { include: { own_banner_site: {include: :categories} } } if params[:banners]
-    h[:include][:menus] = { include: :root_menu_items } if params[:menus]
-    #h[:include][:styles] = {}  if params[:styles]
-    #h[:include][:root_components] = {}  if params[:root_components]
-    h[:include][:skins] = { include: [:styles, :root_components] } if params[:themes]
-    h[:include][:extensions] = {}  if params[:extensions]
-    h[:include][:locales] = {}  if params[:locales]
-    h[:include][:messages] = {} if params[:messages]
+    service = Weby::SiteBackupService.new(
+      current_site,
+      format_type: params[:type],
+      options: backup_options
+    )
 
-    dir = "tmp/#{s.id}"
-    Dir.mkdir("#{dir}") unless Dir.exist?("#{dir}")
-
-    FileUtils.rm_r Dir.glob("#{dir}/*")
-
-    if params[:type] == 'JSON'
-      File.open(Rails.root.join(dir, "#{s.name}.json"), 'wb') do |file|
-        file.write s.to_json(h)
-      end
-      filename = "#{dir}/#{s.name}.json"
-    else
-      File.open(Rails.root.join(dir, "#{s.name}.xml"), 'wb') do |file|
-        file.write s.to_xml(h)
-      end
-      filename = "#{dir}/#{s.name}.xml"
-    end
-
-    zipname = "#{s.name}_#{params[:type].downcase}.zip"
-    zip_dir = Rails.root.join(dir, zipname)
-    Zip::ZipFile.open(zip_dir, Zip::ZipFile::CREATE) do |zipfile|
-      read_files_for_zip(s).each do |file, entry_path|
-        begin
-          if file.is_a?(String)
-            zipfile.add(entry_path, file) if entry_path
-          elsif file.is_a?(Aws::S3::Object)
-            zipfile.get_output_stream(entry_path) do |f|
-              f.write(file.get.body.read)
-            end
+    if service.s3_configured?
+      if service.cached_ready?
+        redirect_to(service.presigned_download_url, allow_other_host: true)
+      else
+        state = service.enqueue_if_needed!
+        respond_to do |format|
+          format.json { render json: state, status: :accepted }
+          format.html do
+            flash[:info] = t('backup_processing', default: 'Backup em geração em segundo plano. Tente baixar novamente em alguns instantes.')
+            redirect_back(fallback_location: site_admin_backups_path)
           end
-        rescue Zip::ZipEntryExistsError
         end
-      end if params[:repositories] && params[:files]
-      dest = /#{dir}\/(\w.*)/.match(filename)
-      zipfile.add(dest[1], filename) if dest
+      end
+      return
     end
 
-    zip_data = File.read("#{dir}/#{zipname}")
-    send_data(zip_data, type: 'application/zip', filename: zipname)
+    unless service.cached_ready?
+      service.build_zip!
+    end
+    send_file(service.local_cache_path, type: 'application/zip', filename: service.zip_filename)
   end
 
   def import

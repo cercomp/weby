@@ -9,6 +9,8 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends \
       tzdata \
       imagemagick \
+      libvips42 \
+      libvips-tools \
       libpng-dev \
       libpq-dev \
       libmagickwand-dev \
