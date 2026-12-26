@@ -56,7 +56,11 @@ module Weby
     end
 
     def self.s3_configured?
-      ENV['STORAGE_HOST_ALBUM'].present? || ENV['STORAGE_HOST'].present?
+      if defined?(Weby::StorageClient)
+        Weby::StorageClient.configured?(:album)
+      else
+        ENV['STORAGE_HOST_ALBUM'].present? || ENV['STORAGE_HOST'].present?
+      end
     end
 
     def self.s3_cache_prefix(site_id, album_id)
@@ -77,6 +81,10 @@ module Weby
 
     def self.build_s3_bucket
       return nil unless s3_configured?
+
+      if defined?(Weby::StorageClient)
+        return Weby::StorageClient.build_s3_bucket(:album)
+      end
 
       cfg = if ENV['STORAGE_HOST_ALBUM'].present?
               {

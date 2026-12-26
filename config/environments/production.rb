@@ -65,29 +65,8 @@ Rails.application.configure do
 
   region = ENV['STORAGE_REGION'].presence || 'us-east-1'
 
-  if ENV['STORAGE_BUCKET'].present? && ENV['STORAGE_HOST'].present?
-    is_aws = ENV['STORAGE_HOST'].to_s.include?('aws')
-
-    config.paperclip_defaults = {
-      storage: :s3,
-      s3_protocol: :https,
-      s3_permissions: 'private',
-      s3_region: region,
-      s3_headers: {
-        'Cache-Control' => 'public, s-maxage=31536000, maxage=15552000',
-        'Expires' => 1.year.from_now.to_fs(:rfc822).to_s
-      },
-      s3_credentials: {
-        bucket: ENV['STORAGE_BUCKET'],
-        access_key_id: ENV['STORAGE_ACCESS_KEY'],
-        secret_access_key: ENV['STORAGE_ACCESS_SECRET']
-      },
-      s3_host_alias: is_aws ? "#{ENV['STORAGE_BUCKET']}.s3-#{region}.amazonaws.com" : "#{ENV['STORAGE_HOST']}/#{ENV['STORAGE_BUCKET']}",
-      s3_options: {
-        endpoint: "https://#{ENV['STORAGE_HOST']}", # for aws-sdk
-        force_path_style: !is_aws # for aws-sdk (required for minio)
-      }
-    }
+  if Weby::StorageClient.configured?(:default)
+    config.paperclip_defaults = Weby::StorageClient.paperclip_s3_options(:default)
   end
 
   assets_bucket = ENV['STORAGE_BUCKET_ASSETS'].presence || ENV['STORAGE_BUCKET']
