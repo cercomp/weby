@@ -125,28 +125,26 @@ module Weby
 
     module ActiveRecordExtension
       def page(num = nil)
-        rel = spawn
         page_num = Pagination.clamp_page(num)
-        limit_num = rel.instance_variable_get(:@pagy_limit_value) ||
-                    rel.limit_value ||
-                    Pagination::DEFAULT_PER_PAGE
-        limit_num = Pagination.clamp_per_page(limit_num)
+        lim = (@pagy_limit_value || limit_value).to_i
+        limit_num = lim.positive? ? Pagination.clamp_per_page(lim) : Pagination::DEFAULT_PER_PAGE
 
-        rel.instance_variable_set(:@pagy_page_value, page_num)
-        rel.instance_variable_set(:@pagy_limit_value, limit_num)
-        rel.instance_variable_set(:@pagy_object, nil)
-        rel.limit(limit_num).offset((page_num - 1) * limit_num)
+        result = limit(limit_num).offset((page_num - 1) * limit_num)
+        result.instance_variable_set(:@pagy_page_value, page_num)
+        result.instance_variable_set(:@pagy_limit_value, limit_num)
+        result.instance_variable_set(:@pagy_object, nil)
+        result
       end
 
       def per(num)
-        rel = spawn
-        page_num = rel.instance_variable_get(:@pagy_page_value) || 1
+        page_num = current_page
         limit_num = Pagination.clamp_per_page(num)
 
-        rel.instance_variable_set(:@pagy_page_value, page_num)
-        rel.instance_variable_set(:@pagy_limit_value, limit_num)
-        rel.instance_variable_set(:@pagy_object, nil)
-        rel.limit(limit_num).offset((page_num - 1) * limit_num)
+        result = limit(limit_num).offset((page_num - 1) * limit_num)
+        result.instance_variable_set(:@pagy_page_value, page_num)
+        result.instance_variable_set(:@pagy_limit_value, limit_num)
+        result.instance_variable_set(:@pagy_object, nil)
+        result
       end
 
       def pagy
