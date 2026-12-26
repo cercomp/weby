@@ -40,8 +40,8 @@ class Sites::AlbumsController < ApplicationController
       end
     end
     
-    # Cria objeto de paginação compatível com Kaminari
-    @photos = Kaminari.paginate_array(photos.to_a, total_count: total_photos).page(page).per(photos_per_page)
+    # Cria objeto de paginação compatível via Pagy
+    @photos = Weby::Pagination.paginate_array(photos.to_a, total_count: total_photos).page(page).per(photos_per_page)
 
     @pending_photo_views = Weby::ViewsSyncService.pending_counts('weby:views:album_photos', all_photos.pluck(:id))
     @album_view_count = @album.view_count.to_i + Weby::ViewsSyncService.pending_counts('weby:views:albums', [@album.id])[@album.id].to_i
