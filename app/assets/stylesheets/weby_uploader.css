@@ -1,0 +1,50 @@
+.weby-dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 6px;
+  background: #f8fafc;
+  padding: 18px 16px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.weby-dropzone:hover,
+.weby-dropzone:focus {
+  border-color: #1e3a8a;
+  background: #eff6ff;
+  outline: none;
+}
+
+.weby-dropzone.is-dragover {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.weby-dropzone-title {
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.weby-dropzone-hint {
+  font-size: 12px;
+  color: #475569;
+  margin: 0;
+}
+
+.weby-upload-progress {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.weby-upload-progress-bar {
+  height: 100%;
+  background: #1e3a8a;
+  width: 0%;
+  transition: width 0.2s ease;
+}

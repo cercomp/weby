@@ -16,6 +16,15 @@
         </div>
       </div>
     </div>
+    <div class="weby-dropzone" role="button" tabindex="0"
+         aria-label="<%= t('.add_photos') %>"
+         data-weby-dropzone="true"
+         data-target-input="#album_photo_image">
+      <div class="weby-dropzone-title"><%= t('.dropzone_title', default: 'Arraste fotos aqui ou clique para selecionar') %></div>
+      <p class="weby-dropzone-hint" data-dropzone-status aria-live="polite">
+        <%= t('.dropzone_hint', default: 'PNG, JPG, JPEG ou GIF · envio em fila controlada') %>
+      </p>
+    </div>
     <div class="form-group file optional album_photos_image">
       <%= f.input :image, as: :file, label: t('.add_photos'), required: false, input_html: {multiple: true, accept: 'image/png, image/gif, image/jpeg, image/jpg'} %>
     </div>
@@ -87,4 +96,5 @@
   <%= link_to t("cancel"), site_admin_albums_path, class: "btn btn-default" %>
 </div>
 
-<% content_for :javascripts, javascript_include_tag("albums.photos") %>
+<% content_for :stylesheets, stylesheet_link_tag("weby_uploader") %>
+<% content_for :javascripts, javascript_include_tag("weby_uploader", "albums.photos") %>
