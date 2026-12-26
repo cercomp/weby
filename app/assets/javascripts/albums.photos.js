@@ -7,8 +7,41 @@ $(function () {
   setTimeout(function() {
     check_uploads();
   }, 100);
+  const MAX_CONCURRENT_UPLOADS = 4;
+  let uploadQueue = [];
+  let activeUploads = 0;
+
+  function revokePreviewUrl($container) {
+    const objectUrl = $container && $container.data('previewObjectUrl');
+    if (objectUrl && typeof URL !== 'undefined' && URL.revokeObjectURL) {
+      URL.revokeObjectURL(objectUrl);
+      $container.removeData('previewObjectUrl');
+    }
+  }
+
+  function processUploadQueue() {
+    while (activeUploads < MAX_CONCURRENT_UPLOADS && uploadQueue.length > 0) {
+      const $item = uploadQueue.shift();
+      if (!$item || !document.body.contains($item[0])) {
+        continue;
+      }
+      const dataObj = $item.data('dataobj');
+      if (!dataObj) {
+        continue;
+      }
+      activeUploads++;
+      dataObj.formData = { "album_photo[description]": $item.find('#album_photo_description').val() };
+      dataObj.submit();
+    }
+    if (activeUploads === 0 && uploadQueue.length === 0) {
+      switch_disable_text(false);
+    }
+  }
+
   $('#upload-preview').on('click', '.close', function(){
-    $(this).parents('.closeable').fadeOut(function(){
+    const $item = $(this).parents('.closeable');
+    revokePreviewUrl($item);
+    $item.fadeOut(function(){
       $(this).remove();
       check_uploads();
     })
@@ -116,17 +149,19 @@ $(function () {
   }
   $('form.new_album_photo').submit(function(){
     let $this = $(this);
-    if($this.find('.repo-item').length == 0){
+    let $items = $this.find('.repo-item');
+    if($items.length == 0){
       return false;
     }
-    $this.find('.repo-item').each(function(){
-      $(this).find('.status').html('<img src="'+assetPath('loading-bar.gif')+'"/>').addClass('loading');
-      let $data = $(this).data('dataobj');
-      $data.formData = {"album_photo[description]" : $(this).find('#album_photo_description').val()};
-      $data.submit();
+    uploadQueue = [];
+    $items.each(function(){
+      let $item = $(this);
+      $item.find('.status').html('<img src="'+assetPath('loading-bar.gif')+'"/>').addClass('loading');
+      uploadQueue.push($item);
     });
     switch_disable_text(true);
     FlashMsg.clear();
+    processUploadQueue();
     return false;
   });
 
@@ -140,23 +175,29 @@ $(function () {
       $repoItem.find('#album_photo_image').val(data.files[0].name);
       $repoItem.find('.file-name').text(data.files[0].name);
 
-      if (typeof FileReader !== "undefined" && (/image/i).test(data.files[0].type)) {
+      if ((/image/i).test(data.files[0].type)) {
         let img = document.createElement('img');
-        let reader = new FileReader();
-
-        reader.onload = function(evt){
-          img.src = evt.target.result;
-        };
-
-        reader.onerror = function(error) {
-          console.error('Error reading file:', error);
-        };
-
-        reader.readAsDataURL(data.files[0]);
+        if (typeof URL !== 'undefined' && URL.createObjectURL) {
+          let objectUrl = URL.createObjectURL(data.files[0]);
+          $repoItem.data('previewObjectUrl', objectUrl);
+          img.onload = function() {
+            revokePreviewUrl($repoItem);
+          };
+          img.onerror = function() {
+            revokePreviewUrl($repoItem);
+          };
+          img.src = objectUrl;
+        } else if (typeof FileReader !== 'undefined') {
+          let reader = new FileReader();
+          reader.onload = function(evt){
+            img.src = evt.target.result;
+          };
+          reader.readAsDataURL(data.files[0]);
+        }
         $(img).addClass('preview');
         $repoItem.find('#album_photo_image').hide().after(img);
       } else {
-        console.warn('FileReader not supported or file is not an image');
+        console.warn('Selected file is not an image');
       }
       $repoItem.appendTo($('#upload-preview'));
       $repoItem.data('dataobj', data);
@@ -167,9 +208,9 @@ $(function () {
     always: function (e, data) {
       let $msg = data.context.find('.status');
       $msg.removeClass('loading');
-      if($('.status.loading').length == 0){
-        switch_disable_text(false);
-      }
+      revokePreviewUrl(data.context);
+      activeUploads = Math.max(0, activeUploads - 1);
+      processUploadQueue();
       check_uploads();
     },
     done: function (e, data) {

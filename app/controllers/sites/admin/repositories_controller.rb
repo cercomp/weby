@@ -70,7 +70,6 @@ class Sites::Admin::RepositoriesController < ApplicationController
 
   def show
     @repository = current_site.repositories.find(params[:id])
-    @repository.reprocess
     respond_with(:site_admin, @repository)
   end
 
@@ -128,7 +127,7 @@ class Sites::Admin::RepositoriesController < ApplicationController
       @repository.user = current_user
     end
     if @repository.update(repository_params)
-      @repository.archive.reprocess! unless params[:repository][:archive]
+      @repository.archive.reprocess! if !params[:repository][:archive] && @repository.will_crop?
       flash[:success] = t('successfully_updated')
       record_activity('updated_file', @repository)
       redirect_to [:site, :admin, @repository]
