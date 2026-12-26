@@ -116,3 +116,13 @@ git revert <SHA_DO_COMMIT>
 ```
 
 > **Dica:** enquanto a tag antiga (`ruby3.3.14-bookworm-v1`) permanecer no registry, também é possível fazer rollback de versão apenas alterando `OS_BUILDER_IMAGE` e `OS_RUNTIME_IMAGE` nas variáveis do GitLab CI, sem alterar arquivos do repositório.
+
+## 5. Resultado da validação no GitLab CI
+
+| Execução | Cenário | Tempo total | Variação vs baseline (`21m34s`) |
+| :--- | :--- | :---: | :---: |
+| **1ª pipeline** | Cache frio (sem imagens base OS) | `21m34s` | baseline |
+| **2ª pipeline** | Cache quente (sem imagens base OS) | `9m04s` | **-12m30s (-57,9%)** |
+| **3ª pipeline** | Com imagens base OS (`ruby3.3.14-bookworm-v1`), gerando a base novamente | `11m52s` | **-9m42s (-44,9%)** |
+
+A 3ª execução validou no GitLab o funcionamento ponta a ponta com `os-builder` e `os-runtime` (`25f86e9ed`). Como a alteração no `docker/Dockerfile` exigiu gerar novamente a camada base da aplicação/gems, o tempo ficou em **`11m52s`** — ainda **9m42s mais rápido** que a build fria original (`21m34s`). Em execuções subsequentes com cache quente, tanto o `apt-get` quanto o `bundle install` permanecem reaproveitados.

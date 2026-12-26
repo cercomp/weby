@@ -15,11 +15,8 @@
 | 3 | `precompile` sem cache do Sprockets (`tmp/cache/assets`), usando `--trace` e `assets:clean` antes de `assets:clobber` | `.gitlab-ci.yml` | ~3–6 min / pipeline | [x] Concluído |
 | 4 | Tag `:latest` / `:${CI_COMMIT_SHORT_SHA}` sobrescrita entre `base` e `attach-assets` (+ runners distintos `kaniko` vs `docker`) | `.gitlab-ci.yml` | ~2–4 min + risco de corrida | [x] Concluído |
 | 5 | Pipeline inteiro dispara mesmo em commits apenas de documentação (`README*.md`, `docs/**`) e sem `rules: changes:` para pular `precompile` | `.gitlab-ci.yml` | Evita pipelines de ~20 min desnecessários | [x] Concluído |
-<<<<<<< HEAD
-| 6 | Revisão do legado `docker/Dockerfile-precompile` | `docker/Dockerfile-precompile` | Manutenção | [ ] Pendente |
-=======
 | 6 | Revisão do legado `docker/Dockerfile-precompile` (e limpeza de `Dockerfile.dev` / `docker-compose.dev.yml` da raiz) | `docker/Dockerfile-precompile`, `Dockerfile.dev`, `docker-compose.dev.yml` | Manutenção | [x] Concluído |
->>>>>>> perf/ci-cd-pipeline
+| 7 | Extração das imagens base OS (`os-builder` e `os-runtime`) para eliminar `apt-get` quando `Gemfile` mudar | `docker/Dockerfile.os-builder`, `docker/Dockerfile.os-runtime`, `docker/build-os-base.sh`, `docker/Dockerfile`, `.gitlab-ci.yml` | Elimina download de pacotes Debian | [x] Concluído |
 
 ---
 
@@ -58,9 +55,15 @@
 - Conferir YAML do `.gitlab-ci.yml` (sintaxe e âncoras).
 - Revisar impacto na primeira execução após o merge (build fria) vs execuções seguintes (cache quente).
 
+### Etapa 7 — Imagens Base OS (`os-builder` e `os-runtime`)
+- Criados `docker/Dockerfile.os-builder` (pacotes de compilação Debian + `bundler 2.4.20`) e `docker/Dockerfile.os-runtime` (libs de runtime, `TZ`, `MALLOC_ARENA_MAX=2` e usuário `weby` `10001:10001`), além do script helper `docker/build-os-base.sh` (`--push`, `--export`, `--no-cache`, `TAG`).
+- Atualizados `docker/Dockerfile` e `.gitlab-ci.yml` para usar `OS_BUILDER_IMAGE` e `OS_RUNTIME_IMAGE` (`ruby3.3.14-bookworm-v1`).
+- Guia operacional e instruções de rollback (`backup/pre-os-base`): [os-base-images.md](os-base-images.md).
+
 ## Resultados medidos no GitLab CI
 
-| Execução | Cenário | Tempo total | Variação |
+| Execução | Cenário | Tempo total | Variação vs baseline |
 | :--- | :--- | :---: | :---: |
 | **1ª pipeline** | Cache frio (populando `--cache-repo` e `tmp/cache/assets`) | `21m34s` | baseline |
-| **2ª pipeline** | Cache quente | `9m04s` | **-12m30s (-57,9%)** |
+| **2ª pipeline** | Cache quente (sem imagens base OS) | `9m04s` | **-12m30s (-57,9%)** |
+| **3ª pipeline** | Com imagens base OS (validada no GitLab, gerando a base novamente) | `11m52s` | **-9m42s (-44,9%)** |

@@ -172,13 +172,17 @@ flowchart LR
 | :--- | :--- |
 | `docker-compose.yml` (root) | Local development (`weby_app`, `weby_worker`, `weby_db`, `weby_redis`) |
 | `docker/Dockerfile.dev` | Local development image (with gem caching) |
-| `docker/Dockerfile` | Production/CI base build (slim `base` stage + non-root `10001:10001` runtime) |
+| `docker/Dockerfile` | Production/CI base build (uses `OS_BUILDER_IMAGE` / `OS_RUNTIME_IMAGE` + non-root `10001:10001` runtime) |
+| `docker/Dockerfile.os-builder` | OS base image with Debian build packages and `bundler 2.4.20` |
+| `docker/Dockerfile.os-runtime` | OS base runtime image (libs, `TZ`, `MALLOC_ARENA_MAX`, `weby` user) |
+| `docker/build-os-base.sh` | Helper script to build, export, or push the OS base images |
 | `docker/Dockerfile-gitlab` | Packages precompiled assets on top of the intermediate `:${CI_COMMIT_SHORT_SHA}-base` tag |
 | `docker/docker-compose.yml` | Official production compose file (used by CI/CD) |
 | `docker/entrypoint.sh` | Startup script and optional internal SSL bootstrap |
 
 - **CI/CD pipeline documentation (didactic PDF, pt-BR):** [relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf)
 - **Technical plan:** [ci-cd-optimization-plan.md](docs/ci-cd-optimization-plan.md)
+- **OS base images & rollback:** [os-base-images.md](docs/os-base-images.md)
 
 ---
 
