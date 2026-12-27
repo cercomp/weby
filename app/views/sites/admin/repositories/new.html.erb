@@ -4,6 +4,16 @@
 <%= simple_form_for [:site_admin, @repository], remote: true, :html => { class: 'form-horizontal', id: 'create-repository-form'} do |f| %>
   <%= f.show_errors %>
 
+  <div class="weby-dropzone" role="button" tabindex="0"
+       aria-label="<%= t('.add_archives') %>"
+       data-weby-dropzone="true"
+       data-target-input="#repository_archive">
+    <div class="weby-dropzone-title"><%= t('.dropzone_title', default: 'Arraste arquivos aqui ou clique para selecionar') %></div>
+    <p class="weby-dropzone-hint" data-dropzone-status aria-live="polite">
+      <%= t(".max_file_size", param: current_settings.max_file_size) %>
+    </p>
+  </div>
+
   <%= f.input :archive, as: :file, label: t('.add_archives'), input_html: {multiple: true} %>
   <div class="form-group string">
     <p class="text-warning col-md-12">
@@ -33,4 +43,5 @@
     <%= link_to t("back"), :back, class: "btn btn-default" %>
   </div>
 <% end %>
-<% content_for :javascripts, javascript_include_tag('repositories.new') %>
+<% content_for :stylesheets, stylesheet_link_tag('weby_uploader') %>
+<% content_for :javascripts, javascript_include_tag('weby_uploader', 'repositories.new') %>

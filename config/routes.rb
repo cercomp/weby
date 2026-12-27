@@ -74,6 +74,12 @@ Rails.application.routes.draw do
           delete :destroy_many
         end
       end
+      resources :uploads, only: [] do
+        collection do
+          post :presign
+          post :complete
+        end
+      end
       resources :repositories do
         member do
           get :crop
