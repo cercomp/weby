@@ -312,11 +312,91 @@ input[type="datetime-local"].form-control {
   font-variant-numeric: tabular-nums;
 }
 
-.date-filter-row .date-range-sep {
-  color: var(--weby-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 0 4px;
+.date-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// Unified single-line date range pill (covers .weby-date-range & .date-range-group)
+.weby-date-range,
+.input-group.date-range-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: auto;
+  max-width: 100%;
+  min-height: 36px;
+  background: #ffffff;
+  border: 1px solid #cfdbe9;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+
+  &:hover { border-color: #9cb4d0; }
+  &:focus-within {
+    border-color: var(--weby-primary);
+    box-shadow: 0 0 0 3px rgba(36, 89, 166, 0.14);
+  }
+
+  input.datepicker.form-control {
+    flex: 1 1 140px;
+    width: 150px;
+    min-width: 120px;
+    height: 34px;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    padding: 5px 30px 5px 11px;
+    background-position: right 8px center;
+
+    &:focus { box-shadow: none !important; }
+  }
+
+  .date-range-sep,
+  .input-group-addon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    margin: 0 2px;
+    padding: 0 7px;
+    border: 0 !important;
+    border-radius: 5px;
+    background: #edf3fb !important;
+    color: var(--weby-primary) !important;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .input-group-btn {
+    flex: 0 0 auto;
+    > .btn {
+      height: 34px;
+      border: 0;
+      border-left: 1px solid #e1e9f2;
+      border-radius: 0 !important;
+    }
+  }
+}
+
+.input-group.date-range-group {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .weby-date-range,
+  .input-group.date-range-group {
+    flex-wrap: wrap;
+    width: 100%;
+    input.datepicker.form-control { width: 100%; flex: 1 1 100%; }
+  }
 }
 
 // Select2 modern sizing & tags
