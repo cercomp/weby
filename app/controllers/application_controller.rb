@@ -25,7 +25,75 @@ class ApplicationController < ActionController::Base
 
   
   def admin
+    return unless is_admin
+
+    @stats = {
+      sites_total: Site.count,
+      sites_active: Site.where(status: 'active').count,
+      sites_inactive: Site.where(status: 'inactive').count,
+      users_total: User.count,
+      users_admins: User.where(is_admin: true).count,
+      users_locked: User.where.not(locked_at: nil).count,
+      pages_total: Page.unscoped.count,
+      news_total: defined?(Journal::News) ? Journal::News.unscoped.count : 0,
+      albums_total: Album.count,
+      album_photos_total: AlbumPhoto.count,
+      repositories_total: Repository.unscoped.count,
+      errors_24h: defined?(ErrorLog) ? ErrorLog.where('created_at >= ?', 24.hours.ago).count : 0,
+      errors_total: defined?(ErrorLog) ? ErrorLog.count : 0
+    }
+
+    repo_bytes = Repository.unscoped.sum(Arel.sql('COALESCE(archive_file_size, 0)')).to_i
+    photo_bytes = AlbumPhoto.sum(Arel.sql('COALESCE(image_file_size, 0)')).to_i
+    @total_storage_bytes = repo_bytes + photo_bytes
+    @total_storage_mb = (@total_storage_bytes.to_f / (1024 * 1024)).round(2)
+
+    @retention_days = defined?(Weby::MediaGovernanceService) ? Weby::MediaGovernanceService.retention_days : 30
+    @trashed_expired_count = Repository.unscoped
+                                       .where('deleted_at IS NOT NULL AND deleted_at < ?', Time.current - @retention_days.days)
+                                       .count
+
+    # Top 5 sites by total storage (2 fast GROUP BY queries, zero N+1)
+    repo_by_site = Repository.unscoped.group(:site_id).sum(Arel.sql('COALESCE(archive_file_size, 0)'))
+    photo_by_site = AlbumPhoto.joins(:album).group('albums.site_id').sum(Arel.sql('COALESCE(album_photos.image_file_size, 0)'))
+    combined = Hash.new(0)
+    repo_by_site.each { |sid, bytes| combined[sid] += bytes.to_i if sid }
+    photo_by_site.each { |sid, bytes| combined[sid] += bytes.to_i if sid }
+    top_ids = combined.sort_by { |_, b| -b }.first(5).map(&:first)
+    sites_map = Site.where(id: top_ids).index_by(&:id)
+    @top_storage_sites = top_ids.map do |sid|
+      site = sites_map[sid]
+      next unless site
+      bytes = combined[sid]
+      {
+        site: site,
+        bytes: bytes,
+        mb: (bytes.to_f / (1024 * 1024)).round(2)
+      }
+    end.compact
+    @top_storage_max = @top_storage_sites.map { |s| s[:bytes] }.max.to_i
+
+    @recent_sites = Site.order(created_at: :desc).limit(5)
+    @recent_errors = defined?(ErrorLog) ? ErrorLog.includes(:site).order(created_at: :desc).limit(5) : []
+    @recent_activities = ActivityRecord.includes(:user, :site).order(created_at: :desc).limit(8)
+
+    @system_health = {
+      postgres: ActiveRecord::Base.connection.active?,
+      redis: check_redis_health,
+      vips: defined?(Weby::MediaVariantProcessor) ? Weby::MediaVariantProcessor.vips_available? : false,
+      clamav: defined?(Weby::AntivirusScanner) ? Weby::AntivirusScanner.available? : false,
+      rails_version: Rails.version,
+      ruby_version: RUBY_VERSION
+    }
+
     render 'admin/admin'
+  end
+
+  private def check_redis_health
+    redis_url = ENV['REDIS_URL'].presence || 'redis://localhost:6379/0'
+    Redis.new(url: redis_url, timeout: 1).ping == 'PONG'
+  rescue StandardError
+    false
   end
 
   def choose_layout

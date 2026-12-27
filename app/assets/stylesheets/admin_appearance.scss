@@ -1532,6 +1532,288 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 // =========================================================================
+// 6. Global Admin Dashboard (/admin) — Light + Dark + All Themes
+// =========================================================================
+
+.global-dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--weby-ink, #18263d);
+  }
+}
+
+.global-dash-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--weby-muted, #5a6b84);
+}
+
+.global-dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.global-dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+
+  @media (max-width: 1360px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gd-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--weby-border, #e1e9f2);
+  background: var(--weby-surface-elevated, #ffffff);
+  color: var(--weby-ink, #18263d);
+  text-decoration: none !important;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+
+  &:hover {
+    border-color: var(--weby-primary, #2459a6);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .gd-kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--weby-muted, #5a6b84);
+    i.fa { margin-right: 4px; color: var(--weby-primary, #2459a6); }
+  }
+
+  .gd-kpi-value {
+    margin: 6px 0 3px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--weby-ink, #18263d);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gd-kpi-meta {
+    font-size: 11.5px;
+    color: var(--weby-muted, #5a6b84);
+  }
+
+  &.gd-kpi-danger {
+    border-color: rgba(220, 38, 38, 0.45);
+    .gd-kpi-value { color: #dc2626; }
+  }
+
+  &.gd-kpi-ok {
+    border-color: rgba(22, 163, 74, 0.35);
+    .gd-kpi-value { color: #16a34a; }
+  }
+}
+
+.gd-health-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  font-size: 12.5px;
+  color: var(--weby-ink, #18263d);
+
+  .gd-health-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  .gd-health-meta {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--weby-muted, #5a6b84);
+  }
+}
+
+.gd-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  &.is-ok { background: #16a34a; }
+  &.is-warn { background: #d97706; }
+  &.is-err { background: #dc2626; }
+  &.is-muted { background: #94a3b8; }
+}
+
+.global-dash-grid {
+  margin-bottom: 16px;
+}
+
+.gd-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--weby-border, #e1e9f2);
+  background: var(--weby-surface-elevated, #ffffff);
+  height: 100%;
+  margin-bottom: 16px;
+}
+
+.gd-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+
+  h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--weby-ink, #18263d);
+    i.fa { margin-right: 6px; color: var(--weby-primary, #2459a6); }
+  }
+
+  .gd-card-link {
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.gd-bar-list,
+.gd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gd-bar-item {
+  margin-bottom: 12px;
+  &:last-child { margin-bottom: 0; }
+}
+
+.gd-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+}
+
+.gd-bar-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-bar-val {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--weby-ink, #18263d);
+
+  .gd-inline-icon {
+    margin-left: 6px;
+    color: var(--weby-muted, #5a6b84);
+    &:hover { color: var(--weby-primary, #2459a6); }
+  }
+}
+
+.gd-bar-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--weby-surface-subtle, #eef2f7);
+  overflow: hidden;
+}
+
+.gd-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--weby-primary, #2459a6), var(--weby-teal, #0c9f9a));
+}
+
+.gd-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+  &:last-child { border-bottom: 0; padding-bottom: 0; }
+  &:first-child { padding-top: 0; }
+}
+
+.gd-list-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.gd-list-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--weby-ink, #18263d);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-list-sub {
+  font-size: 11.5px;
+  color: var(--weby-muted, #5a6b84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gd-list-meta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gd-time {
+  font-size: 11px;
+  color: var(--weby-muted, #5a6b84);
+  white-space: nowrap;
+}
+
+.gd-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--weby-muted, #5a6b84);
+  padding: 12px 0;
+  &.gd-empty-ok { color: #16a34a; }
+}
+
+// =========================================================================
 // 5. Album Photos Gallery Cards & Upload Counter (Light + Dark)
 // =========================================================================
 

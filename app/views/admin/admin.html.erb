@@ -1,0 +1,215 @@
+<% title "Painel Global" %>
+
+<div class="global-dash">
+  <div class="global-dash-header">
+    <div>
+      <h2>Painel Global do Weby</h2>
+      <p class="global-dash-subtitle">Visão geral de sites, conteúdo, armazenamento e saúde da plataforma</p>
+    </div>
+    <div class="global-dash-actions">
+      <%= link_to new_admin_site_path, class: 'btn btn-primary btn-sm' do %>
+        <%= fa_icon('plus') %> Novo site
+      <% end %>
+      <%= link_to admin_media_governance_index_path, class: 'btn btn-default btn-sm' do %>
+        <%= fa_icon('hdd-o') %> Mídia
+      <% end %>
+      <%= link_to admin_error_logs_path, class: 'btn btn-default btn-sm' do %>
+        <%= fa_icon('bug') %> Logs de Erro
+      <% end %>
+      <%= link_to admin_settings_path, class: 'btn btn-default btn-sm' do %>
+        <%= fa_icon('cog') %> Configurações
+      <% end %>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="global-dash-kpis">
+    <%= link_to admin_sites_path, class: 'gd-kpi' do %>
+      <span class="gd-kpi-label"><%= fa_icon('desktop') %> Sites</span>
+      <span class="gd-kpi-value"><%= @stats[:sites_total] %></span>
+      <span class="gd-kpi-meta"><%= @stats[:sites_active] %> ativos · <%= @stats[:sites_inactive] %> inativos</span>
+    <% end %>
+
+    <%= link_to admin_users_path, class: 'gd-kpi' do %>
+      <span class="gd-kpi-label"><%= fa_icon('users') %> Usuários</span>
+      <span class="gd-kpi-value"><%= @stats[:users_total] %></span>
+      <span class="gd-kpi-meta"><%= @stats[:users_admins] %> admins<% if @stats[:users_locked] > 0 %> · <%= @stats[:users_locked] %> bloqueados<% end %></span>
+    <% end %>
+
+    <div class="gd-kpi">
+      <span class="gd-kpi-label"><%= fa_icon('file-text-o') %> Páginas</span>
+      <span class="gd-kpi-value"><%= @stats[:pages_total] %></span>
+      <span class="gd-kpi-meta">em toda a rede</span>
+    </div>
+
+    <div class="gd-kpi">
+      <span class="gd-kpi-label"><%= fa_icon('newspaper-o') %> Notícias</span>
+      <span class="gd-kpi-value"><%= @stats[:news_total] %></span>
+      <span class="gd-kpi-meta"><%= @stats[:albums_total] %> álbuns · <%= @stats[:album_photos_total] %> fotos</span>
+    </div>
+
+    <%= link_to admin_media_governance_index_path, class: 'gd-kpi' do %>
+      <span class="gd-kpi-label"><%= fa_icon('hdd-o') %> Armazenamento</span>
+      <span class="gd-kpi-value">
+        <% if @total_storage_mb >= 1024 %>
+          <%= (@total_storage_mb / 1024.0).round(2) %> GB
+        <% else %>
+          <%= @total_storage_mb %> MB
+        <% end %>
+      </span>
+      <span class="gd-kpi-meta"><%= @stats[:repositories_total] %> arq. repositório · <%= @trashed_expired_count %> lixeira &gt; <%= @retention_days %>d</span>
+    <% end %>
+
+    <%= link_to admin_error_logs_path, class: "gd-kpi #{@stats[:errors_24h] > 0 ? 'gd-kpi-danger' : 'gd-kpi-ok'}" do %>
+      <span class="gd-kpi-label"><%= fa_icon('bug') %> Erros (24h)</span>
+      <span class="gd-kpi-value"><%= @stats[:errors_24h] %></span>
+      <span class="gd-kpi-meta"><%= @stats[:errors_total] %> registros no total</span>
+    <% end %>
+  </div>
+
+  <!-- System Health Strip -->
+  <div class="gd-health-strip">
+    <span class="gd-health-item">
+      <span class="gd-dot <%= @system_health[:postgres] ? 'is-ok' : 'is-err' %>"></span>
+      PostgreSQL
+    </span>
+    <span class="gd-health-item">
+      <span class="gd-dot <%= @system_health[:redis] ? 'is-ok' : 'is-err' %>"></span>
+      Redis
+    </span>
+    <span class="gd-health-item">
+      <span class="gd-dot <%= @system_health[:vips] ? 'is-ok' : 'is-warn' %>"></span>
+      libvips (WebP)
+    </span>
+    <span class="gd-health-item">
+      <span class="gd-dot <%= @system_health[:clamav] ? 'is-ok' : 'is-muted' %>"></span>
+      ClamAV
+    </span>
+    <span class="gd-health-meta">
+      Rails <strong><%= @system_health[:rails_version] %></strong> · Ruby <strong><%= @system_health[:ruby_version] %></strong>
+    </span>
+  </div>
+
+  <div class="row global-dash-grid">
+    <!-- Top 5 Sites by Storage -->
+    <div class="col-md-6">
+      <div class="gd-card">
+        <div class="gd-card-head">
+          <h3><%= fa_icon('bar-chart') %> Top sites por armazenamento</h3>
+          <%= link_to 'Ver todos', admin_media_governance_index_path, class: 'gd-card-link' %>
+        </div>
+        <% if @top_storage_sites.empty? %>
+          <p class="gd-empty">Nenhum dado de armazenamento registrado.</p>
+        <% else %>
+          <ul class="gd-bar-list">
+            <% @top_storage_sites.each do |item| %>
+              <% pct = @top_storage_max.positive? ? ((item[:bytes].to_f / @top_storage_max) * 100).round(1) : 0 %>
+              <li class="gd-bar-item">
+                <div class="gd-bar-top">
+                  <%= link_to site_url(subdomain: item[:site].name), target: :_blank, rel: 'noopener', class: 'gd-bar-name' do %>
+                    <%= item[:site].title.presence || item[:site].name %>
+                  <% end %>
+                  <span class="gd-bar-val">
+                    <%= item[:mb] %> MB
+                    <%= link_to fa_icon('folder-open-o'), site_admin_repositories_url(subdomain: item[:site].name), target: :_blank, rel: 'noopener', title: 'Abrir repositório', class: 'gd-inline-icon' %>
+                  </span>
+                </div>
+                <div class="gd-bar-track">
+                  <div class="gd-bar-fill" style="width: <%= [pct, 2].max %>%;"></div>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Recent Error Logs -->
+    <div class="col-md-6">
+      <div class="gd-card">
+        <div class="gd-card-head">
+          <h3><%= fa_icon('exclamation-triangle') %> Últimos logs de erro</h3>
+          <%= link_to 'Abrir logs', admin_error_logs_path, class: 'gd-card-link' %>
+        </div>
+        <% if @recent_errors.empty? %>
+          <p class="gd-empty gd-empty-ok"><%= fa_icon('check-circle') %> Nenhum erro registrado recentemente.</p>
+        <% else %>
+          <ul class="gd-list">
+            <% @recent_errors.each do |err| %>
+              <li class="gd-list-item">
+                <div class="gd-list-main">
+                  <%= link_to(err.exception_class.presence || 'Erro', admin_error_log_path(err), class: 'gd-list-title') %>
+                  <span class="gd-list-sub"><%= truncate(err.message.to_s, length: 90) %></span>
+                </div>
+                <div class="gd-list-meta">
+                  <% if err.site %><span class="label label-default"><%= err.site.name %></span><% end %>
+                  <span class="gd-time"><%= time_ago_in_words(err.created_at) %></span>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="row global-dash-grid">
+    <!-- Recent Activity -->
+    <div class="col-md-7">
+      <div class="gd-card">
+        <div class="gd-card-head">
+          <h3><%= fa_icon('history') %> Atividade recente</h3>
+          <%= link_to 'Ver tudo', admin_activity_records_path, class: 'gd-card-link' %>
+        </div>
+        <% if @recent_activities.empty? %>
+          <p class="gd-empty">Nenhuma atividade registrada ainda.</p>
+        <% else %>
+          <ul class="gd-list">
+            <% @recent_activities.each do |act| %>
+              <li class="gd-list-item">
+                <div class="gd-list-main">
+                  <span class="gd-list-title"><%= act.user || 'Sistema' %></span>
+                  <span class="gd-list-sub">
+                    <%= act.controller %>#<%= act.action %>
+                    <% if act.site %> · <em><%= act.site.name %></em><% end %>
+                  </span>
+                </div>
+                <div class="gd-list-meta">
+                  <span class="gd-time"><%= time_ago_in_words(act.created_at) %></span>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Recent Sites -->
+    <div class="col-md-5">
+      <div class="gd-card">
+        <div class="gd-card-head">
+          <h3><%= fa_icon('globe') %> Sites recentes</h3>
+          <%= link_to 'Gerenciar', admin_sites_path, class: 'gd-card-link' %>
+        </div>
+        <% if @recent_sites.empty? %>
+          <p class="gd-empty">Nenhum site cadastrado.</p>
+        <% else %>
+          <ul class="gd-list">
+            <% @recent_sites.each do |site| %>
+              <li class="gd-list-item">
+                <div class="gd-list-main">
+                  <%= link_to(site.title.presence || site.name, site_url(subdomain: site.name), target: :_blank, rel: 'noopener', class: 'gd-list-title') %>
+                  <span class="gd-list-sub"><%= site.name %> · <%= l(site.created_at, format: :short) %></span>
+                </div>
+                <div class="gd-list-meta">
+                  <%= link_to fa_icon('cog'), edit_admin_site_path(site), class: 'btn btn-default btn-xs', title: 'Editar site' %>
+                  <span class="label <%= site.status == 'active' ? 'label-success' : 'label-default' %>"><%= site.status %></span>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
