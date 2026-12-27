@@ -56,8 +56,14 @@ RSpec.describe 'Uploads Phase 4: multipart, responsive WebP, governance UI and C
 
     it 'wires admin media_governance route, controller, view and sidebar link' do
       expect(File.read(File.join(repo_root, 'config/routes.rb'))).to include('resources :media_governance')
-      expect(File.read(File.join(repo_root, 'app/controllers/admin/media_governance_controller.rb'))).to include('def purge_expired_trash')
-      expect(File.read(File.join(repo_root, 'app/views/admin/media_governance/index.html.erb'))).to include('Governança de Mídia e Armazenamento')
+      ctrl = File.read(File.join(repo_root, 'app/controllers/admin/media_governance_controller.rb'))
+      expect(ctrl).to include('def purge_expired_trash')
+      expect(ctrl).to include('ALLOWED_SORT_COLUMNS')
+      expect(ctrl).to include('params[:search]')
+      view = File.read(File.join(repo_root, 'app/views/admin/media_governance/index.html.erb'))
+      expect(view).to include('Governança de Mídia e Armazenamento')
+      expect(view).to include('pagination')
+      expect(view).to include('sort_link')
       expect(File.read(File.join(repo_root, 'app/views/layouts/shared/_menu_admin.html.erb'))).to include('admin_media_governance_index_path')
     end
   end
