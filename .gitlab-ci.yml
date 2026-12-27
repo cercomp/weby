@@ -10,6 +10,7 @@ variables:
   OS_RUNTIME_IMAGE: "${CI_REGISTRY_IMAGE}/os-runtime:ruby3.3.14-bookworm-v2"
   TARGET_PORT: ${DEPLOY_TARGET_PORT:-9000}
   COMPOSE_FILE: "docker/docker-compose.yml"
+  POST_DEPLOY_COMMAND: "bundle exec rails db:migrate"
   RUNNER_SCRIPT_TIMEOUT: 50m
 
 include:
