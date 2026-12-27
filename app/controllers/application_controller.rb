@@ -469,7 +469,7 @@ class ApplicationController < ActionController::Base
     else
       if @site
 
-        load_global_menus = lambda do
+        load_global_menus = proc do
           menus = {}
           @site.menus.includes(menu_items: :target).each do |menu|
             menus[menu.id] = menu
