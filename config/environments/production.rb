@@ -65,6 +65,8 @@ Rails.application.configure do
 
   region = ENV['STORAGE_REGION'].presence || 'us-east-1'
 
+  require_relative '../initializers/storage_client'
+
   if Weby::StorageClient.configured?(:default)
     config.paperclip_defaults = Weby::StorageClient.paperclip_s3_options(:default)
   end
