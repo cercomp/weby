@@ -388,6 +388,7 @@ input[type="datetime-local"].form-control {
 
 .input-group.date-range-group {
   width: 100%;
+  max-width: 390px;
 }
 
 @media (max-width: 520px) {
@@ -399,16 +400,34 @@ input[type="datetime-local"].form-control {
   }
 }
 
-// Select2 modern sizing & tags
+// Select2 modern sizing & tags (single & multi-select both strictly 36px)
 .select2-container {
   width: 100% !important;
+  .select2-choice,
   .select2-choices {
-    min-height: 36px;
+    min-height: 36px !important;
+    height: 36px;
     border: 1px solid #cfdbe9 !important;
     border-radius: 8px !important;
     background: #ffffff !important;
+    background-image: none !important;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    line-height: 34px !important;
+    padding: 0 8px !important;
+  }
+  .select2-choices {
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     padding: 2px 6px !important;
+    line-height: 1.4 !important;
+  }
+  .select2-choice .select2-arrow {
+    background: transparent !important;
+    border-left: 0 !important;
+    width: 24px;
+    b { background-position: 0 4px !important; }
   }
   .select2-search-choice {
     background: #e8f0fb !important;
