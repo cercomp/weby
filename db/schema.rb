@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_114500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_214000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,6 +88,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_114500) do
     t.string "slug"
     t.integer "view_count"
     t.integer "image_file_size"
+    t.jsonb "image_data", default: {}, null: false
     t.index ["album_id"], name: "index_album_photos_on_album_id"
     t.index ["user_id"], name: "index_album_photos_on_user_id"
   end
@@ -455,6 +456,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_114500) do
     t.string "title"
     t.string "legend"
     t.bigint "user_id"
+    t.jsonb "archive_data", default: {}, null: false
+    t.index ["deleted_at"], name: "index_repositories_on_deleted_at_not_null", where: "(deleted_at IS NOT NULL)"
     t.index ["site_id"], name: "index_repositories_on_site_id"
     t.index ["user_id"], name: "index_repositories_on_user_id"
   end

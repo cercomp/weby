@@ -55,6 +55,15 @@ class AlbumPhoto < ApplicationRecord
     album
   end
 
+  # Dual-read URL helper: prefers Shrine image_data when backfilled and falls
+  # back transparently to legacy Paperclip URLs.
+  def image_url(style = :o)
+    if respond_to?(:image_data) && image_data.is_a?(Hash) && image_data['id'].present?
+      return Weby::ShrineBridge.url_for(image_data, style: style, scope: :album)
+    end
+    image.url(style)
+  end
+
   def make_cover!
     AlbumPhoto.transaction do
       album.album_photos.update_all(is_cover: false)

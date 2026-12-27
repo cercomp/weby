@@ -2,8 +2,8 @@ module Weby
   # Centralized S3/Ceph storage configuration helper to avoid duplicating
   # credentials, endpoint, region, and path-style logic across models and controllers.
   module StorageClient
-    DEFAULT_REGION = 'us-east-1'.freeze
-    DEFAULT_MAX_FILE_SIZE_MB = 20
+    DEFAULT_REGION = 'us-east-1'.freeze unless const_defined?(:DEFAULT_REGION)
+    DEFAULT_MAX_FILE_SIZE_MB = 20 unless const_defined?(:DEFAULT_MAX_FILE_SIZE_MB)
 
     module_function
 
