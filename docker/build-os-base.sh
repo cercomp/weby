@@ -12,7 +12,7 @@ set -euo pipefail
 #   TAG=ruby3.3.14-bookworm-v2 ./docker/build-os-base.sh --push
 
 REGISTRY="${REGISTRY:-registry.cercomp.ufg.br/sysadmin/weby}"
-TAG="${TAG:-ruby3.3.14-bookworm-v1}"
+TAG="${TAG:-ruby3.3.14-bookworm-v2}"
 
 PUSH=false
 EXPORT=false

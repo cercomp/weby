@@ -1,6 +1,6 @@
 ## Prebuilt OS base images (generated from docker/Dockerfile.os-builder and docker/Dockerfile.os-runtime)
-ARG OS_BUILDER_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-builder:ruby3.3.14-bookworm-v1
-ARG OS_RUNTIME_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-runtime:ruby3.3.14-bookworm-v1
+ARG OS_BUILDER_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-builder:ruby3.3.14-bookworm-v2
+ARG OS_RUNTIME_IMAGE=registry.cercomp.ufg.br/sysadmin/weby/os-runtime:ruby3.3.14-bookworm-v2
 
 ## First stage (base - only compiles and installs gems)
 FROM ${OS_BUILDER_IMAGE} AS base

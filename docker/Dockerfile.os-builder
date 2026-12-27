@@ -3,7 +3,7 @@ FROM ruby:3.3.14-slim-bookworm
 LABEL maintainer="DevOps Team <bd-sistemas.cercomp@ufg.br>" \
       org.opencontainers.image.title="weby-os-builder" \
       org.opencontainers.image.description="OS base image with Debian build dependencies and Bundler 2.4.20 for Weby" \
-      org.opencontainers.image.version="ruby3.3.14-bookworm-v1"
+      org.opencontainers.image.version="ruby3.3.14-bookworm-v2"
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
