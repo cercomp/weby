@@ -78,6 +78,8 @@ Rails.application.routes.draw do
         collection do
           post :presign
           post :complete
+          post :multipart_init
+          post :multipart_complete
         end
       end
       resources :repositories do
@@ -248,6 +250,12 @@ Rails.application.routes.draw do
       resources :error_logs, only: [:index, :show, :destroy] do
         collection do
           delete :clear_old
+        end
+      end
+      resources :media_governance, only: [:index] do
+        collection do
+          post :purge_expired_trash
+          post :backfill_shrine
         end
       end
 

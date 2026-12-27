@@ -191,6 +191,73 @@ module Weby
       }
     end
 
+    def self.create_multipart(site_id:, filename:, content_type:, byte_size:, upload_scope: :repository, max_bytes: nil, part_size: MULTIPART_THRESHOLD_BYTES, bucket: nil)
+      clean_name = validate_metadata!(
+        filename: filename,
+        content_type: content_type,
+        byte_size: byte_size,
+        upload_scope: upload_scope,
+        max_bytes: max_bytes
+      )
+
+      storage_scope = storage_scope_for(upload_scope)
+      target_bucket = bucket || (defined?(Weby::StorageClient) ? Weby::StorageClient.build_s3_bucket(storage_scope) : nil)
+      return { mode: 'fallback_form', reason: 's3_not_configured' } unless target_bucket
+
+      key = staging_key(site_id: site_id, upload_scope: upload_scope, filename: clean_name)
+      obj = target_bucket.object(key)
+      mp = obj.initiate_multipart_upload(content_type: content_type.to_s.strip)
+      effective_part_size = [part_size.to_i, MULTIPART_THRESHOLD_BYTES].max
+      parts_count = (byte_size.to_f / effective_part_size).ceil
+
+      parts = (1..parts_count).map do |part_number|
+        {
+          part_number: part_number,
+          upload_url: obj.presigned_url(
+            :upload_part,
+            upload_id: mp.id,
+            part_number: part_number,
+            expires_in: PRESIGN_EXPIRES_IN
+          )
+        }
+      end
+
+      {
+        mode: 's3_multipart',
+        key: key,
+        upload_id: mp.id,
+        part_size: effective_part_size,
+        parts: parts,
+        expires_in: PRESIGN_EXPIRES_IN
+      }
+    end
+
+    def self.complete_multipart(site_id:, key:, upload_id:, parts:, upload_scope: :repository, bucket: nil)
+      raise ValidationError, 'Chave de upload inválida para este site.' unless valid_staging_key_for_site?(key, site_id)
+      raise ValidationError, 'upload_id ausente.' if upload_id.to_s.strip.empty?
+      raise ValidationError, 'Lista de partes vazia.' unless parts.is_a?(Array) && parts.any?
+
+      storage_scope = storage_scope_for(upload_scope)
+      target_bucket = bucket || (defined?(Weby::StorageClient) ? Weby::StorageClient.build_s3_bucket(storage_scope) : nil)
+      raise ValidationError, 'Storage S3 não configurado.' unless target_bucket
+
+      formatted_parts = parts.map do |p|
+        pn = (p[:part_number] || p['part_number']).to_i
+        etag = (p[:etag] || p['etag']).to_s
+        { part_number: pn, etag: etag }
+      end.sort_by { |p| p[:part_number] }
+
+      obj = target_bucket.object(key)
+      obj.client.complete_multipart_upload(
+        bucket: target_bucket.name,
+        key: key,
+        upload_id: upload_id,
+        multipart_upload: { parts: formatted_parts }
+      )
+
+      verify_uploaded_object(site_id: site_id, key: key, upload_scope: upload_scope, bucket: target_bucket)
+    end
+
     def self.cors_policy(allowed_origins:)
       {
         CORSRules: [

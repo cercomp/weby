@@ -1,0 +1,64 @@
+<div class="page-header">
+  <h2>Governança de Mídia e Armazenamento</h2>
+</div>
+
+<div class="row" style="margin-bottom: 18px;">
+  <div class="col-md-3">
+    <div class="well well-sm text-center">
+      <div class="text-muted">Uso Total (Top 100 sites)</div>
+      <strong style="font-size: 20px;"><%= @total_mb %> MB</strong>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="well well-sm text-center">
+      <div class="text-muted">Lixeira &gt; <%= @retention_days %>d</div>
+      <strong style="font-size: 20px;"><%= @trashed_expired_count %></strong>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="well well-sm text-center">
+      <div class="text-muted">libvips (WebP)</div>
+      <strong class="<%= @vips_available ? 'text-success' : 'text-warning' %>"><%= @vips_available ? 'Ativo' : 'Fallback ImageMagick' %></strong>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="well well-sm text-center">
+      <div class="text-muted">Antivírus (ClamAV)</div>
+      <strong class="<%= @clamav_available ? 'text-success' : 'text-muted' %>"><%= @clamav_available ? 'Ativo' : 'Não instalado' %></strong>
+    </div>
+  </div>
+</div>
+
+<div class="btn-toolbar" style="margin-bottom: 16px;">
+  <%= link_to 'Simular limpeza da lixeira (dry-run)',
+              purge_expired_trash_admin_media_governance_index_path(dry_run: true),
+              method: :post, class: 'btn btn-default btn-sm' %>
+  <%= link_to "Executar limpeza (> #{@retention_days}d)",
+              purge_expired_trash_admin_media_governance_index_path,
+              method: :post, class: 'btn btn-danger btn-sm',
+              data: { confirm: 'Remover permanentemente arquivos na lixeira há mais de 30 dias?' } %>
+  <%= link_to 'Enfileirar Backfill Shrine',
+              backfill_shrine_admin_media_governance_index_path,
+              method: :post, class: 'btn btn-primary btn-sm' %>
+</div>
+
+<table class="table table-striped table-condensed">
+  <thead>
+    <tr>
+      <th>Site</th>
+      <th class="text-right">Repositório (arq.)</th>
+      <th class="text-right">Álbuns (fotos)</th>
+      <th class="text-right">Total (MB)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @site_usages.each do |usage| %>
+      <tr>
+        <td><strong><%= usage[:site_title].presence || usage[:site_name] %></strong> <span class="text-muted">(<%= usage[:site_name] %>)</span></td>
+        <td class="text-right"><%= usage[:repositories][:count] %></td>
+        <td class="text-right"><%= usage[:album_photos][:count] %></td>
+        <td class="text-right"><%= usage[:total_mb] %> MB</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
