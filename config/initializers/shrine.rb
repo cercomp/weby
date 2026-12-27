@@ -5,6 +5,7 @@ begin
   require 'shrine'
   require 'shrine/storage/file_system'
   require 'shrine/storage/s3'
+  require_relative 'storage_client'
 
   s3_client_opts = lambda do |scope|
     cfg = Weby::StorageClient.config_for(scope)
