@@ -522,6 +522,9 @@ guides:
 
 changelog:
   - date: "2026-12"
+    title: Novo sistema de uploads mais rápido e seguro
+    desc: Repositório e álbuns agora contam com área de arrastar e soltar acessível, fila controlada de envio, validação real de tipo/tamanho de arquivo, processamento assíncrono de imagens e backups gerados em segundo plano.
+  - date: "2026-12"
     title: Novo painel de Logs de Erro (/admin/error_logs)
     desc: Erros internos 500 agora geram código correlacionado ao request_id, botão de copiar e consulta direta no painel administrativo (além de log estruturado em stdout).
   - date: "2026-12"

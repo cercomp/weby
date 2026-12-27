@@ -179,8 +179,11 @@ class Repository < ApplicationRecord
     !x.blank? && !y.blank? && w.to_i > 0 && h.to_i > 0
   end
 
-# Metodo para incluir a url do arquivo no json
+# Metodo para incluir a url do arquivo no json (dual-read Shrine -> Paperclip)
   def archive_url(format = :o)
+    if respond_to?(:archive_data) && archive_data.is_a?(Hash) && archive_data['id'].present?
+      return Weby::ShrineBridge.url_for(archive_data, style: format, scope: :default)
+    end
     archive.url(format)
   end
 
