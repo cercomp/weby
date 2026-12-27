@@ -88,12 +88,13 @@ Seus três pilares de projeto são:
 - **Encurtador nativo de URLs:** links curtos em `/r/:code` com painel administrativo em `/admin/short_urls`.
 - **Feed RSS/Atom (`/feed`):** publicação com cache HTTP/Redis.
 - **Busca integrada:** indexação com Elasticsearch (`searchkick`) e fallback automático para o banco de dados.
-- **Integração com redes sociais (`admin/edit` → Redes Sociais):** configuração de compartilhamento para Twitter, Facebook e WhatsApp.
+- **Integração com redes sociais (`admin/edit` → Redes Sociais):** configuração de links de compartilhamento no Twitter, Facebook e WhatsApp.
 
 ### Segurança e Controle de Acesso
 - **Usuários, papéis e permissões granulares:** autenticação via Devise, LDAP e Shibboleth (OmniAuth).
 - **Proteção contra bots e abuso:** validação em formulários públicos, sanitização de ordenação SQL e bloqueio de crawlers em endpoints pesados.
 - **Monitoramento e diagnóstico de erros (`/admin/error_logs`):** erros internos 500 geram código único correlacionado ao `request_id`, log estruturado em `stdout` (`[WEBY_500]`) e consulta restrita a administradores no painel.
+- **Governança de mídia (`/admin/media_governance`):** acompanhamento de uso de armazenamento por site, limpeza da lixeira expirada (com modo `dry-run`), trigger de backfill Shrine e atalhos diretos para o site, repositório de arquivos e álbuns.
 
 ### Extensões e Módulos (`vendor/engines/*` e core)
 - **Notícias** (`vendor/engines/journal`) — publicação de notícias e conteúdo editorial.
@@ -108,12 +109,13 @@ Seus três pilares de projeto são:
 
 ```mermaid
 flowchart LR
-    U[Navegador / Cliente] --> W[Weby - Rails 8.1 + Puma 8]
-    W --> PG[(PostgreSQL)]
-    W --> R[(Redis 7)]
-    W --> ES[(Elasticsearch / Searchkick)]
-    W --> S3[(Storage S3 / Ceph)]
-    R --> SK[Sidekiq Worker]
+    U["Navegador / WebyUploader"] -->|"1. Presign / Complete (JSON)"| W["Weby - Rails 8.1 + Puma 8"]
+    U -->|"2. Direct PUT (0 bytes no Puma)"| S3[("Storage S3 / Ceph")]
+    W --> PG[("PostgreSQL")]
+    W --> R[("Redis 7")]
+    W --> ES[("Elasticsearch / Searchkick")]
+    R --> SK["Sidekiq Worker (media_processing / zip_downloads)"]
+    SK --> V["libvips42 (WebP + Thumbs) / marcel / ClamAV opc."]
     SK --> PG
     SK --> S3
 ```
@@ -121,12 +123,12 @@ flowchart LR
 | Camada | Tecnologia |
 | :--- | :--- |
 | **Linguagem & Framework** | Ruby `3.3.14` · Rails `8.1.4.1` |
-| **Servidor & Jobs** | Puma `8.x` · Sidekiq `7.3` |
+| **Servidor & Jobs** | Puma `8.x` · Sidekiq `7.3` (filas `media_processing`, `zip_downloads`) |
 | **Banco & Cache** | PostgreSQL · Redis `7` |
 | **Busca** | Elasticsearch · Searchkick `4.3` |
-| **Armazenamento** | S3 / Ceph (`paperclip` + `aws-sdk-s3`) |
+| **Armazenamento & Mídia** | S3 / Ceph (`Weby::StorageClient` + `aws-sdk-s3` + `shrine ~> 3.6` dual-read + `paperclip` legado) · `libvips42` (WebP) · `marcel` |
 | **API Docs** | OpenAPI / Swagger (`rswag`) |
-| **Testes** | RSpec `8.x` · Shoulda Matchers |
+| **Testes** | RSpec `8.x` · Shoulda Matchers · Playwright |
 | **Autenticação** | Devise · OmniAuth Shibboleth · LDAP |
 
 ---
@@ -229,7 +231,11 @@ Adicione em `.vscode/launch.json`:
 
 ## Documentação
 
-- **Especificação técnica do repositório:** diretório `_reversa_sdd/`
+- **Arquitetura atualizada e uploads (Markdown):** [docs/arquitetura-atualizada_uploads.md](docs/arquitetura-atualizada_uploads.md) — visão geral consolidada com stack, ganhos (ex.: `-35% a -55%` no peso médio de imagens com WebP) e novidades do `/admin`.
+- **Arquitetura atualizada e uploads (PDF):** [docs/arquitetura-atualizada_uploads.pdf](docs/arquitetura-atualizada_uploads.pdf) — versão executiva em A4 (2 páginas) com diagrama vetorial da nova arquitetura.
+- **Relatório de modernização de uploads (PDF):** [docs/relatorio_modernizacao_uploads_weby.pdf](docs/relatorio_modernizacao_uploads_weby.pdf) — diagnóstico técnico, fases 0–3 e KPIs.
+- **Guia operacional de rollout (Shrine / libvips):** [docs/guia-rollout-uploads.md](docs/guia-rollout-uploads.md) — migrate, backfill, CORS S3 e política de lixeira.
+- **Especificação técnica e adendos:** diretório `_reversa_sdd/` (ver adendo [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — temas, dark mode, painel global `/admin`, governança de mídia, álbuns e paginação AJAX).
 - **Central de Ajuda do usuário:** rota `/help` (fonte em `config/help_center/guides.yml`)
 - **Site do projeto:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
 - **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
