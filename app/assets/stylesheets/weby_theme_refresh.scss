@@ -1,7 +1,8 @@
 /* Shared visual refresh for the Weby admin, portal index and sign-in screens. */
 :root {
   --weby-ink: #18263d;
-  --weby-muted: #63738c;
+  --weby-muted: #5a6b84;
+  --weby-placeholder: #64748b;
   --weby-primary: #2459a6;
   --weby-primary-deep: #193f78;
   --weby-teal: #0c9f9a;
@@ -9,7 +10,34 @@
   --weby-canvas: #f2f6fb;
   --weby-surface: #ffffff;
   --weby-border: #e1e9f2;
-  --weby-shadow: 0 14px 36px rgba(26, 52, 87, 0.08);
+  --weby-card-radius: 14px;
+  --weby-card-padding: 24px;
+  --weby-control-radius: 8px;
+  --weby-shadow: 0 12px 32px rgba(26, 52, 87, 0.07);
+}
+
+.skip-to-content:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 99999;
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  border-radius: var(--weby-control-radius);
+  background: var(--weby-primary-deep);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--weby-primary);
+  outline-offset: 2px;
 }
 
 body {
@@ -92,6 +120,10 @@ a {
         color: #ffffff;
         i.fa, .glyphicon { color: #70ded5; }
       }
+      &:focus-visible {
+        outline: 2px solid #70ded5;
+        outline-offset: -2px;
+      }
     }
 
     > li.active > a,
@@ -109,12 +141,12 @@ a {
 .arq-base-page, .card-base, .session-card {
   background-color: var(--weby-surface);
   border: 1px solid var(--weby-border);
-  border-radius: 16px;
+  border-radius: var(--weby-card-radius);
   box-shadow: var(--weby-shadow);
 }
 
 .arq-base-page, .card-base {
-  padding: 26px;
+  padding: var(--weby-card-padding);
   .arq-base-page-header { border-bottom-color: #edf1f6; }
 }
 
@@ -174,7 +206,7 @@ h1, h2, h3, h4, h5, h6 {
   padding: 6px 11px;
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 
-  &::placeholder { color: #8494aa; }
+  &::placeholder { color: var(--weby-placeholder); }
   &:hover:not(:disabled):not([readonly]) { border-color: #9cb4d0; }
   &:focus {
     border-color: var(--weby-primary);
@@ -539,7 +571,10 @@ table.table {
     color: #52647d;
     letter-spacing: 0.65px;
   }
-  tbody tr td { border-top-color: #edf1f6; }
+  tbody tr td {
+    border-top-color: #edf1f6;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 // Menu editor: keep the selected menu and sortable entries readable.
@@ -675,5 +710,13 @@ body.ufg-session-body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *:before, *:after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto !important; }
+  *, *:before, *:after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .btn, .summary-card {
+    transform: none !important;
+    transition-property: background-color, color, border-color, opacity !important;
+  }
 }

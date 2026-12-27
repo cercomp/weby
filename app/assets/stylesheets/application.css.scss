@@ -24,7 +24,7 @@ html, body {
 
 body {
   background: #f4f6f9;
-  font-family: "Roboto", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #334155;
   font-size: 14px;
   line-height: 1.5;
@@ -128,19 +128,25 @@ a {
         }
 
         .info.actions {
-          margin-top: 3px;
+          margin-top: 4px;
           display: flex;
           align-items: center;
           gap: 6px;
 
           .label {
-            font-size: 11px;
-            padding: 3px 6px;
-            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+            height: 26px;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            line-height: 1;
           }
 
           .label-ufg-admin {
-            background-color: #005088;
+            background-color: var(--weby-primary, #2459a6);
             color: #ffffff;
           }
 
@@ -210,7 +216,7 @@ a {
       margin: 2px 0;
       display: flex;
       align-items: center;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
       i.fa, .glyphicon {
         margin-right: 10px;
@@ -445,7 +451,6 @@ table.table {
   max-width: 100%;
   overflow-x: auto !important;
   -webkit-overflow-scrolling: touch;
-  min-height: 220px;
 
   table.table {
     margin-bottom: 0;
@@ -563,10 +568,10 @@ textarea.form-control {
 // Form Actions Bar (Card Footer)
 .form-actions {
   background: #f8fafc;
-  border-top: 1px solid #e2e8f0;
-  border-radius: 0 0 8px 8px;
-  margin: 24px -24px -24px -24px;
-  padding: 16px 24px;
+  border-top: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 0 0 var(--weby-card-radius, 14px) var(--weby-card-radius, 14px);
+  margin: 24px calc(-1 * var(--weby-card-padding, 24px)) calc(-1 * var(--weby-card-padding, 24px));
+  padding: 16px var(--weby-card-padding, 24px);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -576,14 +581,19 @@ textarea.form-control {
   }
 }
 
-// Bulk Actions bar
+// Bulk Actions bar (collapses cleanly when height: 0 via JS)
+.bulk-actions {
+  overflow: hidden;
+  clear: both;
+}
+
 .bulk-actions-container {
   background-color: #f8fafc;
   border: 1px solid #e2e8f0;
-  padding: 12px 16px;
+  padding: 10px 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   border-radius: 6px;
-  margin: 12px 0;
+  margin: 8px 0 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -614,17 +624,19 @@ textarea.form-control {
     background: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
-    padding: 4px 8px;
+    padding: 6px 9px;
+    min-width: 30px;
+    min-height: 30px;
     color: #64748b;
     font-size: 14px;
     line-height: 1;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover, &:focus {
       background: #f1f5f9;
-      color: #005088;
-      border-color: #e2e8f0;
+      color: var(--weby-primary, #2459a6);
+      border-color: var(--weby-border, #e1e9f2);
       outline: none;
     }
   }
@@ -718,7 +730,7 @@ textarea.form-control {
       margin: 0;
       float: none !important;
       white-space: nowrap;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       height: 34px;
       line-height: 1;
       box-sizing: border-box;
@@ -966,22 +978,27 @@ body.modal-open {
   }
 
   .btn-menu-toggle {
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    background: #f8fafc;
+    border: 1px solid var(--weby-border, #e1e9f2);
+    color: var(--weby-ink, #18263d);
     font-size: 16px;
     padding: 6px 10px;
-    border-radius: 6px;
+    border-radius: 8px;
     margin-right: 10px;
     vertical-align: middle;
     line-height: 1;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover, &:focus {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.4);
+      background: #edf3fb;
+      color: var(--weby-primary, #2459a6);
+      border-color: #b9cbe0;
       outline: none;
     }
   }
@@ -1156,25 +1173,25 @@ body.modal-open {
     justify-content: space-between;
     padding: 12px 14px;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-left: 3px solid #005088;
-    border-radius: 6px;
+    border: 1px solid var(--weby-border, #e1e9f2);
+    border-left: 3px solid var(--weby-primary, #2459a6);
+    border-radius: 10px;
     text-decoration: none;
-    color: #1e293b;
+    color: var(--weby-ink, #18263d);
     transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 
     &:hover,
     &:focus {
       text-decoration: none;
-      border-color: #005088;
-      box-shadow: 0 4px 12px rgba(0, 80, 136, 0.08);
+      border-color: var(--weby-primary, #2459a6);
+      box-shadow: 0 4px 12px rgba(36, 89, 166, 0.1);
       transform: translateY(-1px);
     }
 
     &.active {
       background: #f0f7fc;
-      border-color: #005088;
-      box-shadow: 0 2px 8px rgba(0, 80, 136, 0.12);
+      border-color: var(--weby-primary, #2459a6);
+      box-shadow: 0 2px 8px rgba(36, 89, 166, 0.12);
     }
 
     .summary-label {
@@ -1223,3 +1240,5 @@ body.modal-open {
     font-weight: 600;
   }
 }
+
+@import "admin_appearance";

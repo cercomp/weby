@@ -114,23 +114,24 @@ $(function () {
   function updatePhotosCounter(previewCount, currentPhotosCount, maxPhotosPerUpload) {
     let $counter = $('#photos-counter');
     if ($counter.length === 0) {
-      $counter = $('<div id="photos-counter" style="margin: 10px 0; padding: 8px; background: #f5f5f5; border-radius: 4px; font-size: 14px;"></div>');
+      $counter = $('<div id="photos-counter" class="photos-counter-banner"></div>');
       $('#upload-preview').before($counter);
     }
 
+    $counter.removeClass('is-error is-ok is-empty');
     if (previewCount > 0) {
       let message = `Fotos selecionadas para upload: ${previewCount}`;
       if (previewCount > maxPhotosPerUpload) {
-        message += ` <span style="color: #d9534f; font-weight: bold;">(Limite por upload: ${maxPhotosPerUpload})</span>`;
-        $counter.css('background-color', '#f2dede');
+        message += ` <span class="photos-counter-status is-error">(Limite por upload: ${maxPhotosPerUpload})</span>`;
+        $counter.addClass('is-error');
       } else {
-        message += ` <span style="color: #5cb85c;">(OK - Limite por upload: ${maxPhotosPerUpload})</span>`;
-        $counter.css('background-color', '#dff0d8');
+        message += ` <span class="photos-counter-status is-ok">(OK - Limite por upload: ${maxPhotosPerUpload})</span>`;
+        $counter.addClass('is-ok');
       }
       $counter.html(message);
     } else {
       $counter.html('Nenhuma foto selecionada para upload');
-      $counter.css('background-color', '#f5f5f5');
+      $counter.addClass('is-empty');
     }
   }
 

@@ -7,9 +7,35 @@
     <%= csrf_meta_tag %>
     <%= favicon_link_tag asset_url('favicon.ico') %>
     <title>Weby | UFG<%= " - #{yield :title}" if content_for?(:title) %></title>
+    <script>
+      (function () {
+        try {
+          var r = document.documentElement;
+          var m = localStorage.getItem("weby_admin_mode") || "light";
+          var t = localStorage.getItem("weby_admin_theme") || "cercomp";
+          var w = localStorage.getItem("weby_admin_width") || "wide";
+          var wp = localStorage.getItem("weby_admin_width_px") || "1440";
+          var s = localStorage.getItem("weby_admin_sidebar") || "expanded";
+          var sp = localStorage.getItem("weby_admin_sidebar_px");
+          var em = m === "auto"
+            ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+            : m;
+          r.setAttribute("data-weby-mode", m);
+          r.setAttribute("data-weby-effective-mode", em);
+          r.setAttribute("data-weby-theme", t);
+          r.setAttribute("data-weby-width", w);
+          r.style.setProperty("--weby-custom-width", wp + "px");
+          r.setAttribute("data-weby-sidebar", s);
+          if (sp) {
+            r.style.setProperty("--weby-sidebar-width", sp + "px");
+            r.setAttribute("data-weby-sidebar-resized", "true");
+            if (parseInt(sp, 10) < 140) r.setAttribute("data-weby-sidebar-compact", "true");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <%= stylesheet_link_tag 'application' %>
     <%= stylesheet_link_tag 'contextual_help' %>
-    <%# NOTE: review here %>
     <%= yield :stylesheets %>
     <%= yield :components_stylesheets %>
     <% if ENV['STORAGE_HOST'].present? %>
@@ -17,6 +43,7 @@
     <% end %>
   </head>
   <body class="ufg-cercomp-theme">
+    <a class="sr-only sr-only-focusable skip-to-content" href="#main-content"><%= t('.skip_to_content', default: 'Pular para o conteúdo principal') %></a>
     <div class="zone">
       <div id="header" class="container-fluid">
         <div class="row align-items-center">
@@ -50,6 +77,105 @@
           </div>
           <div class="col-md-4 col-sm-4 col-xs-6 person-area">
             <div class="user-profile-header pull-right">
+              <div class="weby-header-tools">
+                <button type="button"
+                        id="weby-sidebar-collapse-btn"
+                        class="weby-tool-btn hidden-xs hidden-sm"
+                        aria-pressed="false"
+                        aria-label="Recolher menu lateral"
+                        title="Expandir área de trabalho (Alt+B)">
+                  <i class="fa fa-columns" aria-hidden="true"></i>
+                </button>
+                <button type="button"
+                        id="weby-quick-mode-btn"
+                        class="weby-tool-btn"
+                        aria-label="Mudar para modo escuro"
+                        title="Mudar para modo escuro">
+                  <i class="fa fa-moon-o" aria-hidden="true"></i>
+                </button>
+                <div class="weby-appearance-wrapper">
+                  <button type="button"
+                          id="weby-appearance-trigger"
+                          class="weby-tool-btn"
+                          aria-haspopup="true"
+                          aria-expanded="false"
+                          aria-controls="weby-appearance-panel"
+                          title="Temas e aparência">
+                    <i class="fa fa-sliders" aria-hidden="true"></i>
+                    <span class="weby-tool-label">Aparência</span>
+                  </button>
+                  <div id="weby-appearance-panel" class="weby-appearance-panel" role="dialog" aria-label="Configurações de aparência" hidden>
+                    <div class="weby-ap-header">
+                      <span class="weby-ap-title">Aparência do painel</span>
+                      <button type="button" class="weby-ap-reset" data-weby-reset="true">Restaurar</button>
+                    </div>
+                    <div class="weby-ap-section">
+                      <span class="weby-ap-label">Modo</span>
+                      <div class="weby-ap-segmented" role="group" aria-label="Modo de cor">
+                        <button type="button" data-weby-pref="mode" data-weby-value="light" aria-pressed="true">
+                          <i class="fa fa-sun-o" aria-hidden="true"></i> Claro
+                        </button>
+                        <button type="button" data-weby-pref="mode" data-weby-value="dark" aria-pressed="false">
+                          <i class="fa fa-moon-o" aria-hidden="true"></i> Escuro
+                        </button>
+                        <button type="button" data-weby-pref="mode" data-weby-value="auto" aria-pressed="false">
+                          <i class="fa fa-adjust" aria-hidden="true"></i> Auto
+                        </button>
+                      </div>
+                    </div>
+                    <div class="weby-ap-section">
+                      <span class="weby-ap-label">Tema</span>
+                      <div class="weby-ap-themes" role="group" aria-label="Paleta de tema">
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="cercomp" aria-pressed="true">
+                          <span class="swatch-dot swatch-cercomp" aria-hidden="true"></span> Cercomp
+                        </button>
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="ocean" aria-pressed="false">
+                          <span class="swatch-dot swatch-ocean" aria-hidden="true"></span> Oceano
+                        </button>
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="emerald" aria-pressed="false">
+                          <span class="swatch-dot swatch-emerald" aria-hidden="true"></span> Cerrado
+                        </button>
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="slate" aria-pressed="false">
+                          <span class="swatch-dot swatch-slate" aria-hidden="true"></span> Minimal
+                        </button>
+                      </div>
+                    </div>
+                    <div class="weby-ap-section">
+                      <div class="weby-ap-label-row">
+                        <span class="weby-ap-label">Largura da tela</span>
+                        <span id="weby-width-value" class="weby-ap-range-val">1440px</span>
+                      </div>
+                      <div class="weby-ap-segmented" role="group" aria-label="Largura do conteúdo">
+                        <button type="button" data-weby-pref="width" data-weby-value="boxed" aria-pressed="false">1200px</button>
+                        <button type="button" data-weby-pref="width" data-weby-value="wide" aria-pressed="true">1440px</button>
+                        <button type="button" data-weby-pref="width" data-weby-value="fluid" aria-pressed="false">100%</button>
+                      </div>
+                      <div class="weby-ap-range-row">
+                        <span class="weby-ap-range-bound">1000</span>
+                        <input type="range"
+                               id="weby-width-slider"
+                               class="weby-ap-range"
+                               min="1000"
+                               max="2200"
+                               step="20"
+                               value="1440"
+                               aria-label="Ajustar largura personalizada em pixels">
+                        <span class="weby-ap-range-bound">2200</span>
+                      </div>
+                      <span class="weby-ap-hint">Ajuste fino · fica salvo automaticamente</span>
+                    </div>
+                    <div class="weby-ap-section hidden-xs hidden-sm">
+                      <span class="weby-ap-label">Menu lateral</span>
+                      <div class="weby-ap-segmented" role="group" aria-label="Visibilidade do menu lateral">
+                        <button type="button" data-weby-pref="sidebar" data-weby-value="expanded" aria-pressed="true">Expandido</button>
+                        <button type="button" data-weby-pref="sidebar" data-weby-value="icons" aria-pressed="false">Ícones</button>
+                        <button type="button" data-weby-pref="sidebar" data-weby-value="collapsed" aria-pressed="false">Oculto</button>
+                      </div>
+                      <span class="weby-ap-hint">Atalho: Alt+B alterna os modos · Salvo no navegador</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div class="avatar pull-right">
                 <%= link_to main_app.profile_url(current_user.login, subdomain: current_site), title: current_user.first_name do %>
                   <img src="//www.gravatar.com/avatar/<%= Digest::MD5.hexdigest(current_user.email) %>?s=36&d=mm" class="img-circle user-avatar-img" alt="<%= current_user.first_name %>">
@@ -76,6 +202,16 @@
       <div class="row">
         <aside class="col-md-2 col-sm-12 col-xs-12 sidebar-wrapper">
           <%= render 'layouts/shared/menu_admin' %>
+          <div id="weby-sidebar-resizer"
+               class="weby-sidebar-resizer hidden-xs hidden-sm"
+               role="separator"
+               aria-orientation="vertical"
+               aria-label="Arrastar para redimensionar o menu lateral"
+               aria-valuemin="76"
+               aria-valuemax="380"
+               aria-valuenow="240"
+               tabindex="0"
+               title="Arraste para ajustar a largura do menu (duplo clique restaura)"></div>
         </aside>
         <main class="col-md-10 col-sm-12 col-xs-12 content-wrapper" id="main-content">
           <% unless flash.empty? %>
@@ -115,7 +251,6 @@
       </div>
     </footer>
 
-    <%# NOTE: review here %>
     <button type="button"
             id="ch-trigger"
             class="ch-fab"

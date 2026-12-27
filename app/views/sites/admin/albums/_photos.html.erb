@@ -19,7 +19,7 @@
     <div class="weby-dropzone" role="button" tabindex="0"
          aria-label="<%= t('.add_photos') %>"
          data-weby-dropzone="true"
-         data-target-input="#album_photo_image">
+         data-target-input="input[type='file']#album_photo_image">
       <div class="weby-dropzone-title"><%= t('.dropzone_title', default: 'Arraste fotos aqui ou clique para selecionar') %></div>
       <p class="weby-dropzone-hint" data-dropzone-status aria-live="polite">
         <%= t('.dropzone_hint', default: 'PNG, JPG, JPEG ou GIF · envio em fila controlada') %>
@@ -73,7 +73,7 @@
   <% current_photos.each_slice(3) do |photos| %>
     <% photos.each do |photo| %>
       <div style="flex: 0 0 calc(33.333% - 10px); min-width: 200px; margin-bottom: 15px;">
-        <div class="album-photo-tile" style="height: 200px; overflow: hidden; border-radius: 4px;">
+        <div class="album-photo-tile">
           <%= render '/sites/admin/albums/photo_card', photo: photo %>
         </div>
       </div>

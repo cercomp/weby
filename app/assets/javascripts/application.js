@@ -13,6 +13,7 @@
 // // require floatthead/jquery.floatThead._.js
 // // require floatthead/jquery.floatThead
 //= require select2/select2_locale_pt-BR.js
+//= require admin_appearance
 //= require_self
 
 var WEBY = {};
