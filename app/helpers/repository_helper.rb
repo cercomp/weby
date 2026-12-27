@@ -264,4 +264,23 @@ module RepositoryHelper
   def externalize_links(text, url)
     text.gsub(/(src|href)="\/([^\/])/, "\\1=\"#{url}\\2").html_safe
   end
+
+  # Renders a progressive <picture> element with WebP source derivative when
+  # available, falling back cleanly to the original image URL and lazy loading.
+  def weby_responsive_image_tag(file, style = :m, options = {})
+    return nil unless file
+
+    fallback_url = file.respond_to?(:archive_url) ? file.archive_url(style) : file.image_url(style)
+    webp_url = fallback_url.to_s.sub(/\.[^.\/?#]+(\?.*)?\z/, '.webp\1')
+    img_opts = options.dup
+    img_opts[:alt] ||= file.try(:description).presence || file.try(:title).presence || ''
+    img_opts[:loading] ||= 'lazy'
+    img_opts[:decoding] ||= 'async'
+
+    content_tag(:picture) do
+      source = tag.source(srcset: webp_url, type: 'image/webp')
+      img = image_tag(fallback_url, img_opts)
+      safe_join([source, img])
+    end
+  end
 end
