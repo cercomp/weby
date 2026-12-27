@@ -19,15 +19,17 @@
 
 <%= form_tag main_app.admin_news_index_path, method: 'get', autocapitalize: "off", class: 'search' do %>
   <div class="row">
-    <div class="col-xs-12 col-sm-6 col-md-5 form-group">
-      <%= search_input params[:search] %>
-    </div>
-    <div class="col-xs-12 col-sm-6 col-md-3 form-group">
-      <%= select_tag "status_filter",
-          options_for_select(@status_types, params[:status_filter]),
-          include_blank: true,
-          class: 'select2 search-filter form-control',
-          placeholder: t('.filter_placeholder') %>
+    <div class="col-xs-12 col-md-8 form-group">
+      <div class="weby-search-and-filter">
+        <%= search_input params[:search] %>
+        <div class="weby-filter-select">
+          <%= select_tag "status_filter",
+              options_for_select(@status_types, params[:status_filter]),
+              include_blank: true,
+              class: 'select2 search-filter form-control',
+              placeholder: t('.filter_placeholder') %>
+        </div>
+      </div>
     </div>
     <div class="col-xs-12 col-md-4 text-right form-group btn-group-responsive">
       <% with_permission(action: :new) do %>

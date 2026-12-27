@@ -2,15 +2,17 @@
 <% breadcrumb params[:search].present? ? :repositories_search : :repositories, params[:search] %>
 <%= form_tag site_admin_repositories_path, method: 'get', autocapitalize: "off", class: 'search' do %>
   <div class="row">
-    <div class="col-xs-12 col-sm-6 col-md-5 form-group">
-      <%= search_input params[:search] %>
-    </div>
-    <div class="col-xs-12 col-sm-6 col-md-3 form-group">
-      <%= select_tag "mime_type[]",
-          grouped_options_for_select(load_mime_types(current_site), params[:mime_type]),
-          include_blank: false,
-          class: 'select2 search-filter form-control',
-          multiple: true %>
+    <div class="col-xs-12 col-md-8 form-group">
+      <div class="weby-search-and-filter">
+        <%= search_input params[:search] %>
+        <div class="weby-filter-select">
+          <%= select_tag "mime_type[]",
+              grouped_options_for_select(load_mime_types(current_site), params[:mime_type]),
+              include_blank: false,
+              class: 'select2 search-filter form-control',
+              multiple: true %>
+        </div>
+      </div>
     </div>
     <div class="col-xs-12 col-md-4 text-right form-group">
       <% with_permission(action: :new) do %>

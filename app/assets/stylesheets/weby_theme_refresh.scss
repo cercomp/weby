@@ -285,7 +285,8 @@ form.search,
 
 .weby-search-group {
   width: 100% !important;
-  max-width: 340px;
+  max-width: 390px;
+  flex: 0 1 390px;
 
   .form-control {
     height: 36px;
@@ -307,8 +308,22 @@ form.search,
   }
 }
 
+.weby-search-and-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  .weby-filter-select {
+    flex: 0 0 220px;
+    width: 220px;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 767px) {
-  .weby-search-group { max-width: 100%; }
+  .weby-search-group { max-width: 100%; flex: 1 1 100%; }
+  .weby-search-and-filter .weby-filter-select { flex: 1 1 100%; width: 100%; }
 }
 
 // Crisp datepicker affordance with embedded calendar icon
