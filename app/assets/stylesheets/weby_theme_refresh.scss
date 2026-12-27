@@ -213,14 +213,14 @@ label, .control-label {
   margin-top: 4px;
 }
 
-// Modern filter & search toolbar for all admin index pages
+// Filter & search toolbar (clean layout directly on the white admin surface)
 form.search,
 .error-logs-filters > form {
-  background: #f7faff;
-  border: 1px solid #dce6f2;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(24, 38, 61, 0.04);
-  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
   margin-bottom: 18px;
 
   .row {

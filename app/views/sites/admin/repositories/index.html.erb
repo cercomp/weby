@@ -2,10 +2,10 @@
 <% breadcrumb params[:search].present? ? :repositories_search : :repositories, params[:search] %>
 <%= form_tag site_admin_repositories_path, method: 'get', autocapitalize: "off", class: 'search' do %>
   <div class="row">
-    <div class="col-md-5">
+    <div class="col-xs-12 col-sm-6 col-md-4 form-group">
       <%= search_input params[:search] %>
     </div>
-    <div class="col-md-3">
+    <div class="col-xs-12 col-sm-6 col-md-3 form-group">
       <%= select_tag "mime_type[]",
           grouped_options_for_select(load_mime_types(current_site), params[:mime_type]),
           include_blank: false,
@@ -13,28 +13,30 @@
           class: 'select2 search-filter form-control',
           multiple: true %>
     </div>
-    <div class="col-md-4">
-      <div class="pull-right">
-        <% with_permission(action: :new) do %>
-          <%= link_to t(".new_archive"),
-            new_site_admin_repository_path,
-            class: "btn btn-success" %>
-        <% end %>
-        <% with_permission(action: [:purge, :recover]) do %>
-          <%= link_to t("recycle_bin"), recycle_bin_site_admin_repositories_path, class: "btn btn-default" %>
-        <% end %>
+    <div class="col-xs-12 col-sm-12 col-md-5 form-group">
+      <div class="input-group date-range-group" role="group" aria-label="<%= t('.filter_date_range', default: 'Intervalo de datas') %>">
+        <%= text_field_tag :begin_at, params[:begin_at], placeholder: t(".filter_begin"), class: 'datepicker form-control', autocomplete: 'off' %>
+        <span class="input-group-addon" aria-hidden="true">→</span>
+        <%= text_field_tag :end_at, params[:end_at], placeholder: t(".filter_end"), class: 'datepicker form-control', autocomplete: 'off' %>
       </div>
     </div>
   </div>
-  <div class="date-filter-row form-group" style="margin-top: 10px; margin-bottom: 0;">
-    <div class="weby-date-range" role="group" aria-label="<%= t('.filter_date_range', default: 'Intervalo de datas') %>">
-      <%= text_field_tag :begin_at, params[:begin_at], placeholder: t(".filter_begin"), class: 'datepicker form-control', autocomplete: 'off' %>
-      <span class="date-range-sep" aria-hidden="true">→</span>
-      <%= text_field_tag :end_at, params[:end_at], placeholder: t(".filter_end"), class: 'datepicker form-control', autocomplete: 'off' %>
+  <div class="row" style="margin-top: 10px; margin-bottom: 12px;">
+    <div class="col-xs-12 col-sm-4">
+      <% if params[:search].present? || params[:mime_type].present? || params[:begin_at].present? || params[:end_at].present? %>
+        <%= link_to t('clear_filters', default: 'Limpar filtros'), site_admin_repositories_path, class: 'btn btn-default btn-sm' %>
+      <% end %>
     </div>
-    <% if params[:search].present? || params[:mime_type].present? || params[:begin_at].present? || params[:end_at].present? %>
-      <%= link_to t('clear_filters', default: 'Limpar filtros'), site_admin_repositories_path, class: 'btn btn-default btn-sm' %>
-    <% end %>
+    <div class="col-xs-12 col-sm-8 text-right">
+      <% with_permission(action: :new) do %>
+        <%= link_to t(".new_archive"),
+          new_site_admin_repository_path,
+          class: "btn btn-success" %>
+      <% end %>
+      <% with_permission(action: [:purge, :recover]) do %>
+        <%= link_to t("recycle_bin"), recycle_bin_site_admin_repositories_path, class: "btn btn-default" %>
+      <% end %>
+    </div>
   </div>
 <% end %>
 
