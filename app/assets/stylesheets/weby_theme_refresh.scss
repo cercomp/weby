@@ -283,19 +283,32 @@ form.search,
   }
 }
 
-.weby-search-group .btn-search {
-  min-width: 40px;
-  padding: 0 12px;
-  border-color: var(--weby-primary);
-  background-color: var(--weby-primary);
-  color: #ffffff;
+.weby-search-group {
+  width: 100% !important;
+  max-width: 340px;
 
-  i.fa, .glyphicon { color: #ffffff !important; font-size: 13px; }
-  &:hover, &:focus {
-    background-color: var(--weby-primary-deep);
-    border-color: var(--weby-primary-deep);
-    color: #ffffff;
+  .form-control {
+    height: 36px;
   }
+
+  .btn-search {
+    min-width: 40px;
+    padding: 0 12px;
+    border-color: var(--weby-primary);
+    background-color: var(--weby-primary);
+    color: #ffffff;
+
+    i.fa, .glyphicon { color: #ffffff !important; font-size: 13px; }
+    &:hover, &:focus {
+      background-color: var(--weby-primary-deep);
+      border-color: var(--weby-primary-deep);
+      color: #ffffff;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .weby-search-group { max-width: 100%; }
 }
 
 // Crisp datepicker affordance with embedded calendar icon
