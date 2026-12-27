@@ -163,13 +163,243 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .form-control, select.form-control {
-  border-color: #d7e1ed;
-  border-radius: 9px;
+  height: 36px;
+  border: 1px solid #cfdbe9;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   color: var(--weby-ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  padding: 6px 11px;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+
+  &::placeholder { color: #8494aa; }
+  &:hover:not(:disabled):not([readonly]) { border-color: #9cb4d0; }
   &:focus {
-    border-color: #4c86cf;
-    box-shadow: 0 0 0 3px rgba(51, 117, 194, 0.14);
+    border-color: var(--weby-primary);
+    box-shadow: 0 0 0 3px rgba(36, 89, 166, 0.14);
+    outline: none;
   }
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 88px;
+  padding: 9px 12px;
+}
+
+.form-control.input-sm,
+select.form-control.input-sm,
+.input-group-sm > .form-control,
+.input-group-sm > .input-group-btn > .btn {
+  height: 32px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  border-radius: 7px;
+}
+
+label, .control-label {
+  color: #2f415c;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-bottom: 5px;
+}
+
+.help-block {
+  color: var(--weby-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+// Modern filter & search toolbar for all admin index pages
+form.search,
+.error-logs-filters > form {
+  background: #f7faff;
+  border: 1px solid #dce6f2;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(24, 38, 61, 0.04);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 8px;
+
+    &:before, &:after { display: none; }
+  }
+
+  .form-group { margin-bottom: 0; }
+  .input-group { width: 100%; }
+}
+
+.input-group {
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+
+  .form-control {
+    flex: 1 1 auto;
+    width: 1%;
+    min-width: 0;
+  }
+
+  > .form-control:first-child:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  > .form-control:not(:first-child):not(:last-child) {
+    border-radius: 0;
+  }
+
+  > .form-control:last-child:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .input-group-btn {
+    display: inline-flex;
+    width: auto;
+    white-space: nowrap;
+
+    > .btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+
+      &:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+      }
+    }
+  }
+}
+
+.weby-search-group .btn-search {
+  min-width: 40px;
+  padding: 0 12px;
+  border-color: var(--weby-primary);
+  background-color: var(--weby-primary);
+  color: #ffffff;
+
+  i.fa, .glyphicon { color: #ffffff !important; font-size: 13px; }
+  &:hover, &:focus {
+    background-color: var(--weby-primary-deep);
+    border-color: var(--weby-primary-deep);
+    color: #ffffff;
+  }
+}
+
+// Crisp datepicker affordance with embedded calendar icon
+input.datepicker.form-control,
+input[type="date"].form-control,
+input[type="datetime-local"].form-control {
+  background-color: #ffffff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232459a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 15px 15px;
+  padding-right: 34px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-filter-row .date-range-sep {
+  color: var(--weby-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+// Select2 modern sizing & tags
+.select2-container {
+  width: 100% !important;
+  .select2-choices {
+    min-height: 36px;
+    border: 1px solid #cfdbe9 !important;
+    border-radius: 8px !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    padding: 2px 6px !important;
+  }
+  .select2-search-choice {
+    background: #e8f0fb !important;
+    border: 1px solid #c5daf6 !important;
+    border-radius: 6px !important;
+    color: var(--weby-primary-deep) !important;
+    box-shadow: none !important;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 6px 3px 18px !important;
+  }
+}
+
+// High-contrast view-toggle buttons (thumbs / list) and safety guard against white-on-white icons
+.view-picker.btn-group {
+  display: inline-flex;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+  > .btn {
+    min-width: 38px;
+    height: 34px;
+    border-radius: 0;
+    border: 1px solid #cfdbe9;
+    background: #ffffff;
+    color: #354761;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 11px;
+
+    i.fa, .glyphicon { color: #354761 !important; font-size: 14px; }
+
+    &:first-child { border-radius: 8px 0 0 8px; }
+    &:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+
+    &:hover, &:focus {
+      background: #edf3fb;
+      border-color: #9cb4d0;
+      color: var(--weby-primary-deep);
+      i.fa, .glyphicon { color: var(--weby-primary-deep) !important; }
+    }
+
+    &.active, &.active:hover, &.active:focus {
+      background: var(--weby-primary);
+      border-color: var(--weby-primary);
+      color: #ffffff;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+      i.fa, .glyphicon { color: #ffffff !important; }
+    }
+  }
+}
+
+.btn-default, .btn-light {
+  .glyphicon-white,
+  i.fa.icon-white,
+  .icon-white {
+    color: #354761 !important;
+  }
+}
+
+// Balanced form action footer bar
+.form-actions {
+  border-top: 1px solid #e3ebf4;
+  margin-top: 20px;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 table.table {

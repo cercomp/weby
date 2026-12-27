@@ -1,5 +1,11 @@
-<div class="btn-group">
-  <%= link_to icon('th', white: true), {repository_view: 'thumbs'}, class: "btn btn-default", title: t(".repository_as_thumbs") %>
-  <%= link_to icon('list', white: true), {repository_view: 'list'}, class: "btn btn-default", title: t(".repository_as_list") %>
+<div class="btn-group view-picker" role="group" aria-label="<%= t('.view_mode', default: 'Modo de visualização') %>">
+  <%= link_to icon('th'), { repository_view: 'thumbs' },
+      class: "btn btn-default btn-sm #{'active' if repository_partial == 'thumbs'}",
+      title: t('.repository_as_thumbs'),
+      aria: { label: t('.repository_as_thumbs'), pressed: (repository_partial == 'thumbs') } %>
+  <%= link_to icon('list'), { repository_view: 'list' },
+      class: "btn btn-default btn-sm #{'active' if repository_partial == 'list'}",
+      title: t('.repository_as_list'),
+      aria: { label: t('.repository_as_list'), pressed: (repository_partial == 'list') } %>
 </div>
 <div class="clearfix"></div>

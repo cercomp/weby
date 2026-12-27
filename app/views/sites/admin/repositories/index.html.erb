@@ -26,16 +26,21 @@
       </div>
     </div>
   </div>
-  <div class="flex-row center-align form-group">
-    <div class="cell-20">
-        <%= text_field_tag :begin_at, params[:begin_at], placeholder: t(".filter_begin"), class: 'datepicker form-control', autocomplete: 'off' %>
+  <div class="flex-row center-align form-group date-filter-row" style="margin-top: 10px; margin-bottom: 0; gap: 8px;">
+    <div class="cell-20" style="min-width: 165px;">
+      <%= text_field_tag :begin_at, params[:begin_at], placeholder: t(".filter_begin"), class: 'datepicker form-control', autocomplete: 'off' %>
     </div>
-    <div class="cell">
-      <b>-</b>
+    <div class="cell date-range-sep">
+      <span>até</span>
     </div>
-    <div class="cell-20">
-        <%= text_field_tag :end_at, params[:end_at], placeholder: t(".filter_end"), class: 'datepicker form-control', autocomplete: 'off' %>
+    <div class="cell-20" style="min-width: 165px;">
+      <%= text_field_tag :end_at, params[:end_at], placeholder: t(".filter_end"), class: 'datepicker form-control', autocomplete: 'off' %>
     </div>
+    <% if params[:search].present? || params[:mime_type].present? || params[:begin_at].present? || params[:end_at].present? %>
+      <div class="cell">
+        <%= link_to t('clear_filters', default: 'Limpar filtros'), site_admin_repositories_path, class: 'btn btn-default btn-sm' %>
+      </div>
+    <% end %>
   </div>
 <% end %>
 

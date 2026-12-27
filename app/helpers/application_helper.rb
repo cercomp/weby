@@ -624,13 +624,13 @@ module ApplicationHelper
 
   def search_input(value, options = {})
     placeholder = options[:placeholder] || t('search')
-    button_class = 'btn btn-info btn-search'
+    button_class = 'btn btn-primary btn-search'
     button_class << ' ' + options[:button_class] if options[:button_class]
-    content_tag :div, class: 'input-group' do
+    content_tag :div, class: 'input-group weby-search-group' do
       concat search_field_tag(:search, value, class: 'form-control', placeholder: placeholder)
       concat(
         content_tag(:span, class: 'input-group-btn') do
-          button_tag(icon('search', white: true, icon_style: 'width: 32px'), type: 'submit', class: button_class, title: t('search'))
+          button_tag(icon('search'), type: 'submit', class: button_class, title: t('search'), aria: { label: t('search') })
         end
       )
     end

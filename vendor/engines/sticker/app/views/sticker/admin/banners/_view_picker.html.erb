@@ -1,5 +1,11 @@
-<div class="btn-group">
-  <%= link_to icon('th', white: true), {banners_view: 'thumbs'}, class: "btn btn-default", title: t(".banners_as_thumbs") %>
-  <%= link_to icon('list', white: true), {banners_view: 'list'}, class: "btn btn-default", title: t(".banners_as_list") %>
+<div class="btn-group view-picker" role="group" aria-label="<%= t('.view_mode', default: 'Modo de visualização') %>">
+  <%= link_to icon('th'), { banners_view: 'thumbs' },
+      class: "btn btn-default btn-sm #{'active' if banners_partial == 'thumbs'}",
+      title: t('.banners_as_thumbs'),
+      aria: { label: t('.banners_as_thumbs'), pressed: (banners_partial == 'thumbs') } %>
+  <%= link_to icon('list'), { banners_view: 'list' },
+      class: "btn btn-default btn-sm #{'active' if banners_partial == 'list'}",
+      title: t('.banners_as_list'),
+      aria: { label: t('.banners_as_list'), pressed: (banners_partial == 'list') } %>
 </div>
 <div class="clearfix"></div>
