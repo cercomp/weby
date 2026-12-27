@@ -469,12 +469,18 @@ class ApplicationController < ActionController::Base
     else
       if @site
 
-        @global_menus = Rails.cache.fetch("site:#{@site.id}:global_menus:#{@site.updated_at.to_i}", expires_in: 30.minutes) do
+        load_global_menus = lambda do
           menus = {}
           @site.menus.includes(menu_items: :target).each do |menu|
             menus[menu.id] = menu
           end
           menus
+        end
+
+        @global_menus = if Rails.env.development?
+          load_global_menus.call
+        else
+          Rails.cache.fetch("site:#{@site.id}:global_menus:#{@site.updated_at.to_i}", expires_in: 30.minutes, &load_global_menus)
         end
 
         @global_components = {}
