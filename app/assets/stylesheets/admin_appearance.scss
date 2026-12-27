@@ -1814,6 +1814,34 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 // =========================================================================
+// 7. Sticky Table Headers Across All /admin Tables (Light + Dark)
+// =========================================================================
+
+.table-wrapper,
+.table-responsive {
+  max-height: calc(100vh - 190px);
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+table.table > thead > tr:first-child > th,
+.table > thead > tr:first-child > th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background-color: var(--weby-table-head, #f4f7fb);
+  box-shadow: inset 0 -2px 0 var(--weby-border, #e1e9f2);
+}
+
+html[data-weby-effective-mode="dark"] {
+  table.table > thead > tr:first-child > th,
+  .table > thead > tr:first-child > th {
+    background-color: var(--weby-table-head, #152035) !important;
+    box-shadow: inset 0 -2px 0 var(--weby-border, #243249);
+  }
+}
+
+// =========================================================================
 // 5. Album Photos Gallery Cards & Upload Counter (Light + Dark)
 // =========================================================================
 
