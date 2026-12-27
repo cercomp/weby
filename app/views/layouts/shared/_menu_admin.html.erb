@@ -1,5 +1,22 @@
-<nav id="menu-admin" class="sticky arq-sidebar-menu collapse" aria-label="<%= t('.menu_navigation', default: 'Menu administrativo') %>" data-margin-top="15" data-sticky-for="991">
+<nav id="menu-admin" class="arq-sidebar-menu collapse" aria-label="<%= t('.menu_navigation', default: 'Menu administrativo') %>">
   <div class="sidebar-menu-card">
+    <% if current_site %>
+      <div class="sidebar-site-card">
+        <div class="sidebar-site-info" title="<%= current_site.title %>">
+          <div class="sidebar-site-avatar"><%= site_avatar_tag %></div>
+          <span class="sidebar-site-name"><%= current_site.title %></span>
+        </div>
+        <%= link_to main_app.site_url(subdomain: current_site),
+                    target: '_blank',
+                    rel: 'noopener',
+                    class: 'sidebar-view-site-btn',
+                    title: "#{t('layouts.application.show-site', default: 'Acessar site')}: #{current_site.title}",
+                    'aria-label': t('layouts.application.show-site', default: 'Acessar site') do %>
+          <i class="fa fa-external-link" aria-hidden="true"></i>
+          <span class="sidebar-view-site-label"><%= t('layouts.application.show-site', default: 'Acessar site') %></span>
+        <% end %>
+      </div>
+    <% end %>
     <ul class="nav nav-pills nav-stacked ufg-nav-list">
       <% if current_site %>
         <% if !current_user.has_role_in?(current_site) %>

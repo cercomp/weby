@@ -403,4 +403,134 @@ $(function () {
     }
     return true;
   }
+
+  // =======================================================================
+  // Drag & Drop reordering + Quick Sort Buttons (Name, Size, Date, Reset)
+  // =======================================================================
+  const $grid = $('#current-photos');
+  const sortUrl = $grid.data('sort-url');
+  const canSort = String($grid.data('can-sort')) === 'true' && !!sortUrl;
+  const $sortStatus = $('#album-sort-status');
+  const sortDirections = { name: 1, size: -1, created: -1 };
+
+  function setSortStatus(text, isError) {
+    if (!$sortStatus.length) return;
+    $sortStatus.text(text).toggleClass('is-error', !!isError);
+  }
+
+  function persistPhotoOrder() {
+    if (!canSort) return;
+    const photoIds = [];
+    $grid.find('.album-photo-tile').each(function () {
+      const id = $(this).data('photo-id') || $(this).find('.album-photo').data('photo-id');
+      if (id) photoIds.push(id);
+    });
+    if (!photoIds.length) return;
+
+    setSortStatus('Salvando ordem...');
+    $.ajax({
+      url: sortUrl,
+      method: 'POST',
+      dataType: 'json',
+      data: { photo_ids: photoIds }
+    }).done(function () {
+      setSortStatus('Ordem salva');
+    }).fail(function () {
+      setSortStatus('Erro ao salvar ordem', true);
+    });
+  }
+
+  if (canSort) {
+    let draggedTile = null;
+
+    $grid.on('dragstart', '.album-photo-tile', function (e) {
+      if ($(e.target).is('input, textarea, button, a')) {
+        e.preventDefault();
+        return;
+      }
+      draggedTile = this;
+      $(this).addClass('is-dragging');
+      if (e.originalEvent && e.originalEvent.dataTransfer) {
+        e.originalEvent.dataTransfer.effectAllowed = 'move';
+        try {
+          e.originalEvent.dataTransfer.setData('text/plain', String($(this).data('photo-id') || ''));
+        } catch (_err) {}
+      }
+    });
+
+    $grid.on('dragover', '.album-photo-tile', function (e) {
+      if (!draggedTile || draggedTile === this) return;
+      e.preventDefault();
+      if (e.originalEvent && e.originalEvent.dataTransfer) {
+        e.originalEvent.dataTransfer.dropEffect = 'move';
+      }
+      $(this).addClass('is-drag-target');
+    });
+
+    $grid.on('dragleave', '.album-photo-tile', function () {
+      $(this).removeClass('is-drag-target');
+    });
+
+    $grid.on('drop', '.album-photo-tile', function (e) {
+      if (!draggedTile || draggedTile === this) return;
+      e.preventDefault();
+      const target = this;
+      $(target).removeClass('is-drag-target');
+
+      const tiles = $grid.children('.album-photo-tile').toArray();
+      const fromIdx = tiles.indexOf(draggedTile);
+      const toIdx = tiles.indexOf(target);
+      if (fromIdx < toIdx) {
+        $(target).after(draggedTile);
+      } else {
+        $(target).before(draggedTile);
+      }
+      persistPhotoOrder();
+    });
+
+    $grid.on('dragend', '.album-photo-tile', function () {
+      $(this).removeClass('is-dragging');
+      $grid.find('.album-photo-tile').removeClass('is-drag-target');
+      draggedTile = null;
+    });
+
+    $('[data-album-sort]').on('click', function () {
+      const mode = $(this).data('album-sort');
+      const tiles = $grid.children('.album-photo-tile').toArray();
+      if (tiles.length < 2) return;
+
+      $('[data-album-sort]').removeClass('active');
+      if (mode !== 'reset') $(this).addClass('active');
+
+      const dir = mode === 'reset' ? 1 : (sortDirections[mode] || 1);
+      if (mode !== 'reset') sortDirections[mode] = -dir;
+
+      tiles.sort(function (a, b) {
+        const $a = $(a);
+        const $b = $(b);
+        if (mode === 'name') {
+          const na = String($a.data('photo-name') || $a.find('.album-photo').data('photo-name') || '');
+          const nb = String($b.data('photo-name') || $b.find('.album-photo').data('photo-name') || '');
+          return na.localeCompare(nb, 'pt-BR') * dir;
+        }
+        if (mode === 'size') {
+          const sa = Number($a.data('photo-size') || $a.find('.album-photo').data('photo-size') || 0);
+          const sb = Number($b.data('photo-size') || $b.find('.album-photo').data('photo-size') || 0);
+          return (sa - sb) * dir;
+        }
+        if (mode === 'created') {
+          const ca = Number($a.data('photo-created') || $a.find('.album-photo').data('photo-created') || 0);
+          const cb = Number($b.data('photo-created') || $b.find('.album-photo').data('photo-created') || 0);
+          return (ca - cb) * dir;
+        }
+        // reset -> original creation order (id ASC)
+        const oa = Number($a.data('photo-original-order') || $a.data('photo-id') || 0);
+        const ob = Number($b.data('photo-original-order') || $b.data('photo-id') || 0);
+        return oa - ob;
+      });
+
+      $grid.append(tiles);
+      persistPhotoOrder();
+    });
+  }
 });

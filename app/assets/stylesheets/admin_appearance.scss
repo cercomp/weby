@@ -422,9 +422,15 @@ html[data-weby-effective-mode="dark"] {
   .panel-footer,
   .input-group-addon,
   .list-group-item {
-    background-color: var(--weby-surface-subtle);
-    border-color: var(--weby-border);
-    color: var(--weby-ink);
+    background-color: var(--weby-surface-subtle) !important;
+    border-color: var(--weby-border-strong) !important;
+    color: var(--weby-ink) !important;
+  }
+
+  .help-block { color: var(--weby-muted); }
+  #album_slug, .input-group input.form-control {
+    background-color: var(--weby-input-bg) !important;
+    color: var(--weby-ink) !important;
   }
 
   .list-group-item-heading { color: var(--weby-ink); }
@@ -842,28 +848,200 @@ html[data-weby-effective-mode="dark"] {
 // 3. Layout Width Control (boxed / wide / fluid) & Focus Sidebar
 // =========================================================================
 
-html[data-weby-width="boxed"] #main.container-fluid {
+html[data-weby-width="boxed"] #main.container-fluid,
+html[data-weby-width="boxed"] #header .weby-header-inner {
   max-width: 1200px;
   margin-left: auto;
   margin-right: auto;
 }
 
-html[data-weby-width="wide"] #main.container-fluid {
+html[data-weby-width="wide"] #main.container-fluid,
+html[data-weby-width="wide"] #header .weby-header-inner {
   max-width: 1440px;
   margin-left: auto;
   margin-right: auto;
 }
 
-html[data-weby-width="fluid"] #main.container-fluid {
+html[data-weby-width="fluid"] #main.container-fluid,
+html[data-weby-width="fluid"] #header .weby-header-inner {
   max-width: none;
   width: 100%;
 }
 
-html[data-weby-width="custom"] #main.container-fluid {
+html[data-weby-width="custom"] #main.container-fluid,
+html[data-weby-width="custom"] #header .weby-header-inner {
   max-width: var(--weby-custom-width, 1440px);
   width: 100%;
   margin-left: auto;
   margin-right: auto;
+}
+
+// Header edge alignment with #main sidebar & content
+#header {
+  padding-left: 0;
+  padding-right: 0;
+
+  .weby-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-left: 24px;
+    padding-right: 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .header-view-site-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--weby-border, #e1e9f2);
+    background: var(--weby-surface-subtle, #f7faff);
+    color: var(--weby-primary, #2459a6);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+
+    &:hover, &:focus {
+      background: var(--weby-surface-elevated, #ffffff);
+      border-color: var(--weby-primary, #2459a6);
+      color: var(--weby-primary-deep, #193f78);
+      text-decoration: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .header-view-site-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .header-view-site-label {
+      display: none;
+    }
+    .header-view-site-btn {
+      padding: 0 9px;
+    }
+  }
+
+  .person-area {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  @media (max-width: 767px) {
+    .weby-header-inner {
+      padding-left: 12px;
+      padding-right: 12px;
+      gap: 8px;
+    }
+  }
+}
+
+// Sidebar "Acessar site" card above Dashboard (shown only when #header scrolls out of view)
+.sidebar-site-card {
+  display: none;
+  margin: 0 2px 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--weby-sidebar-border);
+}
+
+html[data-weby-header-hidden="true"] .sidebar-site-card {
+  display: block;
+}
+
+.sidebar-site-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+
+.sidebar-site-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+
+  img {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.sidebar-site-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--weby-sidebar-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-view-site-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--weby-sidebar-active-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--weby-sidebar-icon-active) !important;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+
+  &:hover, &:focus {
+    background: var(--weby-sidebar-hover);
+    border-color: var(--weby-sidebar-accent);
+    color: #ffffff !important;
+  }
+}
+
+html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
+  .sidebar-site-card {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+  }
+
+  .sidebar-view-site-btn {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #0f172a !important;
+
+    &:hover, &:focus {
+      background: #cbd5e1;
+      color: #0f172a !important;
+    }
+  }
 }
 
 // Desktop sidebar collapse (Icons Rail & Focus Mode — 100% width content)
@@ -885,9 +1063,29 @@ html[data-weby-width="custom"] #main.container-fluid {
   }
 
   #main .sidebar-wrapper {
-    position: relative;
+    position: sticky;
+    top: 16px;
+    align-self: flex-start;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     flex: 0 0 auto;
     min-width: 0;
+
+    &::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  }
+
+  #menu-admin {
+    position: static !important;
+    width: auto !important;
+    left: auto !important;
+    top: auto !important;
   }
 
   #main .content-wrapper {
@@ -959,6 +1157,24 @@ html[data-weby-width="custom"] #main.container-fluid {
   // Auto-compact text into icons when dragged below 140px
   html[data-weby-sidebar="icons"],
   html[data-weby-sidebar-compact="true"][data-weby-sidebar="expanded"] {
+    .sidebar-site-card {
+      padding: 6px 0;
+      margin: 0 0 8px;
+      background: transparent;
+      border: 0;
+    }
+
+    .sidebar-site-info,
+    .sidebar-view-site-label {
+      display: none;
+    }
+
+    .sidebar-view-site-btn {
+      padding: 9px 0;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
     #menu-admin {
       .sidebar-menu-card {
         padding: 12px 6px;
@@ -1026,6 +1242,10 @@ html[data-weby-width="custom"] #main.container-fluid {
 
   // Fully hidden sidebar (Focus mode)
   html[data-weby-sidebar="collapsed"] {
+    #header .header-view-site-btn {
+      display: inline-flex;
+    }
+
     #main .sidebar-wrapper {
       display: none !important;
     }
@@ -1284,6 +1504,33 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
   accent-color: var(--weby-primary, #2459a6);
 }
 
+// Manage roles checklist panel (light + dark compatible)
+.enrole-panel {
+  border-radius: 8px;
+  border: 1px solid var(--weby-border, #e2e8f0);
+  margin-bottom: 20px;
+}
+
+.enrole-heading {
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--weby-ink, #18263d);
+}
+
+.roles-checkbox-list {
+  background: var(--weby-surface-subtle, #f8fafc);
+  border: 1px solid var(--weby-border, #e2e8f0);
+  border-radius: 6px;
+  padding: 10px 14px;
+  max-height: 240px;
+  overflow-y: auto;
+
+  label {
+    color: var(--weby-ink, #18263d);
+  }
+}
+
 // =========================================================================
 // 5. Album Photos Gallery Cards & Upload Counter (Light + Dark)
 // =========================================================================
@@ -1316,29 +1563,113 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
   }
 }
 
-#current-photos {
-  margin-top: 16px;
+#current-photos,
+.album-photos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 15px;
+  margin-top: 14px;
+}
+
+.album-photos-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 0 8px;
+  padding: 10px 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 8px;
+}
+
+.album-sort-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+
+  .album-sort-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--weby-muted, #5a6b84);
+    margin-right: 4px;
+  }
+
+  .btn.active {
+    background: var(--weby-primary, #2459a6);
+    border-color: var(--weby-primary, #2459a6);
+    color: #ffffff;
+  }
+}
+
+.album-sort-status {
+  font-size: 12px;
+  color: var(--weby-muted, #5a6b84);
+  font-weight: 500;
+
+  &.is-error {
+    color: #dc2626;
+    font-weight: 600;
+  }
 }
 
 .album-photo-tile {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  min-height: 220px;
+  min-height: 240px;
   padding: 10px;
   background: var(--weby-surface, #ffffff);
   border: 1px solid var(--weby-border, #e1e9f2);
   border-radius: 10px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   overflow: hidden;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 
   &:hover {
     border-color: var(--weby-primary, #2459a6);
     box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
   }
+
+  &.is-dragging {
+    opacity: 0.45;
+  }
+
+  &.is-drag-target {
+    border: 2px dashed var(--weby-primary, #2459a6);
+    box-shadow: 0 0 0 3px rgba(36, 89, 166, 0.15);
+  }
 }
 
 .album-photo {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .album-photo-drag-handle {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 5;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: grab;
+    opacity: 0.75;
+    transition: opacity 140ms ease;
+
+    &:hover { opacity: 1; }
+    &:active { cursor: grabbing; }
+  }
 
   img.preview {
     display: block;
@@ -1351,6 +1682,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 
   .caption {
     padding-top: 8px;
+    flex: 1 1 auto;
   }
 
   .file-name {
@@ -1360,6 +1692,63 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .status {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+  }
+
+  .save-btn {
+    margin-bottom: 6px;
+  }
+
+  .album-photo-footer {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--weby-border, #e1e9f2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .album-photo-footer-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .album-photo-footer-right {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .album-photo-delete {
+    float: none !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    font-size: 12px !important;
+    padding: 4px 8px !important;
+    line-height: 1.2 !important;
+  }
+
+  .deletion-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(220, 38, 38, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    border-radius: 6px;
+    z-index: 10;
+    pointer-events: none;
   }
 }
 

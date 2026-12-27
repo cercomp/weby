@@ -2,51 +2,44 @@
   <h2>Governança de Mídia e Armazenamento</h2>
 </div>
 
-<div class="row" style="margin-bottom: 18px;">
-  <div class="col-md-3">
-    <div class="well well-sm text-center">
-      <div class="text-muted">Uso Total (<%= @filtered_count %> site(s))</div>
-      <strong style="font-size: 20px;"><%= @total_mb %> MB</strong>
-    </div>
+<div class="admin-users-summary" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+  <div class="summary-card">
+    <span class="summary-label">Uso Total (<%= @filtered_count %> site(s))</span>
+    <span class="summary-value"><%= @total_mb %> MB</span>
   </div>
-  <div class="col-md-3">
-    <div class="well well-sm text-center">
-      <div class="text-muted">Lixeira &gt; <%= @retention_days %>d</div>
-      <strong style="font-size: 20px;"><%= @trashed_expired_count %></strong>
-    </div>
+  <div class="summary-card summary-card-inactive">
+    <span class="summary-label">Lixeira &gt; <%= @retention_days %>d</span>
+    <span class="summary-value"><%= @trashed_expired_count %></span>
   </div>
-  <div class="col-md-3">
-    <div class="well well-sm text-center">
-      <div class="text-muted">libvips (WebP)</div>
-      <strong class="<%= @vips_available ? 'text-success' : 'text-warning' %>"><%= @vips_available ? 'Ativo' : 'Fallback ImageMagick' %></strong>
-    </div>
+  <div class="summary-card <%= @vips_available ? 'summary-card-admin' : 'summary-card-inactive' %>">
+    <span class="summary-label">libvips (WebP)</span>
+    <span class="summary-value" style="font-size: 16px;"><%= @vips_available ? 'Ativo' : 'Fallback ImageMagick' %></span>
   </div>
-  <div class="col-md-3">
-    <div class="well well-sm text-center">
-      <div class="text-muted">Antivírus (ClamAV)</div>
-      <strong class="<%= @clamav_available ? 'text-success' : 'text-muted' %>"><%= @clamav_available ? 'Ativo' : 'Não instalado' %></strong>
-    </div>
+  <div class="summary-card <%= @clamav_available ? 'summary-card-admin' : '' %>">
+    <span class="summary-label">Antivírus (ClamAV)</span>
+    <span class="summary-value" style="font-size: 16px;"><%= @clamav_available ? 'Ativo' : 'Não instalado' %></span>
   </div>
 </div>
 
-<div class="row" style="margin-bottom: 14px;">
-  <div class="col-md-6">
-    <%= form_tag admin_media_governance_index_path, method: :get, class: 'form-inline' do %>
+<div class="row" style="margin-bottom: 14px; align-items: center;">
+  <div class="col-md-5 col-sm-12">
+    <%= form_tag admin_media_governance_index_path, method: :get, class: 'search', style: 'margin-bottom: 8px;' do %>
       <%= hidden_field_tag :sort, @sort %>
       <%= hidden_field_tag :direction, @direction %>
-      <div class="input-group" style="width: 100%;">
-        <%= text_field_tag :search, params[:search], placeholder: 'Filtrar por nome ou título do site...', class: 'form-control input-sm' %>
+      <%= hidden_field_tag :per_page, @per_page %>
+      <div class="input-group weby-search-group">
+        <%= text_field_tag :search, params[:search], placeholder: 'Filtrar por nome ou título do site...', class: 'form-control' %>
         <span class="input-group-btn">
-          <button type="submit" class="btn btn-primary btn-sm" title="Buscar"><%= fa_icon('search') %></button>
+          <button type="submit" class="btn btn-primary btn-search" title="Buscar" aria-label="Buscar"><%= fa_icon('search') %></button>
           <% if params[:search].present? %>
-            <%= link_to fa_icon('times'), admin_media_governance_index_path(sort: @sort, direction: @direction, per_page: @per_page), class: 'btn btn-default btn-sm', title: 'Limpar filtro' %>
+            <%= link_to fa_icon('times'), admin_media_governance_index_path(sort: @sort, direction: @direction, per_page: @per_page), class: 'btn btn-default', title: 'Limpar filtro', 'aria-label': 'Limpar filtro' %>
           <% end %>
         </span>
       </div>
     <% end %>
   </div>
-  <div class="col-md-6 text-right">
-    <%= link_to 'Simular limpeza da lixeira (dry-run)',
+  <div class="col-md-7 col-sm-12 text-right btn-group-responsive">
+    <%= link_to 'Simular limpeza (dry-run)',
                 purge_expired_trash_admin_media_governance_index_path(dry_run: true),
                 method: :post, class: 'btn btn-default btn-sm' %>
     <%= link_to "Limpar (> #{@retention_days}d)",
@@ -75,62 +68,98 @@
       )
     end
   end
+
+  pagination_block = lambda do
+    if @total_pages > 1
+      content_tag(:ul, class: 'pagination pagination-sm') do
+        prev_li = content_tag(:li, class: ('disabled' if @page <= 1)) do
+          link_to('«', admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: [@page - 1, 1].max), 'aria-label': 'Anterior')
+        end
+        page_lis = ([1, @page - 2].max..[@total_pages, @page + 2].min).map do |p|
+          content_tag(:li, class: ('active' if p == @page)) do
+            link_to(p, admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: p))
+          end
+        end
+        next_li = content_tag(:li, class: ('disabled' if @page >= @total_pages)) do
+          link_to('»', admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: [@page + 1, @total_pages].min), 'aria-label': 'Próxima')
+        end
+        safe_join([prev_li] + page_lis + [next_li])
+      end
+    end
+  end
 %>
 
-<table class="table table-striped table-condensed">
-  <thead>
-    <tr>
-      <%= sort_link.call('Site', 'site', '') %>
-      <%= sort_link.call('Repositório (arq.)', 'repositories_count', 'text-right') %>
-      <%= sort_link.call('Álbuns (fotos)', 'album_photos_count', 'text-right') %>
-      <%= sort_link.call('Total (MB)', 'total_bytes', 'text-right') %>
-    </tr>
-  </thead>
-  <tbody>
-    <% if @site_usages.empty? %>
-      <tr>
-        <td colspan="4" class="text-center text-muted" style="padding: 16px;">Nenhum site encontrado para o filtro informado.</td>
-      </tr>
-    <% else %>
-      <% @site_usages.each do |usage| %>
-        <tr>
-          <td><strong><%= usage[:site_title].presence || usage[:site_name] %></strong> <span class="text-muted">(<%= usage[:site_name] %>)</span></td>
-          <td class="text-right"><%= usage[:repositories][:count] %></td>
-          <td class="text-right"><%= usage[:album_photos][:count] %></td>
-          <td class="text-right"><%= usage[:total_mb] %> MB</td>
-        </tr>
-      <% end %>
-    <% end %>
-  </tbody>
-</table>
-
-<div class="row" style="margin-top: 10px;">
-  <div class="col-md-6">
+<% if @site_usages.empty? %>
+  <div class="alert alert-warning">
+    Nenhum site encontrado para o filtro informado.
+  </div>
+<% else %>
+  <div class="pull-left">
     <span class="text-muted">Página <%= @page %> de <%= @total_pages %> (<%= @filtered_count %> site(s))</span>
-    &nbsp;|&nbsp;
-    <%= form_tag admin_media_governance_index_path, method: :get, style: 'display: inline-block;' do %>
+  </div>
+  <div class="pull-right">
+    <%= pagination_block.call %>
+  </div>
+  <div class="clearfix"></div>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <%= sort_link.call('Site', 'site', '') %>
+          <%= sort_link.call('Repositório (arq.)', 'repositories_count', 'text-right') %>
+          <%= sort_link.call('Álbuns (fotos)', 'album_photos_count', 'text-right') %>
+          <%= sort_link.call('Total (MB)', 'total_bytes', 'text-right') %>
+          <th class="actions text-right"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @site_usages.each do |usage| %>
+          <% site_link = site_url(subdomain: usage[:site_name]) %>
+          <% repo_url = site_admin_repositories_url(subdomain: usage[:site_name]) %>
+          <% albums_url = site_admin_albums_url(subdomain: usage[:site_name]) %>
+          <tr>
+            <td>
+              <%= link_to site_link, target: :_blank, rel: 'noopener', title: "Abrir site #{usage[:site_title].presence || usage[:site_name]}" do %>
+                <strong><%= usage[:site_title].presence || usage[:site_name] %></strong>
+              <% end %>
+              <span class="text-muted">(<%= usage[:site_name] %>)</span>
+            </td>
+            <td class="text-right">
+              <%= link_to repo_url, target: :_blank, rel: 'noopener', title: 'Abrir repositório de arquivos' do %>
+                <%= fa_icon('folder-open-o') %> <%= usage[:repositories][:count] %>
+              <% end %>
+            </td>
+            <td class="text-right">
+              <% if usage[:album_photos][:count] > 0 %>
+                <%= link_to albums_url, target: :_blank, rel: 'noopener', title: 'Abrir galeria de álbuns' do %>
+                  <%= fa_icon('picture-o') %> <%= usage[:album_photos][:count] %>
+                <% end %>
+              <% else %>
+                <span class="text-muted">0</span>
+              <% end %>
+            </td>
+            <td class="text-right"><%= usage[:total_mb] %> MB</td>
+            <td class="actions text-right">
+              <%= link_to fa_icon('folder-open-o'), repo_url, target: :_blank, rel: 'noopener', class: 'btn btn-default btn-xs', title: 'Abrir repositório de arquivos do site' %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pull-left">
+    <%= form_tag admin_media_governance_index_path, method: :get, style: 'display: inline-flex; align-items: center; gap: 8px; margin-top: 8px;' do %>
       <%= hidden_field_tag :search, params[:search] %>
       <%= hidden_field_tag :sort, @sort %>
       <%= hidden_field_tag :direction, @direction %>
-      <%= label_tag :per_page, 'Por página:', class: 'text-muted', style: 'font-weight: normal;' %>
+      <%= label_tag :per_page, 'Por página:', class: 'text-muted', style: 'font-weight: normal; margin: 0;' %>
       <%= select_tag :per_page, options_for_select([15, 25, 50, 100], @per_page), onchange: 'this.form.submit()', class: 'form-control input-sm', style: 'display: inline-block; width: auto;' %>
     <% end %>
   </div>
-  <div class="col-md-6 text-right">
-    <% if @total_pages > 1 %>
-      <ul class="pagination pagination-sm" style="margin: 0;">
-        <li class="<%= 'disabled' if @page <= 1 %>">
-          <%= link_to '« Anterior', admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: [@page - 1, 1].max) %>
-        </li>
-        <% ([1, @page - 2].max..[@total_pages, @page + 2].min).each do |p| %>
-          <li class="<%= 'active' if p == @page %>">
-            <%= link_to p, admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: p) %>
-          </li>
-        <% end %>
-        <li class="<%= 'disabled' if @page >= @total_pages %>">
-          <%= link_to 'Próxima »', admin_media_governance_index_path(search: params[:search], sort: @sort, direction: @direction, per_page: @per_page, page: [@page + 1, @total_pages].min) %>
-        </li>
-      </ul>
-    <% end %>
+  <div class="pull-right">
+    <%= pagination_block.call %>
   </div>
-</div>
+  <div class="clearfix"></div>
+<% end %>

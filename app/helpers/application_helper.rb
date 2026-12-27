@@ -354,14 +354,14 @@ module ApplicationHelper
 
     if page_links && pagy.page > 1
       items << content_tag(:li, class: 'first') do
-        link_to(raw(t('views.pagination.first')), pagination_page_url(1, param_name, options[:params]), **link_opts)
+        link_to(raw(t('views.pagination.first')), pagination_page_url(1, param_name, options[:params], options[:comp_url]), **link_opts)
       end
     end
 
     if pagy.prev || !page_links
       items << if pagy.prev
                  content_tag(:li, class: 'prev') do
-                   link_to(raw(t('views.pagination.previous')), pagination_page_url(pagy.prev, param_name, options[:params]), **link_opts.merge(rel: 'prev'))
+                   link_to(raw(t('views.pagination.previous')), pagination_page_url(pagy.prev, param_name, options[:params], options[:comp_url]), **link_opts.merge(rel: 'prev'))
                  end
                else
                  content_tag(:li, class: 'prev disabled') do
@@ -375,7 +375,7 @@ module ApplicationHelper
         case item
         when Integer
           items << content_tag(:li, class: 'page') do
-            link_to(item.to_s, pagination_page_url(item, param_name, options[:params]), **link_opts)
+            link_to(item.to_s, pagination_page_url(item, param_name, options[:params], options[:comp_url]), **link_opts)
           end
         when String
           items << content_tag(:li, class: 'page active') do
@@ -390,7 +390,7 @@ module ApplicationHelper
     else
       select_classes = "input-mini#{" input-#{size}" if size} form-control"
       option_tags = (1..pagy.pages).map do |page_num|
-        attrs = { 'data-url' => pagination_page_url(page_num, param_name, options[:params]) }
+        attrs = { 'data-url' => pagination_page_url(page_num, param_name, options[:params], options[:comp_url]) }
         attrs[:selected] = 'selected' if page_num == pagy.page
         content_tag(:option, page_num.to_s, attrs)
       end
@@ -402,7 +402,7 @@ module ApplicationHelper
     if pagy.next || !page_links
       items << if pagy.next
                  content_tag(:li, class: 'next') do
-                   link_to(raw(t('views.pagination.next')), pagination_page_url(pagy.next, param_name, options[:params]), **link_opts.merge(rel: 'next'))
+                   link_to(raw(t('views.pagination.next')), pagination_page_url(pagy.next, param_name, options[:params], options[:comp_url]), **link_opts.merge(rel: 'next'))
                  end
                else
                  content_tag(:li, class: 'next disabled') do
@@ -413,7 +413,7 @@ module ApplicationHelper
 
     if page_links && pagy.page < pagy.pages
       items << content_tag(:li, class: 'last') do
-        link_to(raw(t('views.pagination.last')), pagination_page_url(pagy.pages, param_name, options[:params]), **link_opts)
+        link_to(raw(t('views.pagination.last')), pagination_page_url(pagy.pages, param_name, options[:params], options[:comp_url]), **link_opts)
       end
     end
 
@@ -422,7 +422,7 @@ module ApplicationHelper
     end
   end
 
-  def pagination_page_url(page_num, param_name = :page, extra_params = nil)
+  def pagination_page_url(page_num, param_name = :page, extra_params = nil, comp_url = nil)
     base_params = if respond_to?(:request) && request.respond_to?(:query_parameters)
                     request.query_parameters.stringify_keys
                   else
@@ -430,6 +430,15 @@ module ApplicationHelper
                   end
     base_params.merge!(extra_params.to_h.stringify_keys) if extra_params.respond_to?(:to_h)
     base_params[param_name.to_s] = page_num
+
+    if comp_url.present?
+      comp_path, comp_query = comp_url.to_s.split('?', 2)
+      comp_params = comp_query.present? ? Rack::Utils.parse_nested_query(comp_query) : {}
+      comp_params.merge!(base_params.except('id', 'controller', 'action'))
+      query = comp_params.to_query
+      return query.empty? ? comp_path : "#{comp_path}?#{query}"
+    end
+
     merged = params.to_unsafe_h.stringify_keys.merge(base_params)
     url_for(merged.merge('only_path' => true))
   rescue StandardError

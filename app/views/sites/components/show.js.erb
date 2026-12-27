@@ -1,4 +1,4 @@
-var comp_content = $("<%= escape_javascript(render_component(@component, 'show.html')) %>");
+var comp_content = $("<%= escape_javascript(render_component(@component, 'show')) %>");
 comp_content.each(function(){
   if($(this).hasClass('<%= @component.name%>_component')){
     $('.<%= @component.name%>_component#component_<%=@component.id%>').replaceWith($(this));

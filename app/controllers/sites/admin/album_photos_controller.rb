@@ -1,6 +1,6 @@
 class Sites::Admin::AlbumPhotosController < ApplicationController
   before_action :require_user
-  before_action :check_authorization
+  before_action :check_authorization, except: [:sort]
   before_action :find_album
   before_action :find_album_photo, only: [:update, :destroy]
 
@@ -106,6 +106,30 @@ class Sites::Admin::AlbumPhotosController < ApplicationController
       render json: { errors: @album_photo.errors.full_messages }, status: 412,
             content_type: check_accept_json
     end
+  end
+
+  def sort
+    unless test_permission(self, 'edit') || test_permission(self, 'update')
+      render json: { errors: [t('access_denied.access_denied')] }, status: :forbidden
+      return
+    end
+
+    photo_ids = Array(params[:photo_ids]).map(&:to_i).uniq
+    if photo_ids.empty?
+      render json: { ok: false, errors: ['Nenhuma foto informada para ordenação.'] }, status: :unprocessable_entity
+      return
+    end
+
+    existing_ids = @album.album_photos.where(id: photo_ids).pluck(:id)
+    ordered_ids = photo_ids & existing_ids
+
+    ActiveRecord::Base.transaction do
+      ordered_ids.each_with_index do |photo_id, index|
+        @album.album_photos.where(id: photo_id).update_all(position: index + 1)
+      end
+    end
+
+    render json: { ok: true, count: ordered_ids.size }
   end
 
   # def recover

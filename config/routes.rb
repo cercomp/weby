@@ -155,7 +155,11 @@ Rails.application.routes.draw do
     namespace :admin, module: 'sites/admin', as: :site_admin do
       get 'gallery', to: 'albums#index'
       resources :albums do
-        resources :album_photos, only: [:create, :update, :destroy]
+        resources :album_photos, only: [:create, :update, :destroy] do
+          collection do
+            post :sort
+          end
+        end
         member do
           put :toggle
         end

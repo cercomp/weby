@@ -276,6 +276,36 @@
     });
   }
 
+  function initHeaderVisibilityObserver() {
+    var header = document.getElementById("header");
+    if (!header) return;
+    var root = document.documentElement;
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(
+        function (entries) {
+          var isVisible = entries[0] && entries[0].isIntersecting;
+          if (isVisible) {
+            root.removeAttribute("data-weby-header-hidden");
+          } else {
+            root.setAttribute("data-weby-header-hidden", "true");
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(header);
+    } else {
+      window.addEventListener("scroll", function () {
+        var rect = header.getBoundingClientRect();
+        if (rect.bottom <= 0) {
+          root.setAttribute("data-weby-header-hidden", "true");
+        } else {
+          root.removeAttribute("data-weby-header-hidden");
+        }
+      }, { passive: true });
+    }
+  }
+
   function init() {
     var trigger = document.getElementById("weby-appearance-trigger");
     var panel = document.getElementById("weby-appearance-panel");
@@ -286,6 +316,7 @@
     var state = loadState();
     applyState(state);
     initSidebarResizer(state);
+    initHeaderVisibilityObserver();
 
     function setOpen(open) {
       panel.hidden = !open;

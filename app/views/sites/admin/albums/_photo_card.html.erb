@@ -1,59 +1,42 @@
 
-    <div class="album-photo">
-    <% if photo.is_cover? %>
-      <%= content_tag(:span, t('.cover'), class: 'label label-success cover-label is-cover') %>
-    <% else %>
+<div class="album-photo"
+     data-photo-id="<%= photo.id %>"
+     data-photo-name="<%= photo.image_file_name.to_s.downcase %>"
+     data-photo-size="<%= photo.image_file_size.to_i %>"
+     data-photo-created="<%= photo.created_at.to_i %>"
+     data-photo-original-order="<%= photo.id %>">
+  <span class="album-photo-drag-handle" title="Arraste para reordenar" aria-label="Arraste para reordenar">
+    <%= fa_icon('arrows') %>
+  </span>
+  <%= image_tag photo.image.url(:t), class: 'preview', draggable: false %>
+  <%= simple_form_for [:site_admin, @album, photo], remote: true do |f| %>
+    <div class="caption">
+      <h5 class="file-name" title="<%= photo.image_file_name %>"><%= photo.image_file_name %></h5>
       <% if check_permission(Sites::Admin::AlbumPhotosController, [:edit]) %>
-        <%= link_to content_tag(:span, t('.make_cover')), '#', class: 'label label-success cover-label make-cover' %>
+        <%= f.input :description, as: :text, required: false, label: false, placeholder: t('activerecord.attributes.album_photo.description') %>
+        <div class="status"><%= status ||= '' %></div>
       <% end %>
-    <% end %>
-    <% if check_permission(Sites::Admin::AlbumPhotosController, [:destroy]) %>
-      <%= link_to icon(:trash), '#', title: t("destroy"), class: 'close' %>
-    <% end %>
-    <%= image_tag photo.image.url(:t), class: 'preview' %>
-    <%= simple_form_for [:site_admin, @album, photo], remote: true do |f| %>
-      <div class="caption">
-        <h5 class="file-name"><%= photo.image_file_name %></h5>
-        <% if check_permission(Sites::Admin::AlbumPhotosController, [:edit]) %>
-          <%= f.input :description, as: :text, required: false, label: false, placeholder: t('activerecord.attributes.album_photo.description') %>
-          <div class="status"><%= status ||= '' %></div>
-        <% end %>
+    </div>
+    <% if check_permission(Sites::Admin::AlbumPhotosController, [:edit]) %>
+      <div class="save-btn hide">
+        <%= f.button :submit, class: 'btn btn-primary btn-xs', value: t('save'), disable_with: t("please_wait") %>
       </div>
-      <% if check_permission(Sites::Admin::AlbumPhotosController, [:edit]) %>
-        <div class="save-btn hide">
-          <%= f.button :submit, class: '', value: t('save'), disable_with: t("please_wait") %>
-        </div>
-      <% end %>
     <% end %>
-
-    <style>
-      .status {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .label {
-        white-space: unset;
-      }
-
-      .album-photo {
-        position: relative;
-      }
-
-      .deletion-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(255, 0, 0, 0.3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: bold;
-        z-index: 10;
-        pointer-events: none;
-      }
-    </style>
+  <% end %>
+  <div class="album-photo-footer">
+    <div class="album-photo-footer-left">
+      <% if photo.is_cover? %>
+        <span class="label label-success cover-label is-cover"><%= fa_icon('star') %> <%= t('.cover') %></span>
+      <% elsif check_permission(Sites::Admin::AlbumPhotosController, [:edit]) %>
+        <%= link_to '#', class: 'btn btn-default btn-xs cover-label make-cover', title: t('.make_cover') do %>
+          <%= fa_icon('star-o') %> <%= t('.make_cover') %>
+        <% end %>
+      <% end %>
+    </div>
+    <div class="album-photo-footer-right">
+      <% if check_permission(Sites::Admin::AlbumPhotosController, [:destroy]) %>
+        <%= link_to fa_icon('trash'), '#', title: t("destroy"), 'aria-label': t("destroy"), class: 'btn btn-danger btn-xs close album-photo-delete' %>
+      <% end %>
+    </div>
   </div>
+</div>
