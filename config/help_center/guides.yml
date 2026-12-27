@@ -544,7 +544,110 @@ guides:
       - 'Em Menu lateral, escolha Expandido, Ícones ou Oculto — você também pode arrastar a borda direita do menu para ajustar a largura.'
       - Clique em Restaurar dentro do painel Aparência sempre que quiser voltar ao padrão original.
 
+  - id: urls-curtas
+    title: Como criar e gerenciar links curtos (/r/)
+    role: gestor
+    role_label: Gestor / Editor
+    ext: URLs Curtas
+    time: 2 min
+    views: 240
+    image: help/help-page-form.svg
+    summary: Encurte endereços longos de páginas, notícias, eventos ou álbuns no formato /r/codigo para facilitar divulgação em redes sociais, cartazes e QR Codes.
+    keywords: url curta link encurtador /r/ codigo compartilhar validade cliques qrcode
+    mock_url: Painel do Site · URLs Curtas (/admin/short_urls)
+    mock_text: "Use códigos curtos e fáceis de lembrar (ex.: inscricoes-2026) para links de campanhas."
+    tip: "Ao desativar um link curto ou definir uma data de expiração, ele para de redirecionar automaticamente sem precisar apagar o histórico de cliques."
+    steps:
+      - "No painel do seu site, acesse URLs Curtas (/admin/short_urls) e clique em Nova URL curta."
+      - "Informe a URL de destino (pode ser um caminho interno como /e/meu-evento, /p/..., /n/..., /a/... ou um endereço externo)."
+      - "Se desejar, defina um código personalizado (ex.: inscricoes-2026). Caso deixe em branco, o sistema gera um código curto automaticamente."
+      - "Preencha um título opcional para facilitar a busca e defina uma data de expiração se o link for temporário."
+      - "Salve, copie o endereço /r/codigo e acompanhe os acessos pela listagem."
+
+  - id: painel-global-admin
+    title: Como acompanhar indicadores e saúde no Painel Global (/admin)
+    role: admin
+    role_label: Administrador Global
+    ext: Painel Global
+    time: 2 min
+    views: 185
+    image: help/help-menu-layout.svg
+    summary: Use o Painel Global do Weby para visualizar totais da rede, saúde dos serviços, sites que mais usam espaço, erros recentes e atividade geral.
+    keywords: painel global dashboard kpi saude postgres redis libvips clamav erros armazenamento
+    mock_url: Painel Global · /admin
+    mock_text: "Clique nos cartões de resumo para ir direto à tela de gestão correspondente."
+    tip: "O cartão Erros (24h) muda para destaque vermelho automaticamente quando há novas falhas registradas no último dia."
+    steps:
+      - "Acesse /admin no domínio principal do Weby com uma conta de administrador global."
+      - "Confira os 6 cartões de resumo: Sites, Usuários, Páginas, Notícias, Armazenamento e Erros (24h)."
+      - "Verifique a faixa de saúde para confirmar se PostgreSQL, Redis, libvips (WebP) e ClamAV estão ativos."
+      - "Em Top sites por armazenamento, clique no nome do site para abrir o portal ou no ícone de pasta para ir direto ao repositório de arquivos."
+      - "Use os blocos Últimos logs de erro, Atividade recente e Sites recentes para priorizar ações do dia."
+
+  - id: governanca-de-midia
+    title: Como monitorar espaço em disco e lixeira na Governança de Mídia
+    role: admin
+    role_label: Administrador Global
+    ext: Governança
+    time: 3 min
+    views: 160
+    image: help/help-history-trash.svg
+    summary: Veja quanto cada site ocupa no armazenamento, simule a limpeza da lixeira expirada, execute o backfill Shrine e abra rapidamente o repositório ou álbuns de cada site.
+    keywords: governanca midia armazenamento disco cota lixeira expirada dry-run backfill shrine repositorio albuns
+    mock_url: Painel Global · Governança de Mídia (/admin/media_governance)
+    mock_text: "Sempre rode 'Simular limpeza (dry-run)' antes de remover arquivos definitivamente da lixeira."
+    tip: "Na tabela, clique no nome do site para abrir o portal, na contagem de Repositório para abrir os arquivos e na contagem de Álbuns (quando maior que 0) para abrir a galeria."
+    steps:
+      - "No menu lateral global, em Operação & Saúde, clique em Governança de Mídia (/admin/media_governance)."
+      - "Confira nos cartões superiores o Uso Total, a Lixeira expirada (> 30d), o status do libvips (WebP) e do ClamAV."
+      - "Use a busca para filtrar por nome ou título do site e clique nos títulos das colunas para ordenar."
+      - "Use Simular limpeza (dry-run) para conferir quantos arquivos seriam removidos antes de clicar em Limpar (> 30d)."
+      - "Utilize Backfill Shrine quando precisar preencher metadados de arquivos antigos em segundo plano."
+
+  - id: notificacoes-globais
+    title: Como enviar notificações para gestores e grupos de sites
+    role: admin
+    role_label: Administrador Global
+    ext: Notificações
+    time: 2 min
+    views: 120
+    image: help/help-roles-form.svg
+    summary: Envie comunicados, avisos de manutenção e novidades diretamente para o sino de notificações dos usuários de toda a rede ou de grupos específicos de sites.
+    keywords: notificacao aviso comunicado manutencao grupo site global admin sino
+    mock_url: Painel Global · Notificações (/admin/notifications)
+    mock_text: "Deixe 'Grupos de site' em branco para enviar o aviso a todos os usuários."
+    tip: "Use títulos objetivos (ex.: 'Manutenção programada neste sábado') para que o leitor entenda o aviso logo no ícone de sino."
+    steps:
+      - "No menu lateral global, em Sistema, clique em Notificações (/admin/notifications) e depois em Nova notificação."
+      - "Preencha um Título claro e direto resumindo o comunicado."
+      - "Em Grupos de site, selecione um ou mais agrupamentos para segmentar o envio — ou deixe vazio para enviar a todos."
+      - "Escreva o conteúdo completo no campo Mensagem usando formatação simples (listas, negrito e links)."
+      - "Clique em Salvar para disparar o aviso aos destinatários."
+
+  - id: configuracoes-globais
+    title: Como ajustar os parâmetros globais do Weby (/admin/settings)
+    role: admin
+    role_label: Administrador Global
+    ext: Configurações
+    time: 3 min
+    views: 145
+    image: help/help-site-settings.svg
+    summary: Gerencie parâmetros gerais da plataforma organizados em abas (nome, valor e descrição), com impacto imediato em toda a rede de sites.
+    keywords: configuracao parametro global setting weby help_site limite upload manutencao admin
+    mock_url: Painel Global · Configurações (/admin/settings)
+    mock_text: "Revise a coluna Descrição antes de alterar qualquer parâmetro global."
+    tip: "Mudanças em /admin/settings afetam todos os sites da instância. Quando deixar o campo help_site em branco, o Weby usa automaticamente a Central de Ajuda integrada (/help)."
+    steps:
+      - "No menu lateral global, em Sistema, abra Configurações (/admin/settings)."
+      - "Navegue pelas abas de grupo para localizar o parâmetro desejado."
+      - "Leia a coluna Descrição para entender o impacto antes de editar o campo Valor."
+      - "Faça o ajuste necessário e clique em Salvar no rodapé da tela."
+      - "Valide o comportamento esperado em um site de teste ou no próprio painel administrativo."
+
 changelog:
+  - date: "2026-12"
+    title: Ajuda em tela ampliada e compatível com modo escuro
+    desc: O painel lateral de ajuda (Alt+H) agora possui contraste completo no modo escuro e novos conteúdos para Painel Global, Painel de Controle do Site, Histórico Global (/admin/activity_records), URLs Curtas (/admin/short_urls) e Governança de Mídia (/admin/media_governance).
   - date: "2026-12"
     title: Novo Painel Global do Weby (/admin)
     desc: A tela inicial do admin global agora reúne indicadores de sites, usuários, conteúdo, armazenamento, erros nas últimas 24h, saúde dos serviços (PostgreSQL, Redis, libvips e ClamAV), top 5 sites por uso de disco, últimos logs de erro e atividade recente.
@@ -584,6 +687,38 @@ form_contexts:
     fields:
       - name: Barra superior
         help: Alterna rapidamente entre o site público, o painel /admin e a Central de Ajuda completa.
+
+  sites#admin:
+    title: Painel de Controle do Site
+    guide: aparencia-painel-admin
+    quick_tip: "Este é o resumo do seu site: acompanhe notícias, eventos no calendário, arquivos recentes, mensagens, banners e histórico em um só lugar."
+    fields:
+      - name: Últimas Notícias e Banners
+        help: "Atalhos rápidos para publicar novos destaques e acompanhar o que está no ar."
+      - name: Calendário de Eventos
+        help: "Visualiza os próximos eventos do site e permite criar novos eventos diretamente pelo botão no topo do card."
+      - name: Repositório e Mensagens
+        help: "Exibe os arquivos enviados recentemente e os contatos recebidos pelo Fale Conosco."
+      - name: Visualizações e Histórico
+        help: "Mostra o total de acessos (com botão para atualizar) e as últimas alterações feitas pela equipe."
+      - name: Aparência do painel
+        help: "No topo direito, alterne entre modo Claro/Escuro/Auto, escolha um dos 4 temas, ajuste a largura da tela ou pressione Alt+B para recolher o menu lateral."
+
+  application:
+    title: Painel Global do Weby
+    guide: aparencia-painel-admin
+    quick_tip: "Visão consolidada de toda a rede de sites do Weby, com indicadores em tempo real, saúde dos serviços e atalhos administrativos."
+    fields:
+      - name: Cartões de resumo (KPIs)
+        help: "Exibem totais de sites, usuários, páginas, notícias, armazenamento e erros nas últimas 24h. Clique nos cartões para abrir a listagem detalhada."
+      - name: Saúde da plataforma
+        help: "Mostra o status ao vivo de PostgreSQL, Redis, libvips (WebP) e ClamAV, além das versões de Rails e Ruby."
+      - name: Top sites por armazenamento
+        help: "Lista os 5 sites que mais consomem espaço, com links diretos para o portal e para o repositório de arquivos."
+      - name: Últimos logs de erro e Atividade
+        help: "Permite identificar falhas recentes (500) e acompanhar alterações feitas em toda a rede."
+      - name: Aparência e menu lateral
+        help: "Use o botão Aparência para trocar tema e modo escuro, ajuste a largura ou arraste a borda direita do menu lateral (atalho Alt+B)."
 
   sites/admin/pages:
     title: Formulário de Páginas
@@ -778,6 +913,72 @@ form_contexts:
         help: Combine os filtros para encontrar rapidamente uma edição ou exclusão.
       - name: Data inicial e final
         help: Restringe a busca ao período desejado.
+
+  sites/admin/short_urls:
+    title: URLs Curtas (/r/)
+    guide: urls-curtas
+    quick_tip: "Crie endereços curtos fáceis de divulgar em redes sociais, e-mails e materiais impressos no formato /r/codigo."
+    fields:
+      - name: URL de destino
+        help: "Endereço para onde o link curto vai redirecionar (ex.: /e/meu-evento, /p/..., /n/..., /a/... ou https://...)."
+      - name: Código
+        help: "Apelido curto e único (ex.: inscricoes-2026). Se ficar em branco, um código é gerado automaticamente."
+      - name: Título
+        help: "Nome interno opcional para identificar rapidamente a campanha na busca."
+      - name: Expira em
+        help: "Data e hora opcionais para o link deixar de funcionar automaticamente."
+      - name: Ativo
+        help: "Permite pausar ou reativar o redirecionamento sem perder o registro."
+
+  admin/activity_records:
+    title: Histórico de Atividades (Global)
+    guide: historico-e-lixeira
+    quick_tip: Acompanhe alterações e exclusões em toda a rede de sites do Weby para auditoria e suporte rápido às equipes.
+    fields:
+      - name: Buscar / Site / Usuário
+        help: Filtre por texto, site específico ou pessoa para localizar rapidamente uma ação na rede.
+      - name: Módulo / Ação
+        help: "Combine módulo e ação (ex.: criação, edição ou exclusão) para restringir o tipo de registro."
+      - name: Data inicial e final
+        help: Delimita o período desejado da consulta.
+
+  admin/media_governance:
+    title: Governança de Mídia e Armazenamento
+    guide: governanca-de-midia
+    quick_tip: "Acompanhe o uso de armazenamento de toda a rede e simule limpezas da lixeira com dry-run antes de excluir arquivos definitivamente."
+    fields:
+      - name: Cartões superiores
+        help: "Mostram o uso total filtrado, quantidade de arquivos na lixeira há mais de 30 dias e status de libvips e ClamAV."
+      - name: Busca e ordenação
+        help: "Filtre por nome ou título do site e ordene por Site, Repositório, Álbuns ou Total (MB)."
+      - name: Links na tabela
+        help: "Site abre o portal público; Repositório abre os arquivos do site; Álbuns (quando > 0) abre a galeria de fotos."
+      - name: Simular limpeza / Limpar / Backfill Shrine
+        help: "Rode dry-run antes de limpar a lixeira expirada. Backfill Shrine atualiza metadados legados em segundo plano."
+
+  admin/notifications:
+    title: Notificações Globais
+    guide: notificacoes-globais
+    quick_tip: "Envie comunicados direto para o sino de notificações de todos os usuários ou segmente por grupos de sites."
+    fields:
+      - name: Título
+        help: "Resumo curto que aparece em destaque na lista de notificações."
+      - name: Grupos de site
+        help: "Selecione um ou mais grupos para direcionar o aviso. Deixe vazio para enviar para toda a rede."
+      - name: Mensagem
+        help: "Corpo do comunicado com suporte a formatação simples e links."
+
+  admin/settings:
+    title: Configurações Globais do Weby
+    guide: configuracoes-globais
+    quick_tip: "Atenção: os parâmetros alterados aqui valem para todos os sites da instância. Consulte sempre a coluna Descrição antes de salvar."
+    fields:
+      - name: Abas de grupo
+        help: "Organizam os parâmetros do sistema por categoria para facilitar a consulta."
+      - name: Nome / Valor
+        help: "Chave técnica do parâmetro e o valor ativo usado pela aplicação."
+      - name: Descrição
+        help: "Explica a finalidade de cada parâmetro e o efeito esperado."
 
   sites/admin/statistics:
     title: Estatísticas do Site

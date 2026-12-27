@@ -8,14 +8,16 @@
 </head>
 <body>
   <header class="topbar">
-    <%= link_to main_app.root_url(subdomain: nil), class: 'brand' do %>
-      <div class="brand-mark">W</div>
-      <span>Ajuda do Weby</span>
-      <span class="brand-pill">UFG</span>
-    <% end %>
-    <div class="top-actions">
-      <%= link_to 'Voltar aos sites', main_app.root_url(subdomain: nil), class: 'top-link' %>
-      <button type="button" class="btn" id="theme-toggle">Tema escuro</button>
+    <div class="topbar-inner">
+      <%= link_to main_app.help_center_path, class: 'brand' do %>
+        <div class="brand-mark">W</div>
+        <span>Ajuda do Weby</span>
+        <span class="brand-pill">UFG</span>
+      <% end %>
+      <div class="top-actions">
+        <%= link_to 'Voltar aos sites', main_app.root_url(subdomain: nil), class: 'top-link' %>
+        <button type="button" class="btn" id="theme-toggle">Tema escuro</button>
+      </div>
     </div>
   </header>
 

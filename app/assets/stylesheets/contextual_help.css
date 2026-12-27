@@ -267,3 +267,59 @@
     font-size: 13px;
   }
 }
+
+/* Dark mode support directly inside contextual_help.css (loads after application.css) */
+html[data-weby-effective-mode="dark"] .ch-drawer {
+  background: #111a2c;
+  color: #e2e8f0;
+  border-left: 1px solid #243249;
+}
+
+html[data-weby-effective-mode="dark"] .ch-body,
+html[data-weby-effective-mode="dark"] .ch-steps,
+html[data-weby-effective-mode="dark"] .ch-steps li,
+html[data-weby-effective-mode="dark"] .ch-steps li strong {
+  color: #e2e8f0 !important;
+}
+
+html[data-weby-effective-mode="dark"] .ch-steps li::marker {
+  color: #7dd3fc;
+}
+
+html[data-weby-effective-mode="dark"] .ch-quick-tip {
+  background: rgba(56, 189, 248, 0.14);
+  border-left-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+html[data-weby-effective-mode="dark"] .ch-section-label {
+  color: #94a3b8;
+}
+
+html[data-weby-effective-mode="dark"] .ch-field-item {
+  background: #172238;
+  border-color: #334663;
+}
+
+html[data-weby-effective-mode="dark"] .ch-field-item strong {
+  color: #f8fafc;
+}
+
+html[data-weby-effective-mode="dark"] .ch-field-item span {
+  color: #cbd5e1;
+}
+
+html[data-weby-effective-mode="dark"] .ch-preview {
+  background: #172238;
+  border-color: #334663;
+}
+
+html[data-weby-effective-mode="dark"] .ch-foot {
+  background: #131e33;
+  border-top-color: #243249;
+}
+
+html[data-weby-effective-mode="dark"] .ch-loading,
+html[data-weby-effective-mode="dark"] .ch-kbd-hint {
+  color: #94a3b8;
+}

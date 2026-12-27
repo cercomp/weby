@@ -249,7 +249,7 @@
             aria-expanded="false"
             aria-controls="ch-drawer"
             aria-label="Ajuda desta tela (atalho Alt+H)"
-            data-controller-path="<%= controller_path %>"
+            data-controller-path="<%= controller_path == 'sites' && action_name == 'admin' ? 'sites#admin' : controller_path %>"
             data-help-endpoint="<%= main_app.help_center_context_path %>">
       <span class="ch-fab-icon" aria-hidden="true">?</span>
       <span>Ajuda</span>
