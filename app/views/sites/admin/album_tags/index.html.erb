@@ -1,4 +1,4 @@
-<% title ".album_tags" %>
+<% title t('sites.admin.albums.index.album_tags', default: 'Tipos de Álbum').strip, true %>
 <% breadcrumb :album_tags %>
 <div class="pull-right">
   <% if check_permission(Sites::Admin::AlbumTagsController, 'new') %>

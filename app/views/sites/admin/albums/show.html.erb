@@ -1,4 +1,4 @@
-<% title ".albums" %>
+<% title t('sites.admin.albums.index.albums', default: 'Álbuns').strip, true %>
 <% breadcrumb :albums_show, @album %>
 <%= raw available_flags(@album) if @album.locales.many? %>
 <h1><%= @album.title %></h1>

@@ -1,4 +1,4 @@
-<% title ".activity_records" if current_site %>
+<% title t('sites.admin.activity_records.index.activity_records', default: 'Histórico').strip, true if current_site %>
 <% breadcrumb :activity_records_details if current_site %>
 
 <div class="panel panel-default">

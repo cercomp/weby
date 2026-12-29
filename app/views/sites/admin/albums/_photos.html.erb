@@ -1,4 +1,4 @@
-<% title ".albums"%>
+<% title t('sites.admin.albums.index.albums', default: 'Álbuns').strip, true %>
 <% breadcrumb :albums_photos, @album %>
 <% if check_permission(Sites::Admin::AlbumPhotosController, [:new]) %>
   <%= simple_form_for [:site_admin, @album, AlbumPhoto.new], remote: true do |f| %>
