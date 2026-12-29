@@ -5,6 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tag %>
+    <%= favicon_link_tag asset_url('favicon.svg'), type: 'image/svg+xml' %>
     <%= favicon_link_tag asset_url('favicon.ico') %>
     <title>Weby | UFG - Acesso</title>
     <%= stylesheet_link_tag 'weby_sessions' %>
@@ -23,7 +24,7 @@
       <div class="inside">
         <div class="session-brand">
           <%= link_to main_app.root_url(subdomain: nil, protocol: 'http'), title: 'Weby - UFG' do %>
-            <%= image_tag('weby-logo-60.png', class: 'session-logo-img', alt: 'Weby UFG') %>
+            <%= image_tag('weby-logo-horizontal.svg', class: 'session-logo-img', alt: 'Weby UFG') %>
           <% end %>
           <div class="session-subtitle">Universidade Federal de Goiás</div>
         </div>

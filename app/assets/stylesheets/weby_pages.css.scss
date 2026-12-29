@@ -8,6 +8,10 @@
 @import "weby/bootstrap";
 @import "bootstrap";
 
+.weby-site-icon-dark {
+  display: none;
+}
+
 body.ufg-pages-theme,
 body {
   background: #f4f6f9;
@@ -229,11 +233,11 @@ body {
         width: 52px !important;
         height: 52px !important;
         margin: 0 !important;
-        border-radius: 12px;
-        border: 1px solid #cbd5e1;
-        background-color: #ffffff;
-        object-fit: cover;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        border-radius: 10px;
+        border: 0;
+        background: transparent;
+        object-fit: contain;
+        box-shadow: none;
       }
     }
 

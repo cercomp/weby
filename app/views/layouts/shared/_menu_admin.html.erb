@@ -3,7 +3,7 @@
     <% if current_site %>
       <div class="sidebar-site-card">
         <div class="sidebar-site-info" title="<%= current_site.title %>">
-          <div class="sidebar-site-avatar"><%= site_avatar_tag %></div>
+          <div class="sidebar-site-avatar"><%= site_avatar_tag(current_site, 32, dark_variant: true) %></div>
           <span class="sidebar-site-name"><%= current_site.title %></span>
         </div>
         <%= link_to main_app.site_url(subdomain: current_site),

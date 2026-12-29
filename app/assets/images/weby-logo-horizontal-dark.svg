@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398 148" width="398" height="148" fill="none" role="img" aria-label="Weby UFG">
+  <g>
+    <line x1="72.0" y1="54.0" x2="72.0" y2="25.0" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="89.3" y1="64.0" x2="114.4" y2="49.5" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="89.3" y1="84.0" x2="114.4" y2="98.5" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="72.0" y1="94.0" x2="72.0" y2="123.0" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="54.7" y1="84.0" x2="29.6" y2="98.5" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="54.7" y1="64.0" x2="29.6" y2="49.5" stroke="#CBD5E1" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="72" cy="74" r="20" fill="none" stroke="#CBD5E1" stroke-width="4.5"/>
+    <polygon points="72.0,4.5 89.8,14.8 89.8,35.2 72.0,45.5 54.2,35.2 54.2,14.7" fill="#38BDF8"/>
+    <polygon points="114.4,36.0 126.1,42.8 126.1,56.2 114.4,63.0 102.7,56.2 102.7,42.8" fill="#E2E8F0"/>
+    <polygon points="114.4,78.0 132.2,88.2 132.2,108.8 114.4,119.0 96.7,108.8 96.7,88.2" fill="#38BDF8"/>
+    <polygon points="72.0,109.5 83.7,116.2 83.7,129.8 72.0,136.5 60.3,129.8 60.3,116.2" fill="#E2E8F0"/>
+    <polygon points="29.6,78.0 47.3,88.2 47.3,108.8 29.6,119.0 11.8,108.8 11.8,88.2" fill="#38BDF8"/>
+    <polygon points="29.6,36.0 41.3,42.7 41.3,56.2 29.6,63.0 17.9,56.2 17.9,42.7" fill="#E2E8F0"/>
+  </g>
+  <g transform="translate(158, 16)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="#F8FAFC">
+      <polyline points="4,40 16,80 28,48 40,80 52,40"/>
+      <path d="M 104,70 C 100,77 93,81 85,81 C 72,81 65,72 65,60 C 65,48 73,39 85,39 C 97,39 105,47 105,59 L 66,59"/>
+      <line x1="122" y1="19" x2="122" y2="80"/>
+      <circle cx="141" cy="60" r="20"/>
+    </g>
+    <g stroke="#38BDF8">
+      <polyline points="175,40 193,78"/>
+      <path d="M 211,40 L 188,89 C 185,96 180,99 173,99"/>
+    </g>
+  </g>
+</svg>

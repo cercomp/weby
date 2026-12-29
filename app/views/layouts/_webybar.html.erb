@@ -3,7 +3,7 @@
     <div class="webybar-container">
       <div class="webybar-left">
         <%= link_to main_app.root_url(subdomain: nil), class: 'logo', title: t('.sites') do %>
-          <%= image_tag 'weby-navbar.png', alt: t('.weby_logo') %>
+          <%= image_tag 'weby-logo-horizontal.svg', alt: t('.weby_logo'), style: 'max-height: 28px; width: auto;' %>
         <% end %>
 
         <nav class="nav">
@@ -40,6 +40,6 @@
     <%= raw flash_message %>
   <% end %>
 <% else %>
-  <%= link_to image_tag('weby-shortcut.png'), weby_login_url(request.url), id: 'weby_shortcut', class: 'ufg-shortcut', title: t('.login') %>
+  <%= link_to image_tag('weby-logo.svg', style: 'width: 28px; height: 28px;'), weby_login_url(request.url), id: 'weby_shortcut', class: 'ufg-shortcut', title: t('.login') %>
 <% end %>
 

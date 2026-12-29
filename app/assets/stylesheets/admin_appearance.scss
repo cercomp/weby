@@ -25,16 +25,16 @@
 // 1. Alternative Color Themes (Light + Dark compatible)
 // =========================================================================
 
-// Default: Weby (inspired by Weby logo: crimson #BC1625 + charcoal #141416)
+// Default: Weby (aligned with Weby x UFG D1+D2 logo: #0067AC + #0B2D4D)
 html[data-weby-theme="weby"] {
-  --weby-primary: #bc1625;
-  --weby-primary-deep: #8f111c;
-  --weby-teal: #18181b;
-  --weby-sidebar-bg: linear-gradient(160deg, #111113 0%, #1e1e22 100%);
-  --weby-sidebar-active-bg: rgba(188, 22, 37, 0.28);
-  --weby-sidebar-accent: #e11d48;
-  --weby-sidebar-icon-active: #fda4af;
-  --weby-header-accent: linear-gradient(90deg, #141416, #bc1625 58%, #e11d48);
+  --weby-primary: #0067ac;
+  --weby-primary-deep: #0b2d4d;
+  --weby-teal: #0284c7;
+  --weby-sidebar-bg: linear-gradient(160deg, #071e33 0%, #0b2d4d 100%);
+  --weby-sidebar-active-bg: rgba(0, 103, 172, 0.34);
+  --weby-sidebar-accent: #38bdf8;
+  --weby-sidebar-icon-active: #7dd3fc;
+  --weby-header-accent: linear-gradient(90deg, #0b2d4d, #0067ac 58%, #38bdf8);
 }
 
 // Preset catalog fallback (exact palette applied dynamically by JS)
@@ -124,6 +124,11 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] #menu-admin {
   }
 }
 
+.weby-logo-dark,
+.weby-site-icon-dark {
+  display: none;
+}
+
 // =========================================================================
 // 2. Dark Mode (data-weby-effective-mode="dark")
 // =========================================================================
@@ -160,8 +165,8 @@ html[data-weby-effective-mode="dark"] {
   }
 
   &[data-weby-theme="weby"] {
-    --weby-primary: #f43f5e;
-    --weby-primary-deep: #fda4af;
+    --weby-primary: #38bdf8;
+    --weby-primary-deep: #7dd3fc;
   }
 
   body {
@@ -181,7 +186,7 @@ html[data-weby-effective-mode="dark"] {
     color: var(--weby-ink);
   }
 
-  a {
+  a:not(.btn):not(.label) {
     color: var(--weby-primary);
     &:hover, &:focus { color: var(--weby-primary-deep); }
   }
@@ -194,13 +199,20 @@ html[data-weby-effective-mode="dark"] {
     .brand-link {
       display: inline-flex;
       align-items: center;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      padding: 4px 0;
+      background: transparent;
+      box-shadow: none;
 
       .weby-logo {
         max-height: 36px;
+      }
+
+      .weby-logo-light {
+        display: none;
+      }
+
+      .weby-logo-dark {
+        display: inline-block;
       }
     }
 
@@ -267,10 +279,10 @@ html[data-weby-effective-mode="dark"] {
   .view-picker.btn-group > .btn {
     background: var(--weby-surface-elevated);
     border-color: var(--weby-border-strong);
-    color: var(--weby-ink);
+    color: #f1f5f9;
 
     i.fa, .glyphicon, .icon-white, .glyphicon-white {
-      color: var(--weby-ink) !important;
+      color: #f1f5f9 !important;
     }
 
     &:hover, &:focus {
@@ -282,8 +294,12 @@ html[data-weby-effective-mode="dark"] {
   }
 
   .btn-primary, .label-ufg-admin {
-    color: #0b1120;
-    &:hover, &:focus { color: #0b1120; }
+    color: #f8fafc;
+    i.fa, .glyphicon, .icon-white, .glyphicon-white { color: #f8fafc; }
+    &:hover, &:focus {
+      color: #ffffff;
+      i.fa, .glyphicon, .icon-white, .glyphicon-white { color: #ffffff; }
+    }
   }
 
   .form-control,
@@ -866,6 +882,11 @@ html[data-weby-effective-mode="dark"] {
   }
 }
 
+html[data-weby-effective-mode="dark"] {
+  .weby-site-icon-light { display: none; }
+  .weby-site-icon-dark { display: inline-block; }
+}
+
 // =========================================================================
 // 3. Layout Width Control (boxed / wide / fluid) & Focus Sidebar
 // =========================================================================
@@ -1004,14 +1025,21 @@ html[data-weby-header-hidden="true"] .sidebar-site-card {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
 
   img {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
-    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    object-fit: contain;
     display: block;
   }
+
+  .weby-site-icon-light { display: none; }
+  .weby-site-icon-dark { display: block; }
 }
 
 .sidebar-site-name {
@@ -1052,6 +1080,11 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
   .sidebar-site-card {
     background: #f8fafc;
     border-color: #e2e8f0;
+  }
+
+  .sidebar-site-avatar {
+    .weby-site-icon-light { display: block; }
+    .weby-site-icon-dark { display: none; }
   }
 
   .sidebar-view-site-btn {
@@ -1463,7 +1496,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
     border: 1px solid rgba(0, 0, 0, 0.12);
   }
 
-  .swatch-weby   { background: linear-gradient(135deg, #bc1625 50%, #141416 50%); }
+  .swatch-weby   { background: linear-gradient(135deg, #0067ac 50%, #0b2d4d 50%); }
   .swatch-preset { background: linear-gradient(135deg, var(--weby-preset-primary, #047857) 50%, var(--weby-preset-accent, #d97706) 50%); }
   .swatch-slate  { background: linear-gradient(135deg, #334155 50%, #cbd5e1 50%); }
   .swatch-custom { background: linear-gradient(135deg, var(--weby-custom-primary, #6d28d9) 50%, var(--weby-custom-accent, #0891b2) 50%); }

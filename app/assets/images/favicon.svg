@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none">
+  <g>
+    <line x1="80.0" y1="60.0" x2="80.0" y2="31.0" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="97.3" y1="70.0" x2="122.4" y2="55.5" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="97.3" y1="90.0" x2="122.4" y2="104.5" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="80.0" y1="100.0" x2="80.0" y2="129.0" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="62.7" y1="90.0" x2="37.6" y2="104.5" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <line x1="62.7" y1="70.0" x2="37.6" y2="55.5" stroke="#0B2D4D" stroke-width="5.2" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="20" fill="none" stroke="#0B2D4D" stroke-width="5.2"/>
+    <polygon points="80.0,8.5 99.5,19.8 99.5,42.2 80.0,53.5 60.5,42.2 60.5,19.8" fill="#0067AC"/>
+    <polygon points="122.4,40.5 135.4,48.0 135.4,63.0 122.4,70.5 109.4,63.0 109.4,48.0" fill="#0B2D4D"/>
+    <polygon points="122.4,82.0 141.9,93.2 141.9,115.8 122.4,127.0 102.9,115.8 102.9,93.2" fill="#0067AC"/>
+    <polygon points="80.0,114.0 93.0,121.5 93.0,136.5 80.0,144.0 67.0,136.5 67.0,121.5" fill="#0B2D4D"/>
+    <polygon points="37.6,82.0 57.1,93.2 57.1,115.8 37.6,127.0 18.1,115.8 18.1,93.2" fill="#0067AC"/>
+    <polygon points="37.6,40.5 50.6,48.0 50.6,63.0 37.6,70.5 24.6,63.0 24.6,48.0" fill="#0B2D4D"/>
+  </g>
+</svg>

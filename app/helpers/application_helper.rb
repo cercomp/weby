@@ -603,7 +603,7 @@ module ApplicationHelper
     end
   end
 
-  def site_avatar_tag(site = current_site, size = 32)
+  def site_avatar_tag(site = current_site, size = 32, dark_variant: false)
     repository = Repository.find_by(id: site.top_banner_id)
     if repository
       weby_file_view(repository, :i, size, size,
@@ -611,8 +611,12 @@ module ApplicationHelper
                      #title: site.description,
                      url: main_app.site_url(subdomain: site)
                      )
+    elsif dark_variant
+      icons = image_tag('weby-logo.svg', class: 'weby-site-icon-light', style: "width: #{size}px; height: #{size}px;") +
+              image_tag('weby-logo-dark.svg', class: 'weby-site-icon-dark', style: "width: #{size}px; height: #{size}px;")
+      link_to icons, main_app.site_url(subdomain: site)
     else
-      link_to image_tag('weby-filler.png', style: "width: #{size}px; height: #{size}px;"), main_app.site_url(subdomain: site)
+      link_to image_tag('weby-logo.svg', style: "width: #{size}px; height: #{size}px;"), main_app.site_url(subdomain: site)
     end
   end
 

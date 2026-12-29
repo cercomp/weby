@@ -236,7 +236,7 @@ module RepositoryHelper
       img_opt[:id] = options[:id] if options[:id]
       img_opt[:class] = options[:image_class] if options[:image_class]
 
-      link_to image_tag('weby-filler.png', img_opt), options[:url]
+      link_to image_tag('weby-logo.svg', img_opt), options[:url]
     else
       weby_file_view(file, format, width, height, options)
     end

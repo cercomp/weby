@@ -5,6 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tag %>
+    <%= favicon_link_tag asset_url('favicon.svg'), type: 'image/svg+xml' %>
     <%= favicon_link_tag asset_url('favicon.ico') %>
     <title>Weby | UFG<%= " - #{yield :title}" if content_for?(:title) %></title>
     <script>
@@ -66,7 +67,8 @@
               <i class="fa fa-bars" aria-hidden="true"></i>
             </button>
             <%= link_to main_app.root_url(subdomain: nil), class: 'brand-link', title: 'Weby - UFG' do %>
-              <%= image_tag 'weby-logo-60.png', class: 'weby-logo', alt: 'Weby UFG' %>
+              <%= image_tag 'weby-logo-horizontal.svg', class: 'weby-logo weby-logo-light', alt: 'Weby UFG' %>
+              <%= image_tag 'weby-logo-horizontal-dark.svg', class: 'weby-logo weby-logo-dark', alt: 'Weby UFG' %>
             <% end %>
             <% if current_site %>
               <%= link_to main_app.site_url(subdomain: current_site),

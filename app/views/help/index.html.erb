@@ -4,18 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Central de Ajuda · Weby</title>
+  <%= favicon_link_tag asset_url('favicon.svg'), type: 'image/svg+xml' %>
+  <%= favicon_link_tag asset_url('favicon.ico') %>
   <%= stylesheet_link_tag 'help_center', media: 'all' %>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <%= link_to main_app.help_center_path, class: 'brand' do %>
-        <div class="brand-mark">W</div>
+        <%= image_tag 'weby-logo.svg', class: 'brand-logo brand-logo-light', alt: 'Weby UFG' %>
+        <%= image_tag 'weby-logo-dark.svg', class: 'brand-logo brand-logo-dark', alt: 'Weby UFG' %>
         <span>Ajuda do Weby</span>
         <span class="brand-pill">UFG</span>
       <% end %>
       <div class="top-actions">
-        <%= link_to 'Voltar aos sites', main_app.root_url(subdomain: nil), class: 'top-link' %>
+        <% back_to_sites_url = request.host.match?(/\A\d+\.\d+\.\d+\.\d+\z/) ? main_app.root_path : main_app.root_url(subdomain: nil) %>
+        <%= link_to 'Voltar aos sites', back_to_sites_url, class: 'top-link' %>
         <button type="button" class="btn" id="theme-toggle">Tema escuro</button>
       </div>
     </div>

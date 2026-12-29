@@ -1,8 +1,17 @@
-<svg width="322" height="385" viewBox="0 0 322 385" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="65.5" cy="64.5" r="64.5" fill="black"/>
-<circle cx="257.5" cy="191.5" r="64.5" fill="#BC1625"/>
-<circle cx="257" cy="192" r="35" fill="black"/>
-<circle cx="64.5" cy="320.5" r="64.5" fill="#BC1625"/>
-<rect x="107.316" y="97.6043" width="17.3225" height="148.663" transform="rotate(-54.2822 107.316 97.6043)" fill="black"/>
-<rect x="208.543" y="210.992" width="17.32" height="121.536" transform="rotate(52.5356 208.543 210.992)" fill="#BC1625"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" fill="none" role="img" aria-label="Weby UFG">
+  <g>
+    <line x1="80.0" y1="59.0" x2="80.0" y2="29.0" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="98.2" y1="69.5" x2="124.2" y2="54.5" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="98.2" y1="90.5" x2="124.2" y2="105.5" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="80.0" y1="101.0" x2="80.0" y2="131.0" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="61.8" y1="90.5" x2="35.8" y2="105.5" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <line x1="61.8" y1="69.5" x2="35.8" y2="54.5" stroke="#0B2D4D" stroke-width="4.8" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="21" fill="none" stroke="#0B2D4D" stroke-width="4.8"/>
+    <polygon points="80.0,7.5 98.6,18.2 98.6,39.8 80.0,50.5 61.4,39.8 61.4,18.2" fill="#0067AC"/>
+    <polygon points="124.2,40.5 136.3,47.5 136.3,61.5 124.2,68.5 112.0,61.5 112.0,47.5" fill="#0B2D4D"/>
+    <polygon points="124.2,84.0 142.8,94.8 142.8,116.2 124.2,127.0 105.5,116.2 105.5,94.8" fill="#0067AC"/>
+    <polygon points="80.0,117.0 92.1,124.0 92.1,138.0 80.0,145.0 67.9,138.0 67.9,124.0" fill="#0B2D4D"/>
+    <polygon points="35.8,84.0 54.5,94.8 54.5,116.2 35.8,127.0 17.2,116.2 17.2,94.8" fill="#0067AC"/>
+    <polygon points="35.8,40.5 48.0,47.5 48.0,61.5 35.8,68.5 23.7,61.5 23.7,47.5" fill="#0B2D4D"/>
+  </g>
 </svg>

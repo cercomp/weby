@@ -10,9 +10,9 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 18px;
-  border: 2px solid #0b2545;
+  border: 2px solid #0b2d4d;
   border-radius: 999px;
-  background: #0b2545;
+  background: #0b2d4d;
   color: #ffffff;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
@@ -24,10 +24,10 @@
 }
 
 .ch-fab:hover {
-  background: #005b8f;
-  border-color: #005b8f;
+  background: #0067ac;
+  border-color: #0067ac;
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 91, 143, 0.36);
+  box-shadow: 0 12px 28px rgba(0, 103, 172, 0.36);
 }
 
 .ch-fab:focus-visible {
@@ -84,7 +84,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px;
-  background: linear-gradient(135deg, #0b2545 0%, #005b8f 100%);
+  background: linear-gradient(135deg, #071e33 0%, #0b2d4d 58%, #0067ac 100%);
   color: #ffffff;
 }
 
@@ -138,11 +138,11 @@
 
 .ch-quick-tip {
   background: #e0f2fe;
-  border-left: 4px solid #005b8f;
+  border-left: 4px solid #0067ac;
   border-radius: 0 8px 8px 0;
   padding: 12px 14px;
   margin-bottom: 16px;
-  color: #0b2545;
+  color: #0b2d4d;
   font-size: 13.5px;
 }
 
@@ -225,7 +225,7 @@
   gap: 6px;
   padding: 9px 14px;
   border-radius: 8px;
-  background: #005b8f;
+  background: #0067ac;
   color: #ffffff !important;
   font-size: 13.5px;
   font-weight: 700;
@@ -233,7 +233,7 @@
 }
 
 .ch-full-link:hover {
-  background: #0b2545;
+  background: #0b2d4d;
   text-decoration: none;
 }
 

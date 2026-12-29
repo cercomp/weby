@@ -6,9 +6,9 @@
   --ink-muted: #475569;
   --ink-soft: #64748b;
   --border: #d8e1ec;
-  --brand: #0b2545;
-  --accent: #0077b6;
-  --accent-bright: #00a8e8;
+  --brand: #0b2d4d;
+  --accent: #0067ac;
+  --accent-bright: #38bdf8;
   --accent-soft: #e0f2fe;
   --ok: #0f766e;
   --ok-soft: #ccfbf1;
@@ -30,7 +30,7 @@
   --ink-muted: #cbd5e1;
   --ink-soft: #94a3b8;
   --border: #243554;
-  --brand: #07162a;
+  --brand: #071e33;
   --accent: #38bdf8;
   --accent-bright: #7dd3fc;
   --accent-soft: rgba(56, 189, 248, 0.15);
@@ -72,11 +72,20 @@ code {
   top: 0;
   z-index: 40;
   height: 64px;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: linear-gradient(90deg, #0b2d4d 0%, #0067ac 58%, #38bdf8 100%);
 }
 
 .topbar-inner {
@@ -100,18 +109,15 @@ code {
   letter-spacing: -0.02em;
 }
 .brand:hover { text-decoration: none; }
-.brand-mark {
+.brand-logo {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0b2545 0%, #0077b6 100%);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  font-weight: 800;
-  box-shadow: 0 3px 10px rgba(0, 119, 182, 0.35);
+  object-fit: contain;
+  display: block;
 }
+.brand-logo-dark { display: none; }
+[data-theme="dark"] .brand-logo-light { display: none; }
+[data-theme="dark"] .brand-logo-dark { display: block; }
 .brand-pill {
   font-size: 11px;
   font-weight: 700;
@@ -153,9 +159,9 @@ code {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 20%, rgba(0, 168, 232, 0.28), transparent 46%),
-    radial-gradient(circle at 86% 78%, rgba(56, 189, 248, 0.18), transparent 42%),
-    linear-gradient(135deg, #0b2545 0%, #0d3b66 58%, #075985 100%);
+    radial-gradient(circle at 16% 22%, rgba(56, 189, 248, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 80%, rgba(125, 211, 252, 0.16), transparent 44%),
+    linear-gradient(135deg, #071e33 0%, #0b2d4d 56%, #0067ac 100%);
   color: #f8fafc;
   padding: 58px 24px 66px;
   text-align: center;

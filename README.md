@@ -231,6 +231,8 @@ Adicione em `.vscode/launch.json`:
 
 ## Documentação
 
+- **Manual da marca Weby CMS (Markdown):** [docs/manual-da-marca-weby.md](docs/manual-da-marca-weby.md) — conceito (círculo central integrando os sites UFG), catálogo de SVGs, paleta oficial (`#0067AC` + `#0B2D4D`) e regras de uso.
+- **Manual da marca Weby CMS (PDF):** [docs/manual-da-marca-weby.pdf](docs/manual-da-marca-weby.pdf) — versão executiva em A4 (2 páginas) pronta para apresentação e compartilhamento.
 - **Arquitetura atualizada e uploads (Markdown):** [docs/arquitetura-atualizada_uploads.md](docs/arquitetura-atualizada_uploads.md) — visão geral consolidada com stack, ganhos (ex.: `-35% a -55%` no peso médio de imagens com WebP) e novidades do `/admin`.
 - **Arquitetura atualizada e uploads (PDF):** [docs/arquitetura-atualizada_uploads.pdf](docs/arquitetura-atualizada_uploads.pdf) — versão executiva em A4 (2 páginas) com diagrama vetorial da nova arquitetura.
 - **Relatório de modernização de uploads (PDF):** [docs/relatorio_modernizacao_uploads_weby.pdf](docs/relatorio_modernizacao_uploads_weby.pdf) — diagnóstico técnico, fases 0–3 e KPIs.
@@ -238,7 +240,6 @@ Adicione em `.vscode/launch.json`:
 - **Especificação técnica e adendos:** diretório `_reversa_sdd/` (ver adendo [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — temas, dark mode, painel global `/admin`, governança de mídia, álbuns e paginação AJAX).
 - **Central de Ajuda do usuário:** rota `/help` (fonte em `config/help_center/guides.yml`)
 - **Site do projeto:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
-- **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
 
 ---
 
