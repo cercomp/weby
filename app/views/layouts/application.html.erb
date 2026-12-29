@@ -12,7 +12,15 @@
         try {
           var r = document.documentElement;
           var m = localStorage.getItem("weby_admin_mode") || "light";
-          var t = localStorage.getItem("weby_admin_theme") || "cercomp";
+          var t = localStorage.getItem("weby_admin_theme") || "weby";
+          if (t === "cercomp") t = "weby";
+          if (t === "ocean") {
+            t = "preset";
+            localStorage.setItem("weby_admin_preset", "ocean");
+          } else if (t === "emerald") {
+            t = "preset";
+            localStorage.setItem("weby_admin_preset", "cerrado");
+          }
           var w = localStorage.getItem("weby_admin_width") || "wide";
           var wp = localStorage.getItem("weby_admin_width_px") || "1440";
           var s = localStorage.getItem("weby_admin_sidebar") || "expanded";
@@ -23,6 +31,12 @@
           r.setAttribute("data-weby-mode", m);
           r.setAttribute("data-weby-effective-mode", em);
           r.setAttribute("data-weby-theme", t);
+          var cp = localStorage.getItem("weby_admin_custom_primary");
+          var ca = localStorage.getItem("weby_admin_custom_accent");
+          var cs = localStorage.getItem("weby_admin_custom_sidebar");
+          if (/^#[0-9a-f]{6}$/i.test(cp || "")) r.style.setProperty("--weby-custom-primary", cp);
+          if (/^#[0-9a-f]{6}$/i.test(ca || "")) r.style.setProperty("--weby-custom-accent", ca);
+          if (/^#[0-9a-f]{6}$/i.test(cs || "")) r.style.setProperty("--weby-custom-sidebar", cs);
           r.setAttribute("data-weby-width", w);
           r.style.setProperty("--weby-custom-width", wp + "px");
           r.setAttribute("data-weby-sidebar", s);
@@ -117,18 +131,57 @@
                     <div class="weby-ap-section">
                       <span class="weby-ap-label">Tema</span>
                       <div class="weby-ap-themes" role="group" aria-label="Paleta de tema">
-                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="cercomp" aria-pressed="true">
-                          <span class="swatch-dot swatch-cercomp" aria-hidden="true"></span> Cercomp
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="weby" aria-pressed="true">
+                          <span class="swatch-dot swatch-weby" aria-hidden="true"></span> Weby
                         </button>
-                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="ocean" aria-pressed="false">
-                          <span class="swatch-dot swatch-ocean" aria-hidden="true"></span> Oceano
-                        </button>
-                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="emerald" aria-pressed="false">
-                          <span class="swatch-dot swatch-emerald" aria-hidden="true"></span> Cerrado
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="preset" aria-pressed="false">
+                          <span class="swatch-dot swatch-preset" aria-hidden="true"></span> Paletas
                         </button>
                         <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="slate" aria-pressed="false">
                           <span class="swatch-dot swatch-slate" aria-hidden="true"></span> Minimal
                         </button>
+                        <button type="button" class="weby-theme-swatch" data-weby-pref="theme" data-weby-value="custom" aria-pressed="false">
+                          <span class="swatch-dot swatch-custom" aria-hidden="true"></span> Personalizado
+                        </button>
+                      </div>
+                      <div id="weby-preset-picker" class="weby-preset-picker" hidden>
+                        <label class="weby-preset-label" for="weby-preset-select">Escolha uma paleta do sistema</label>
+                        <div class="weby-preset-select-row">
+                          <span id="weby-preset-preview-dot" class="swatch-dot swatch-preset" aria-hidden="true"></span>
+                          <select id="weby-preset-select" class="form-control input-sm weby-preset-select" aria-label="Paleta pré-cadastrada">
+                            <option value="cerrado">Cerrado · Verde &amp; Âmbar</option>
+                            <option value="ocean">Oceano · Azul &amp; Ciano</option>
+                            <option value="ametista">Ametista · Violeta &amp; Rosa</option>
+                            <option value="terracota">Terracota · Laranja &amp; Ouro</option>
+                            <option value="cafe">Café · Espresso &amp; Caramelo</option>
+                            <option value="petroleo">Petróleo · Teal &amp; Turquesa</option>
+                            <option value="framboesa">Framboesa · Berry &amp; Chumbo</option>
+                            <option value="areia">Areia · Ocre &amp; Claro</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="weby-custom-colors" class="weby-custom-colors" hidden>
+                        <label class="weby-color-row" for="weby-color-primary">
+                          <span class="weby-color-label">Principal</span>
+                          <span class="weby-color-control">
+                            <span id="weby-color-primary-hex" class="weby-color-hex">#6d28d9</span>
+                            <input type="color" id="weby-color-primary" data-weby-custom-color="primary" value="#6d28d9" aria-label="Cor principal do tema">
+                          </span>
+                        </label>
+                        <label class="weby-color-row" for="weby-color-accent">
+                          <span class="weby-color-label">Destaque</span>
+                          <span class="weby-color-control">
+                            <span id="weby-color-accent-hex" class="weby-color-hex">#0891b2</span>
+                            <input type="color" id="weby-color-accent" data-weby-custom-color="accent" value="#0891b2" aria-label="Cor de destaque do tema">
+                          </span>
+                        </label>
+                        <label class="weby-color-row" for="weby-color-sidebar">
+                          <span class="weby-color-label">Barra lateral</span>
+                          <span class="weby-color-control">
+                            <span id="weby-color-sidebar-hex" class="weby-color-hex">#1e1b4b</span>
+                            <input type="color" id="weby-color-sidebar" data-weby-custom-color="sidebar" value="#1e1b4b" aria-label="Cor da barra lateral">
+                          </span>
+                        </label>
                       </div>
                     </div>
                     <div class="weby-ap-section">

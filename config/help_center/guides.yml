@@ -531,15 +531,15 @@ guides:
     time: 2 min
     views: 310
     image: help/help-menu-layout.svg
-    summary: Escolha entre 4 temas, alterne entre modo claro, escuro ou automático, ajuste a largura da tela e recolha o menu lateral para ganhar espaço.
-    keywords: tema escuro dark mode claro aparencia largura expandir menu icones redimensionar painel
+    summary: Use o tema Weby (inspirado na logo), escolha entre 8 paletas prontas variadas, use o tema Minimal ou personalize suas próprias cores, além de modo claro/escuro/automático, largura da tela e menu lateral recolhível.
+    keywords: tema escuro dark mode claro aparencia cores weby paletas personalizado largura expandir menu icones redimensionar painel
     mock_url: Barra superior · Botão Aparência
     mock_text: "Todas as preferências ficam salvas automaticamente neste navegador."
     tip: Pressione Alt+B em qualquer tela administrativa para alternar rapidamente o menu lateral entre Expandido, Somente Ícones e Oculto.
     steps:
       - Na barra superior direita do painel, clique no botão Aparência (ou no ícone de lua/sol para alternar rápido entre Claro e Escuro).
       - 'Em Modo, escolha Claro, Escuro ou Auto (que acompanha o tema do seu computador).'
-      - 'Em Tema, selecione uma das 4 paletas: Cercomp, Oceano, Cerrado ou Minimal.'
+      - 'Em Tema, escolha Weby (padrão, com as cores da logo), Paletas (lista com 8 opções prontas: Cerrado, Oceano, Ametista, Terracota, Café, Petróleo, Framboesa e Areia), Minimal ou Personalizado (seleção livre de cores).'
       - 'Em Largura da tela, escolha 1200px, 1440px, 100% ou arraste o controle deslizante para um ajuste fino entre 1000px e 2200px.'
       - 'Em Menu lateral, escolha Expandido, Ícones ou Oculto — você também pode arrastar a borda direita do menu para ajustar a largura.'
       - Clique em Restaurar dentro do painel Aparência sempre que quiser voltar ao padrão original.
@@ -652,8 +652,8 @@ changelog:
     title: Novo Painel Global do Weby (/admin)
     desc: A tela inicial do admin global agora reúne indicadores de sites, usuários, conteúdo, armazenamento, erros nas últimas 24h, saúde dos serviços (PostgreSQL, Redis, libvips e ClamAV), top 5 sites por uso de disco, últimos logs de erro e atividade recente.
   - date: "2026-12"
-    title: Temas alternativos, modo escuro e controle de largura no /admin
-    desc: Novo botão Aparência na barra superior com 4 temas (Cercomp, Oceano, Cerrado e Minimal), modo Claro/Escuro/Auto, slider de largura da tela (1000px–2200px ou 100%), menu lateral redimensionável e modo somente ícones (atalho Alt+B), além de cabeçalhos fixos em todas as tabelas e alinhamento do header com o conteúdo.
+    title: Tema Weby (logo), catálogo de paletas e tema personalizado no /admin
+    desc: Botão Aparência na barra superior agora traz o tema Weby como padrão (inspirado nas cores da logo), catálogo com 8 paletas prontas variadas (Cerrado, Oceano, Ametista, Terracota, Café, Petróleo, Framboesa e Areia), tema Minimal e modo Personalizado com escolha livre de cores, além de Claro/Escuro/Auto, slider de largura e menu lateral recolhível (Alt+B).
   - date: "2026-12"
     title: Reordenação de fotos e melhorias na galeria de álbuns
     desc: Na aba Fotos dos álbuns agora é possível arrastar e soltar para reordenar, usar botões rápidos (Nome, Tamanho, Data e Resetar), ver cards delimitados com botões de Tornar capa e Lixeira no rodapé e usar a área de clique/arraste sem falhas.

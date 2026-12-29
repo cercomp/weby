@@ -4,10 +4,14 @@
   var KEYS = {
     mode: "weby_admin_mode",
     theme: "weby_admin_theme",
+    preset: "weby_admin_preset",
     width: "weby_admin_width",
     widthPx: "weby_admin_width_px",
     sidebar: "weby_admin_sidebar",
-    sidebarPx: "weby_admin_sidebar_px"
+    sidebarPx: "weby_admin_sidebar_px",
+    customPrimary: "weby_admin_custom_primary",
+    customAccent: "weby_admin_custom_accent",
+    customSidebar: "weby_admin_custom_sidebar"
   };
 
   var SIDEBAR_MIN = 76;
@@ -15,9 +19,27 @@
   var SIDEBAR_DEFAULT_PX = 240;
   var SIDEBAR_COMPACT_THRESHOLD = 140;
 
+  var PRESETS = {
+    cerrado:   { label: "Cerrado",   primary: "#047857", accent: "#d97706", sidebar: "#0b2922" },
+    ocean:     { label: "Oceano",    primary: "#1d4ed8", accent: "#06b6d4", sidebar: "#0f172a" },
+    ametista:  { label: "Ametista",  primary: "#7c3aed", accent: "#ec4899", sidebar: "#1e1b4b" },
+    terracota: { label: "Terracota", primary: "#c2410c", accent: "#f59e0b", sidebar: "#2c1610" },
+    cafe:      { label: "Café",      primary: "#78350f", accent: "#b45309", sidebar: "#1f1510" },
+    petroleo:  { label: "Petróleo",  primary: "#0f766e", accent: "#22d3ee", sidebar: "#0c2629" },
+    framboesa: { label: "Framboesa", primary: "#be185d", accent: "#f472b6", sidebar: "#1f2430" },
+    areia:     { label: "Areia",     primary: "#92400e", accent: "#0d9488", sidebar: "#f5efe6" }
+  };
+
+  var DEFAULT_CUSTOM_COLORS = {
+    primary: "#6d28d9",
+    accent: "#0891b2",
+    sidebar: "#1e1b4b"
+  };
+
   var DEFAULTS = {
     mode: "light",
-    theme: "cercomp",
+    theme: "weby",
+    preset: "cerrado",
     width: "wide",
     widthPx: 1440,
     sidebar: "expanded"
@@ -25,10 +47,163 @@
 
   var ALLOWED = {
     mode: ["light", "dark", "auto"],
-    theme: ["cercomp", "ocean", "emerald", "slate"],
+    theme: ["weby", "preset", "slate", "custom"],
+    preset: ["cerrado", "ocean", "ametista", "terracota", "cafe", "petroleo", "framboesa", "areia"],
     width: ["boxed", "wide", "fluid", "custom"],
     sidebar: ["expanded", "icons", "collapsed"]
   };
+
+  var CUSTOM_VAR_NAMES = [
+    "--weby-primary",
+    "--weby-primary-deep",
+    "--weby-teal",
+    "--weby-sidebar-bg",
+    "--weby-sidebar-border",
+    "--weby-sidebar-ink",
+    "--weby-sidebar-muted",
+    "--weby-sidebar-hover",
+    "--weby-sidebar-active-bg",
+    "--weby-sidebar-accent",
+    "--weby-sidebar-icon-active",
+    "--weby-header-accent"
+  ];
+
+  function sanitizeHex(raw, fallback) {
+    return typeof raw === "string" && /^#[0-9a-f]{6}$/i.test(raw) ? raw.toLowerCase() : fallback;
+  }
+
+  function hexToRgb(hex) {
+    var clean = hex.replace("#", "");
+    return {
+      r: parseInt(clean.substring(0, 2), 16),
+      g: parseInt(clean.substring(2, 4), 16),
+      b: parseInt(clean.substring(4, 6), 16)
+    };
+  }
+
+  function rgbToHex(r, g, b) {
+    function toHex(n) {
+      var clamped = Math.max(0, Math.min(255, Math.round(n)));
+      var s = clamped.toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }
+    return "#" + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function shiftHex(hex, amount) {
+    var rgb = hexToRgb(hex);
+    if (amount >= 0) {
+      return rgbToHex(
+        rgb.r + (255 - rgb.r) * amount,
+        rgb.g + (255 - rgb.g) * amount,
+        rgb.b + (255 - rgb.b) * amount
+      );
+    }
+    var f = 1 + amount;
+    return rgbToHex(rgb.r * f, rgb.g * f, rgb.b * f);
+  }
+
+  function hexToRgba(hex, alpha) {
+    var rgb = hexToRgb(hex);
+    return "rgba(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ", " + alpha + ")";
+  }
+
+  function isLightHex(hex) {
+    var rgb = hexToRgb(hex);
+    var lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+    return lum > 0.6;
+  }
+
+  function clearCustomThemeVars(root) {
+    for (var i = 0; i < CUSTOM_VAR_NAMES.length; i++) {
+      root.style.removeProperty(CUSTOM_VAR_NAMES[i]);
+    }
+  }
+
+  function applyDynamicPalette(colors, effectiveMode) {
+    var root = document.documentElement;
+    var primary = sanitizeHex(colors.primary, DEFAULT_CUSTOM_COLORS.primary);
+    var accent = sanitizeHex(colors.accent, DEFAULT_CUSTOM_COLORS.accent);
+    var sidebar = sanitizeHex(colors.sidebar, DEFAULT_CUSTOM_COLORS.sidebar);
+
+    var isDark = effectiveMode === "dark";
+    var lightSidebar = isLightHex(sidebar) && !isDark;
+    var effectiveSidebar = isLightHex(sidebar) && isDark ? "#171c26" : sidebar;
+    var primaryEffective = isDark ? shiftHex(primary, 0.35) : primary;
+    var primaryDeep = isDark ? shiftHex(primary, 0.55) : shiftHex(primary, -0.25);
+    var accentEffective = isDark ? shiftHex(accent, 0.3) : accent;
+    var sidebarEnd = lightSidebar ? shiftHex(effectiveSidebar, -0.04) : shiftHex(effectiveSidebar, 0.14);
+
+    root.style.setProperty("--weby-primary", primaryEffective);
+    root.style.setProperty("--weby-primary-deep", primaryDeep);
+    root.style.setProperty("--weby-teal", accentEffective);
+    root.style.setProperty("--weby-sidebar-bg", "linear-gradient(160deg, " + effectiveSidebar + " 0%, " + sidebarEnd + " 100%)");
+    root.style.setProperty("--weby-header-accent", "linear-gradient(90deg, " + primary + ", " + accent + ")");
+
+    if (lightSidebar) {
+      root.style.setProperty("--weby-sidebar-border", "rgba(15, 23, 42, 0.12)");
+      root.style.setProperty("--weby-sidebar-ink", "#1e293b");
+      root.style.setProperty("--weby-sidebar-muted", "#64748b");
+      root.style.setProperty("--weby-sidebar-hover", "rgba(15, 23, 42, 0.06)");
+      root.style.setProperty("--weby-sidebar-active-bg", hexToRgba(accent, 0.16));
+      root.style.setProperty("--weby-sidebar-accent", primary);
+      root.style.setProperty("--weby-sidebar-icon-active", primaryDeep);
+    } else {
+      root.style.setProperty("--weby-sidebar-border", "rgba(255, 255, 255, 0.1)");
+      root.style.setProperty("--weby-sidebar-ink", "#e7eef8");
+      root.style.setProperty("--weby-sidebar-muted", "#9eb2ce");
+      root.style.setProperty("--weby-sidebar-hover", "rgba(255, 255, 255, 0.09)");
+      root.style.setProperty("--weby-sidebar-active-bg", hexToRgba(accent, 0.24));
+      root.style.setProperty("--weby-sidebar-accent", shiftHex(accent, 0.28));
+      root.style.setProperty("--weby-sidebar-icon-active", shiftHex(accent, 0.45));
+    }
+  }
+
+  function applyCustomColors(state, effectiveMode) {
+    var root = document.documentElement;
+    var colors = state.customColors || DEFAULT_CUSTOM_COLORS;
+    var primary = sanitizeHex(colors.primary, DEFAULT_CUSTOM_COLORS.primary);
+    var accent = sanitizeHex(colors.accent, DEFAULT_CUSTOM_COLORS.accent);
+    var sidebar = sanitizeHex(colors.sidebar, DEFAULT_CUSTOM_COLORS.sidebar);
+
+    root.style.setProperty("--weby-custom-primary", primary);
+    root.style.setProperty("--weby-custom-accent", accent);
+    root.style.setProperty("--weby-custom-sidebar", sidebar);
+
+    var presetPalette = PRESETS[state.preset] || PRESETS[DEFAULTS.preset];
+    root.style.setProperty("--weby-preset-primary", presetPalette.primary);
+    root.style.setProperty("--weby-preset-accent", presetPalette.accent);
+
+    var presetSection = document.getElementById("weby-preset-picker");
+    if (presetSection) {
+      presetSection.hidden = state.theme !== "preset";
+    }
+    var presetSelect = document.getElementById("weby-preset-select");
+    if (presetSelect && presetSelect.value !== state.preset) {
+      presetSelect.value = state.preset;
+    }
+
+    var panelSection = document.getElementById("weby-custom-colors");
+    if (panelSection) {
+      panelSection.hidden = state.theme !== "custom";
+    }
+
+    var map = { primary: primary, accent: accent, sidebar: sidebar };
+    for (var key in map) {
+      var input = document.getElementById("weby-color-" + key);
+      if (input && input.value.toLowerCase() !== map[key]) input.value = map[key];
+      var hexEl = document.getElementById("weby-color-" + key + "-hex");
+      if (hexEl) hexEl.textContent = map[key];
+    }
+
+    if (state.theme === "custom") {
+      applyDynamicPalette({ primary: primary, accent: accent, sidebar: sidebar }, effectiveMode);
+    } else if (state.theme === "preset") {
+      applyDynamicPalette(presetPalette, effectiveMode);
+    } else {
+      clearCustomThemeVars(root);
+    }
+  }
 
   var SIDEBAR_CYCLE = {
     expanded: "icons",
@@ -72,12 +247,14 @@
 
   function applyState(state) {
     var root = document.documentElement;
+    var effectiveMode = resolveEffectiveMode(state.mode);
     root.setAttribute("data-weby-mode", state.mode);
-    root.setAttribute("data-weby-effective-mode", resolveEffectiveMode(state.mode));
+    root.setAttribute("data-weby-effective-mode", effectiveMode);
     root.setAttribute("data-weby-theme", state.theme);
     root.setAttribute("data-weby-width", state.width);
     root.style.setProperty("--weby-custom-width", state.widthPx + "px");
     root.setAttribute("data-weby-sidebar", state.sidebar);
+    applyCustomColors(state, effectiveMode);
 
     var widthVal = document.getElementById("weby-width-value");
     if (widthVal) {
@@ -142,12 +319,34 @@
   }
 
   function loadState() {
+    var savedTheme = safeGet(KEYS.theme, DEFAULTS.theme);
+    var savedPreset = safeGet(KEYS.preset, DEFAULTS.preset);
+    if (savedTheme === "cercomp") {
+      savedTheme = "weby";
+      safeSet(KEYS.theme, "weby");
+    } else if (savedTheme === "ocean") {
+      savedTheme = "preset";
+      savedPreset = "ocean";
+      safeSet(KEYS.theme, "preset");
+      safeSet(KEYS.preset, "ocean");
+    } else if (savedTheme === "emerald") {
+      savedTheme = "preset";
+      savedPreset = "cerrado";
+      safeSet(KEYS.theme, "preset");
+      safeSet(KEYS.preset, "cerrado");
+    }
     return {
       mode: sanitize("mode", safeGet(KEYS.mode, DEFAULTS.mode)),
-      theme: sanitize("theme", safeGet(KEYS.theme, DEFAULTS.theme)),
+      theme: sanitize("theme", savedTheme),
+      preset: sanitize("preset", savedPreset),
       width: sanitize("width", safeGet(KEYS.width, DEFAULTS.width)),
       widthPx: clampWidthPx(safeGet(KEYS.widthPx, DEFAULTS.widthPx)),
-      sidebar: sanitize("sidebar", safeGet(KEYS.sidebar, DEFAULTS.sidebar))
+      sidebar: sanitize("sidebar", safeGet(KEYS.sidebar, DEFAULTS.sidebar)),
+      customColors: {
+        primary: sanitizeHex(safeGet(KEYS.customPrimary, DEFAULT_CUSTOM_COLORS.primary), DEFAULT_CUSTOM_COLORS.primary),
+        accent: sanitizeHex(safeGet(KEYS.customAccent, DEFAULT_CUSTOM_COLORS.accent), DEFAULT_CUSTOM_COLORS.accent),
+        sidebar: sanitizeHex(safeGet(KEYS.customSidebar, DEFAULT_CUSTOM_COLORS.sidebar), DEFAULT_CUSTOM_COLORS.sidebar)
+      }
     };
   }
 
@@ -349,19 +548,62 @@
         state = {
           mode: DEFAULTS.mode,
           theme: DEFAULTS.theme,
+          preset: DEFAULTS.preset,
           width: DEFAULTS.width,
           widthPx: DEFAULTS.widthPx,
-          sidebar: DEFAULTS.sidebar
+          sidebar: DEFAULTS.sidebar,
+          customColors: {
+            primary: DEFAULT_CUSTOM_COLORS.primary,
+            accent: DEFAULT_CUSTOM_COLORS.accent,
+            sidebar: DEFAULT_CUSTOM_COLORS.sidebar
+          }
         };
         safeSet(KEYS.mode, state.mode);
         safeSet(KEYS.theme, state.theme);
+        safeSet(KEYS.preset, state.preset);
         safeSet(KEYS.width, state.width);
         safeSet(KEYS.widthPx, String(state.widthPx));
         safeSet(KEYS.sidebar, state.sidebar);
+        safeSet(KEYS.customPrimary, state.customColors.primary);
+        safeSet(KEYS.customAccent, state.customColors.accent);
+        safeSet(KEYS.customSidebar, state.customColors.sidebar);
         clearSidebarWidth();
         applyState(state);
       }
     });
+
+    var presetSelect = document.getElementById("weby-preset-select");
+    if (presetSelect) {
+      presetSelect.addEventListener("change", function () {
+        state.preset = sanitize("preset", presetSelect.value);
+        state.theme = "preset";
+        safeSet(KEYS.theme, "preset");
+        safeSet(KEYS.preset, state.preset);
+        applyState(state);
+      });
+    }
+
+    var colorInputs = panel.querySelectorAll("[data-weby-custom-color]");
+    var COLOR_KEY_MAP = {
+      primary: KEYS.customPrimary,
+      accent: KEYS.customAccent,
+      sidebar: KEYS.customSidebar
+    };
+    for (var c = 0; c < colorInputs.length; c++) {
+      (function (input) {
+        var kind = input.getAttribute("data-weby-custom-color");
+        var onColorChange = function () {
+          var hex = sanitizeHex(input.value, DEFAULT_CUSTOM_COLORS[kind]);
+          state.customColors[kind] = hex;
+          state.theme = "custom";
+          safeSet(KEYS.theme, "custom");
+          safeSet(COLOR_KEY_MAP[kind], hex);
+          applyState(state);
+        };
+        input.addEventListener("input", onColorChange);
+        input.addEventListener("change", onColorChange);
+      })(colorInputs[c]);
+    }
 
     var widthSlider = document.getElementById("weby-width-slider");
     if (widthSlider) {
