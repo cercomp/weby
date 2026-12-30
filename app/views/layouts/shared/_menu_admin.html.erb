@@ -37,6 +37,7 @@
           <%= menu_item_to fa_icon('list-alt fw', text: t(".activity_records")), main_app.site_admin_activity_records_path, active: (request.path.match?(%r{\A/admin/activity_records\b}) || params[:controller].to_s.include?('activity_records')) if check_permission(Sites::Admin::ActivityRecordsController, [:index]) %>
           <%= menu_item_to fa_icon('plug fw', text: t(".extensions")), main_app.site_admin_extensions_path, active: (request.path.match?(%r{\A/admin/extensions\b}) || params[:controller].to_s.include?('extensions')) if check_permission(Sites::Admin::ExtensionsController, [:index]) %>
           <%= menu_item_to fa_icon('download fw', text: t(".backup")), main_app.site_admin_backups_path, active: (request.path.match?(%r{\A/admin/backups\b}) || params[:controller].to_s.include?('backups')) if current_user.is_admin? %>
+          <%= menu_item_to fa_icon('code fw', text: t(".apis", default: "APIs")), main_app.site_admin_apis_path, active: (request.path.match?(%r{\A/admin/apis\b}) || params[:controller].to_s.include?('admin/apis')) if current_user.is_admin? %>
           <%= menu_item_to fa_icon('cog fw', text: t(".settings")), main_app.edit_site_admin_path, active: (request.path.match?(%r{\A/admin/edit\b}) || (params[:controller].to_s == 'sites' && params[:action].to_s == 'edit')) if check_permission(SitesController, [:edit]) %>
 
           <li class="menu-heading">
@@ -57,7 +58,7 @@
           <%= menu_item_to fa_icon('desktop fw', text: t(".sites")), main_app.admin_sites_path %>
           <%= menu_item_to fa_icon('sitemap fw', text: t(".groupings")), main_app.admin_groupings_path %>
           <%= menu_item_to fa_icon('users fw', text: t(".users")), main_app.admin_users_path %>
-          <%= menu_item_to fa_icon('laptop fw', text: t(".apps")), main_app.admin_apps_path %>
+          <%= menu_item_to fa_icon('code fw', text: t(".apis", default: "APIs")), main_app.admin_apis_path, active: (request.path.match?(%r{\A/admin/apis\b}) || params[:controller].to_s.include?('admin/apis')) %>
 
           <li class="menu-heading">
             <span class="menu-heading-text"><%= t(".operations", default: "Operação & Saúde") %></span>

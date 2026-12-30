@@ -1,0 +1,751 @@
+<%
+  is_site_scope = !!@is_site_scope
+  is_apps_tab = !is_site_scope && @active_tab == 'apps'
+  apis_base_path = @apis_index_path || admin_apis_path
+  filter_params = {
+    search: @search.presence,
+    category: @category.presence,
+    auth: @auth.presence,
+    http_method: @http_method.presence
+  }.compact
+  default_tester_path = is_site_scope ? '/banners' : '/api/v1/sites'
+  default_tester_auth = is_site_scope ? 'Público' : 'App Token'
+  has_active_filters = @search.present? || @category.present? || @auth.present? || @http_method.present?
+%>
+
+<div class="page-header" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+  <div>
+    <% if is_site_scope %>
+      <h2 style="margin: 0;">APIs do Site — <%= current_site.title %></h2>
+      <p class="text-muted" style="margin: 4px 0 0;">
+        Endpoints ativos neste subdomínio (encurtador de URLs, uploads diretos S3, mídia e rotas internas/engines).
+      </p>
+    <% else %>
+      <h2 style="margin: 0;">APIs Globais do Sistema</h2>
+      <p class="text-muted" style="margin: 4px 0 0;">
+        Catálogo da API REST v1, documentação OpenAPI e rotas globais. Endpoints de subdomínio ficam em <code>/admin/apis</code> de cada site interno.
+      </p>
+    <% end %>
+  </div>
+  <div class="btn-group-responsive" style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <button type="button"
+            class="btn btn-success btn-sm js-open-tester"
+            data-method="GET"
+            data-path="<%= default_tester_path %>"
+            data-auth="<%= default_tester_auth %>"
+            data-name="Testador Rápido">
+      <%= fa_icon('play', text: 'Testar endpoint') %>
+    </button>
+    <div class="btn-group">
+      <%= link_to fa_icon('download', text: 'JSON'), "#{apis_base_path}.json#{filter_params.any? ? "?#{filter_params.to_query}" : ''}", class: 'btn btn-default btn-sm', title: 'Exportar catálogo filtrado em JSON' %>
+      <%= link_to fa_icon('file-text-o', text: 'CSV'), "#{apis_base_path}.csv#{filter_params.any? ? "?#{filter_params.to_query}" : ''}", class: 'btn btn-default btn-sm', title: 'Exportar catálogo filtrado em CSV' %>
+    </div>
+    <% unless is_site_scope %>
+      <% if @swagger_exists %>
+        <%= link_to fa_icon('book', text: 'Swagger UI'), '/api-docs', target: '_blank', rel: 'noopener', class: 'btn btn-primary btn-sm' %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<% if is_site_scope %>
+  <div class="admin-users-summary" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <div class="summary-card">
+      <span class="summary-label">Total do Site</span>
+      <span class="summary-value"><%= @total_count %></span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Encurtador de URLs</span>
+      <span class="summary-value"><%= @shortener_count %> <small style="font-size: 12px; font-weight: normal;" class="text-muted">(<%= @short_urls_count %> links)</small></span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Uploads &amp; Mídia</span>
+      <span class="summary-value"><%= @uploads_count %></span>
+    </div>
+    <div class="summary-card summary-card-admin">
+      <span class="summary-label">Internas &amp; Engines</span>
+      <span class="summary-value"><%= @internal_count %></span>
+    </div>
+  </div>
+
+  <div class="alert alert-info" style="margin-top: 14px; margin-bottom: 16px;">
+    <strong><%= fa_icon('info-circle') %> Escopo do site interno:</strong>
+    Esta tela exibe apenas endpoints compatíveis com o subdomínio <code><%= request.host_with_port %></code>.
+    APIs globais (<code>/api/v1/*</code>, Swagger e tokens <code>App</code>) são gerenciadas exclusivamente no painel global (<code>/admin/apis</code>).
+  </div>
+<% else %>
+  <div class="admin-users-summary" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+    <div class="summary-card">
+      <span class="summary-label">Total Global</span>
+      <span class="summary-value"><%= @total_count %></span>
+    </div>
+    <div class="summary-card summary-card-admin">
+      <span class="summary-label">API REST v1</span>
+      <span class="summary-value"><%= @rest_v1_count %></span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-label">Documentação / Internas</span>
+      <span class="summary-value"><%= @docs_count.to_i + @internal_count.to_i %></span>
+    </div>
+    <div class="summary-card <%= @apps_count > 0 ? 'summary-card-admin' : 'summary-card-inactive' %>">
+      <span class="summary-label">Apps Autorizados</span>
+      <span class="summary-value">
+        <%= link_to @apps_count, admin_apis_path(tab: 'apps'), style: 'color: inherit; text-decoration: none;' %>
+      </span>
+    </div>
+  </div>
+
+  <div class="alert alert-info" style="margin-top: 14px; margin-bottom: 16px;">
+    <strong><%= fa_icon('shield') %> Autenticação da API REST v1 (escopo global):</strong>
+    Endpoints marcados com <code>App Token</code> exigem <code>code</code> + <code>api_token</code> cadastrados na aba
+    <%= link_to 'Apps & Tokens', admin_apis_path(tab: 'apps'), class: 'alert-link' %> (headers <code>weby-app-code</code> e <code>weby-api-token</code>).
+    O Swagger UI em <%= link_to '/api-docs', '/api-docs', target: '_blank', rel: 'noopener', class: 'alert-link' %> expõe a especificação
+    OpenAPI 3.0.1 (<%= @swagger_exists ? 'disponível' : 'arquivo ausente' %>).
+    APIs de subdomínio (encurtador, uploads S3, feeds, calendário e engines) ficam no menu <strong>APIs</strong> de cada site interno.
+  </div>
+<% end %>
+
+<ul class="nav nav-pills" style="margin-bottom: 14px; flex-wrap: wrap; display: flex; gap: 4px;">
+  <% base_tab_query = { search: @search.presence, auth: @auth.presence, http_method: @http_method.presence }.compact %>
+  <% unless is_site_scope %>
+    <li class="<%= 'active' if is_apps_tab %>">
+      <%= link_to admin_apis_path(tab: 'apps') do %>
+        <%= fa_icon('key', text: 'Apps & Tokens') %> <span class="badge"><%= @apps_count %></span>
+      <% end %>
+    </li>
+  <% end %>
+  <li class="<%= 'active' if !is_apps_tab && @category.blank? %>">
+    <%= link_to "#{apis_base_path}#{base_tab_query.any? ? "?#{base_tab_query.to_query}" : ''}" do %>
+      Todas <span class="badge"><%= @total_count %></span>
+    <% end %>
+  </li>
+  <% @categories.each do |cat| %>
+    <% tab_query = base_tab_query.merge(category: cat) %>
+    <li class="<%= 'active' if !is_apps_tab && @category == cat %>">
+      <%= link_to "#{apis_base_path}?#{tab_query.to_query}" do %>
+        <%= cat %> <span class="badge"><%= @counts_by_category[cat].to_i %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ul>
+
+<% if !is_apps_tab %>
+<div class="panel panel-default" style="margin-bottom: 16px;">
+  <div class="panel-body" style="padding: 12px 14px;">
+    <%= form_tag apis_base_path, method: :get, class: 'search', style: 'margin: 0;' do %>
+      <%= hidden_field_tag :category, @category if @category.present? %>
+      <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-6 form-group" style="margin-bottom: 8px;">
+          <%= text_field_tag :search, @search, placeholder: 'Buscar por nome, rota, controller ou descrição...', class: 'form-control input-sm' %>
+        </div>
+        <div class="col-xs-6 col-sm-3 col-md-2 form-group" style="margin-bottom: 8px;">
+          <%= select_tag :auth,
+              options_for_select(@auth_types, @auth),
+              include_blank: 'Qualquer auth',
+              class: 'form-control input-sm',
+              onchange: 'this.form.submit()' %>
+        </div>
+        <div class="col-xs-6 col-sm-3 col-md-2 form-group" style="margin-bottom: 8px;">
+          <%= select_tag :http_method,
+              options_for_select(@http_methods, @http_method),
+              include_blank: 'Qualquer método',
+              class: 'form-control input-sm',
+              onchange: 'this.form.submit()' %>
+        </div>
+        <div class="col-xs-6 col-sm-3 col-md-2 form-group text-right" style="margin-bottom: 8px; display: flex; gap: 6px; justify-content: flex-end;">
+          <button type="submit" class="btn btn-primary btn-sm" title="Filtrar"><%= fa_icon('search') %> Filtrar</button>
+          <% if has_active_filters %>
+            <%= link_to fa_icon('times'), apis_base_path, class: 'btn btn-default btn-sm', title: 'Limpar filtros', 'aria-label': 'Limpar filtros' %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%
+  method_badge_class = lambda do |method|
+    m = method.to_s
+    if m.include?('DELETE')
+      'label-danger'
+    elsif m.include?('POST')
+      'label-success'
+    elsif m.include?('PATCH') || m.include?('PUT')
+      'label-warning'
+    else
+      'label-primary'
+    end
+  end
+
+  auth_badge_class = lambda do |auth|
+    case auth.to_s
+    when 'App Token'
+      'label-info'
+    when 'Admin'
+      'label-danger'
+    when 'Sessão / Permissão'
+      'label-warning'
+    when /Bot Guard/
+      'label-default'
+    else
+      'label-success'
+    end
+  end
+%>
+
+<% if @endpoints.empty? %>
+  <div class="alert alert-warning">
+    Nenhum endpoint encontrado para os filtros aplicados.
+  </div>
+<% else %>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+    <p class="text-muted" style="margin: 0;">
+      Exibindo <strong><%= @endpoints.size %></strong> de <strong><%= @total_count %></strong> endpoint(s) catalogados.
+    </p>
+    <div style="display: flex; gap: 6px;">
+      <%= link_to fa_icon('download', text: 'Exportar JSON filtrado'), "#{apis_base_path}.json#{filter_params.any? ? "?#{filter_params.to_query}" : ''}", class: 'btn btn-default btn-xs' %>
+      <%= link_to fa_icon('file-text-o', text: 'Exportar CSV filtrado'), "#{apis_base_path}.csv#{filter_params.any? ? "?#{filter_params.to_query}" : ''}", class: 'btn btn-default btn-xs' %>
+    </div>
+  </div>
+
+  <% @grouped_endpoints.each do |group_name, entries| %>
+    <div class="panel panel-default" style="margin-bottom: 18px;">
+      <div class="panel-heading" style="display: flex; justify-content: space-between; align-items: center;">
+        <strong><%= group_name %></strong>
+        <span class="badge"><%= entries.size %></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle" style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th style="width: 110px;">Método</th>
+              <th>Rota / Endpoint</th>
+              <th>Escopo</th>
+              <th>Autenticação</th>
+              <th>Formato</th>
+              <th>Controller#Action</th>
+              <th style="width: 118px;" class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% entries.each do |ep| %>
+              <% primary_method = ep[:method].to_s.split('/').first.to_s.strip %>
+              <tr>
+                <td>
+                  <span class="label <%= method_badge_class.call(ep[:method]) %>" style="display: inline-block; min-width: 56px; text-align: center;">
+                    <%= ep[:method] %>
+                  </span>
+                </td>
+                <td>
+                  <code style="font-size: 12px; font-weight: 600;"><%= ep[:path] %></code>
+                  <div style="font-weight: 600; margin-top: 2px;"><%= ep[:name] %></div>
+                  <div class="text-muted" style="font-size: 12px;"><%= ep[:description] %></div>
+                </td>
+                <td>
+                  <span class="label label-default"><%= ep[:scope] %></span>
+                </td>
+                <td>
+                  <span class="label <%= auth_badge_class.call(ep[:auth]) %>"><%= ep[:auth] %></span>
+                </td>
+                <td>
+                  <span class="text-muted" style="font-size: 12px;"><%= ep[:format] %></span>
+                </td>
+                <td>
+                  <code style="font-size: 11px; color: #555; background: #f5f5f5;"><%= ep[:controller] %></code>
+                </td>
+                <td class="text-right" style="white-space: nowrap;">
+                  <button type="button"
+                          class="btn btn-primary btn-xs js-open-tester"
+                          data-method="<%= primary_method %>"
+                          data-path="<%= ep[:path] %>"
+                          data-auth="<%= ep[:auth] %>"
+                          data-name="<%= ep[:name] %>"
+                          title="Testar endpoint">
+                    <%= fa_icon('play') %>
+                  </button>
+                  <button type="button"
+                          class="btn btn-default btn-xs js-copy-text"
+                          data-copy="<%= ep[:path] %>"
+                          title="Copiar rota">
+                    <%= fa_icon('copy') %>
+                  </button>
+                  <% if ep[:linkable] %>
+                    <%= link_to fa_icon('external-link'), ep[:path], target: '_blank', rel: 'noopener', class: 'btn btn-default btn-xs', title: "Abrir #{ep[:path]}" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<% end %>
+
+<% if is_apps_tab %>
+<div id="tokens-app" class="panel panel-default" style="margin-top: 4px;">
+  <div class="panel-heading" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+    <strong><%= fa_icon('key', text: 'Gestão Inline de Tokens App (API REST v1)') %></strong>
+    <div>
+      <span class="badge"><%= @apps_count %></span>
+      <%= link_to 'Abrir tela completa', admin_apps_path, class: 'btn btn-default btn-xs', style: 'margin-left: 6px;' %>
+    </div>
+  </div>
+  <div class="panel-body">
+    <%= form_for @new_app, url: create_app_admin_apis_path, html: { class: 'form-inline', style: 'display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 16px;' } do |f| %>
+      <div class="form-group">
+        <label for="app_name" style="display: block; font-size: 12px; margin-bottom: 2px;">Nome do App</label>
+        <%= f.text_field :name, id: 'app_name', class: 'form-control input-sm', placeholder: 'Ex.: Portal Integrado', required: true, style: 'min-width: 220px;' %>
+      </div>
+      <div class="form-group">
+        <label for="app_code" style="display: block; font-size: 12px; margin-bottom: 2px;">Código (<code>weby-app-code</code>)</label>
+        <%= f.text_field :code, id: 'app_code', class: 'form-control input-sm', placeholder: 'Ex.: portal-integrado', required: true, style: 'min-width: 200px;' %>
+      </div>
+      <button type="submit" class="btn btn-success btn-sm">
+        <%= fa_icon('plus', text: 'Criar App e Gerar Token') %>
+      </button>
+    <% end %>
+
+    <% if @apps.empty? %>
+      <div class="alert alert-warning" style="margin-bottom: 0;">
+        Nenhum aplicativo cadastrado ainda. Crie um App acima para gerar o par <code>code</code> + <code>api_token</code>.
+      </div>
+    <% else %>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle" style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Código (<code>weby-app-code</code>)</th>
+              <th>Token (<code>weby-api-token</code>)</th>
+              <th style="width: 250px;" class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @apps.each do |app| %>
+              <%
+                token = app.api_token.to_s
+                masked_token = token.length > 4 ? "#{'•' * 12}#{token[-4, 4]}" : '••••••••'
+                headers_snippet = "weby-app-code: #{app.code}\nweby-api-token: #{token}"
+              %>
+              <tr>
+                <td>
+                  <strong><%= app.name %></strong>
+                  <div class="text-muted" style="font-size: 11px;">
+                    Criado em <%= app.created_at ? l(app.created_at, format: :short) : '-' %>
+                  </div>
+                </td>
+                <td>
+                  <code><%= app.code %></code>
+                </td>
+                <td>
+                  <code class="js-token-value"
+                        data-masked="<%= masked_token %>"
+                        data-full="<%= token %>"
+                        data-revealed="false"
+                        style="font-size: 12px;"><%= masked_token %></code>
+                  <button type="button"
+                          class="btn btn-default btn-xs js-toggle-token"
+                          title="Mostrar/ocultar token"
+                          style="margin-left: 4px;">
+                    <%= fa_icon('eye') %>
+                  </button>
+                  <button type="button"
+                          class="btn btn-default btn-xs js-copy-text"
+                          data-copy="<%= token %>"
+                          title="Copiar api_token">
+                    <%= fa_icon('copy') %>
+                  </button>
+                  <button type="button"
+                          class="btn btn-default btn-xs js-copy-text"
+                          data-copy="<%= headers_snippet %>"
+                          title="Copiar headers HTTP">
+                    Headers
+                  </button>
+                </td>
+                <td class="text-right" style="white-space: nowrap;">
+                  <button type="button"
+                          class="btn btn-primary btn-xs js-use-app-in-tester"
+                          data-app-code="<%= app.code %>"
+                          title="Usar este App no testador rápido">
+                    <%= fa_icon('play', text: 'Testar') %>
+                  </button>
+                  <%= link_to fa_icon('refresh', text: 'Rotacionar'),
+                              regenerate_app_token_admin_apis_path(app_id: app.id),
+                              method: :post,
+                              data: { confirm: "Gerar um novo token para \"#{app.name}\"? O token anterior deixará de funcionar imediatamente." },
+                              class: 'btn btn-warning btn-xs',
+                              title: 'Regenerar api_token' %>
+                  <%= link_to fa_icon('trash'),
+                              destroy_app_admin_apis_path(app_id: app.id),
+                              method: :delete,
+                              data: { confirm: "Remover o App \"#{app.name}\"? Integrações usando este token serão bloqueadas." },
+                              class: 'btn btn-danger btn-xs',
+                              title: 'Excluir App' %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<div class="modal fade" id="apiTesterModal" tabindex="-1" role="dialog" aria-labelledby="apiTesterModalLabel">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="apiTesterModalLabel">
+          <%= fa_icon('play-circle', text: 'Testador Rápido de Endpoints') %>
+          <small id="testerEndpointName" class="text-muted" style="margin-left: 6px;"></small>
+        </h4>
+      </div>
+      <div class="modal-body">
+        <div class="row" style="margin-bottom: 10px;">
+          <div class="col-xs-4 col-sm-3">
+            <label for="testerMethod" style="font-size: 12px;">Método</label>
+            <select id="testerMethod" class="form-control input-sm">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+              <option value="DELETE">DELETE</option>
+            </select>
+          </div>
+          <div class="col-xs-8 col-sm-9">
+            <label for="testerPath" style="font-size: 12px;">Rota (somente mesma origem, ex.: <code>/api/v1/sites</code>)</label>
+            <input type="text" id="testerPath" class="form-control input-sm" value="/api/v1/sites" placeholder="/api/v1/sites">
+          </div>
+        </div>
+
+        <div class="row" style="margin-bottom: 10px;">
+          <% unless is_site_scope %>
+            <div class="col-xs-12 col-sm-6">
+              <label for="testerAppSelect" style="font-size: 12px;">Autenticar com App Token</label>
+              <select id="testerAppSelect" class="form-control input-sm">
+                <option value="">Sem App Token (usar apenas sessão atual)</option>
+                <% @apps.each do |app| %>
+                  <option value="<%= app.code %>" data-token="<%= app.api_token %>">
+                    <%= app.name %> (<%= app.code %>)
+                  </option>
+                <% end %>
+              </select>
+            </div>
+          <% end %>
+          <div class="col-xs-12 <%= is_site_scope ? 'col-sm-12' : 'col-sm-6' %>">
+            <label for="testerQuery" style="font-size: 12px;">Query string opcional (ex.: <code>page=1&amp;per_page=5</code>)</label>
+            <input type="text" id="testerQuery" class="form-control input-sm" placeholder="page=1&per_page=5">
+          </div>
+        </div>
+
+        <div id="testerBodyGroup" style="display: none; margin-bottom: 10px;">
+          <label for="testerBody" style="font-size: 12px;">Corpo JSON (<code>Content-Type: application/json</code>)</label>
+          <textarea id="testerBody" class="form-control input-sm" rows="4" style="font-family: monospace;" placeholder='{"url": "/p/exemplo"}'></textarea>
+        </div>
+
+        <div id="testerWarning" class="alert alert-warning" style="display: none; padding: 8px 12px; margin-bottom: 10px; font-size: 12px;">
+          <%= fa_icon('exclamation-triangle') %> Atenção: métodos <strong>POST/PUT/PATCH/DELETE</strong> podem alterar dados neste ambiente.
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
+          <button type="button" id="testerSendBtn" class="btn btn-primary btn-sm">
+            <%= fa_icon('paper-plane', text: 'Enviar requisição') %>
+          </button>
+          <button type="button" id="testerCopyCurlBtn" class="btn btn-default btn-sm">
+            <%= fa_icon('terminal', text: 'Copiar cURL') %>
+          </button>
+          <button type="button" id="testerClearBtn" class="btn btn-default btn-sm" title="Limpar status, metadados e retorno da API">
+            <%= fa_icon('eraser', text: 'Limpar retorno') %>
+          </button>
+          <span id="testerStatusBadge" class="label label-default" style="display: none; font-size: 12px;"></span>
+          <span id="testerTiming" class="text-muted" style="font-size: 12px;"></span>
+        </div>
+
+        <div id="testerResponseMeta" class="text-muted" style="font-size: 12px; margin-bottom: 6px; display: none;"></div>
+        <pre id="testerResponseBody" style="max-height: 320px; overflow: auto; background: #1e293b; color: #e2e8f0; border: 1px solid #0f172a; padding: 12px; font-size: 12px; margin-bottom: 0;">Clique em "Enviar requisição" para inspecionar a resposta.</pre>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function copyText(text, btn) {
+      var done = function () {
+        if (!btn) return;
+        var original = btn.innerHTML;
+        btn.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>';
+        btn.classList.add('btn-success');
+        btn.classList.remove('btn-default');
+        setTimeout(function () {
+          btn.innerHTML = original;
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-default');
+        }, 1200);
+      };
+
+      function fallbackCopy() {
+        var container = (btn && btn.closest && btn.closest('.modal')) ? btn.closest('.modal') : document.body;
+        var input = document.createElement('textarea');
+        input.value = text;
+        input.setAttribute('readonly', 'readonly');
+        input.style.position = 'fixed';
+        input.style.top = '-9999px';
+        input.style.left = '-9999px';
+        input.style.opacity = '0';
+        container.appendChild(input);
+        input.focus();
+        input.select();
+        input.setSelectionRange(0, text.length);
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        container.removeChild(input);
+        if (btn && btn.focus) btn.focus();
+        done();
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    document.querySelectorAll('.js-copy-text').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        copyText(btn.getAttribute('data-copy') || '', btn);
+      });
+    });
+
+    document.querySelectorAll('.js-toggle-token').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var codeEl = btn.parentNode.querySelector('.js-token-value');
+        if (!codeEl) return;
+        var revealed = codeEl.getAttribute('data-revealed') === 'true';
+        if (revealed) {
+          codeEl.textContent = codeEl.getAttribute('data-masked');
+          codeEl.setAttribute('data-revealed', 'false');
+          btn.innerHTML = '<i class="fa fa-eye" aria-hidden="true"></i>';
+        } else {
+          codeEl.textContent = codeEl.getAttribute('data-full');
+          codeEl.setAttribute('data-revealed', 'true');
+          btn.innerHTML = '<i class="fa fa-eye-slash" aria-hidden="true"></i>';
+        }
+      });
+    });
+
+    var methodEl = document.getElementById('testerMethod');
+    var pathEl = document.getElementById('testerPath');
+    var appSelectEl = document.getElementById('testerAppSelect');
+    var queryEl = document.getElementById('testerQuery');
+    var bodyGroupEl = document.getElementById('testerBodyGroup');
+    var bodyEl = document.getElementById('testerBody');
+    var warningEl = document.getElementById('testerWarning');
+    var nameEl = document.getElementById('testerEndpointName');
+    var sendBtn = document.getElementById('testerSendBtn');
+    var copyCurlBtn = document.getElementById('testerCopyCurlBtn');
+    var statusBadge = document.getElementById('testerStatusBadge');
+    var timingEl = document.getElementById('testerTiming');
+    var metaEl = document.getElementById('testerResponseMeta');
+    var responseBodyEl = document.getElementById('testerResponseBody');
+    var clearBtn = document.getElementById('testerClearBtn');
+
+    var defaultResponsePlaceholder = 'Clique em "Enviar requisição" para inspecionar a resposta.';
+
+    function clearTesterResponse() {
+      statusBadge.style.display = 'none';
+      statusBadge.className = 'label label-default';
+      statusBadge.textContent = '';
+      timingEl.textContent = '';
+      metaEl.style.display = 'none';
+      metaEl.textContent = '';
+      responseBodyEl.textContent = defaultResponsePlaceholder;
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', clearTesterResponse);
+    }
+    var testerModalEl = document.getElementById('apiTesterModal');
+    if (testerModalEl) {
+      if (window.jQuery && window.jQuery(testerModalEl).on) {
+        window.jQuery(testerModalEl).on('hidden.bs.modal', clearTesterResponse);
+      }
+      testerModalEl.querySelectorAll('[data-dismiss="modal"]').forEach(function (btn) {
+        btn.addEventListener('click', clearTesterResponse);
+      });
+    }
+
+    function syncMethodUI() {
+      var m = (methodEl.value || 'GET').toUpperCase();
+      var needsBody = (m === 'POST' || m === 'PUT' || m === 'PATCH');
+      var isMutating = (m !== 'GET');
+      bodyGroupEl.style.display = needsBody ? 'block' : 'none';
+      warningEl.style.display = isMutating ? 'block' : 'none';
+    }
+
+    function openTesterModal(opts) {
+      if (opts.method) methodEl.value = opts.method;
+      if (opts.path) pathEl.value = opts.path;
+      if (opts.name) nameEl.textContent = opts.name;
+      if (opts.appCode && appSelectEl) appSelectEl.value = opts.appCode;
+      else if (opts.auth === 'App Token' && appSelectEl && appSelectEl.options.length > 1 && !appSelectEl.value) {
+        appSelectEl.selectedIndex = 1;
+      }
+      queryEl.value = '';
+      syncMethodUI();
+      if (window.jQuery && window.jQuery('#apiTesterModal').modal) {
+        window.jQuery('#apiTesterModal').modal('show');
+      } else {
+        document.getElementById('apiTesterModal').classList.add('in');
+        document.getElementById('apiTesterModal').style.display = 'block';
+      }
+    }
+
+    function buildRelativeUrl() {
+      var rawPath = (pathEl.value || '').trim();
+      if (!rawPath) return { error: 'Informe uma rota relativa (ex.: /api/v1/sites).' };
+      if (/^https?:\/\//i.test(rawPath) || rawPath.indexOf('//') === 0) {
+        return { error: 'Por segurança, apenas rotas relativas da mesma origem são permitidas.' };
+      }
+      if (rawPath.charAt(0) !== '/') rawPath = '/' + rawPath;
+      var q = (queryEl.value || '').trim().replace(/^\?/, '');
+      return { url: q ? (rawPath + (rawPath.indexOf('?') === -1 ? '?' : '&') + q) : rawPath };
+    }
+
+    function buildHeaders() {
+      var headers = { 'Accept': 'application/json, text/plain, */*' };
+      var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      if (csrfMeta && csrfMeta.content) {
+        headers['X-CSRF-Token'] = csrfMeta.content;
+      }
+      var selected = (appSelectEl && appSelectEl.options) ? appSelectEl.options[appSelectEl.selectedIndex] : null;
+      if (selected && selected.value) {
+        headers['weby-app-code'] = selected.value;
+        headers['weby-api-token'] = selected.getAttribute('data-token') || '';
+      }
+      return headers;
+    }
+
+    document.querySelectorAll('.js-open-tester').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openTesterModal({
+          method: btn.getAttribute('data-method') || 'GET',
+          path: btn.getAttribute('data-path') || '/api/v1/sites',
+          auth: btn.getAttribute('data-auth') || '',
+          name: btn.getAttribute('data-name') || ''
+        });
+      });
+    });
+
+    document.querySelectorAll('.js-use-app-in-tester').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        openTesterModal({
+          method: 'GET',
+          path: '/api/v1/sites',
+          appCode: btn.getAttribute('data-app-code') || '',
+          name: 'Testando App ' + (btn.getAttribute('data-app-code') || '')
+        });
+      });
+    });
+
+    methodEl.addEventListener('change', syncMethodUI);
+
+    copyCurlBtn.addEventListener('click', function () {
+      var built = buildRelativeUrl();
+      if (built.error) {
+        responseBodyEl.textContent = built.error;
+        return;
+      }
+      var m = (methodEl.value || 'GET').toUpperCase();
+      var fullUrl = window.location.origin + built.url;
+      var parts = ['curl -i -X ' + m];
+      var selected = (appSelectEl && appSelectEl.options) ? appSelectEl.options[appSelectEl.selectedIndex] : null;
+      if (selected && selected.value) {
+        var appCode = selected.value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        var appToken = (selected.getAttribute('data-token') || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+        parts.push('-H "weby-app-code: ' + appCode + '"');
+        parts.push('-H "weby-api-token: ' + appToken + '"');
+      }
+      parts.push('-H "Accept: application/json"');
+      if ((m === 'POST' || m === 'PUT' || m === 'PATCH') && bodyEl.value.trim()) {
+        parts.push('-H "Content-Type: application/json"');
+        parts.push("-d '" + bodyEl.value.trim().replace(/'/g, "'\\''") + "'");
+      }
+      parts.push('"' + fullUrl.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"');
+      var curlCmd = parts.join(' ');
+      copyText(curlCmd, copyCurlBtn);
+    });
+
+    sendBtn.addEventListener('click', function () {
+      var built = buildRelativeUrl();
+      if (built.error) {
+        statusBadge.style.display = 'inline-block';
+        statusBadge.className = 'label label-danger';
+        statusBadge.textContent = 'Bloqueado';
+        responseBodyEl.textContent = built.error;
+        return;
+      }
+
+      var m = (methodEl.value || 'GET').toUpperCase();
+      if (m !== 'GET') {
+        if (!window.confirm('Confirmar requisição ' + m + ' para ' + built.url + '?')) {
+          return;
+        }
+      }
+
+      var headers = buildHeaders();
+      var fetchOpts = { method: m, headers: headers, credentials: 'same-origin' };
+      if ((m === 'POST' || m === 'PUT' || m === 'PATCH') && bodyEl.value.trim()) {
+        headers['Content-Type'] = 'application/json';
+        fetchOpts.body = bodyEl.value.trim();
+      }
+
+      sendBtn.disabled = true;
+      statusBadge.style.display = 'inline-block';
+      statusBadge.className = 'label label-default';
+      statusBadge.textContent = 'Enviando...';
+      timingEl.textContent = '';
+      metaEl.style.display = 'none';
+      responseBodyEl.textContent = 'Aguardando resposta...';
+
+      var startedAt = (window.performance && performance.now) ? performance.now() : Date.now();
+      fetch(built.url, fetchOpts).then(function (resp) {
+        var contentType = resp.headers.get('content-type') || 'desconhecido';
+        return resp.text().then(function (rawText) {
+          var elapsed = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - startedAt);
+          statusBadge.className = 'label ' + (resp.status >= 200 && resp.status < 300 ? 'label-success' : (resp.status >= 400 ? 'label-danger' : 'label-warning'));
+          statusBadge.textContent = 'HTTP ' + resp.status + ' ' + resp.statusText;
+          timingEl.textContent = elapsed + ' ms';
+          metaEl.style.display = 'block';
+          metaEl.textContent = 'URL: ' + built.url + '  |  Content-Type: ' + contentType + '  |  Tamanho: ' + rawText.length + ' bytes';
+
+          var output = rawText;
+          if (contentType.indexOf('json') !== -1) {
+            try { output = JSON.stringify(JSON.parse(rawText), null, 2); } catch (e) {}
+          }
+          if (output.length > 20000) {
+            output = output.slice(0, 20000) + '\n\n... [resposta truncada em 20.000 caracteres]';
+          }
+          responseBodyEl.textContent = output || '(corpo vazio)';
+        });
+      }).catch(function (err) {
+        statusBadge.className = 'label label-danger';
+        statusBadge.textContent = 'Erro de rede';
+        responseBodyEl.textContent = 'Falha ao executar requisição: ' + (err && err.message ? err.message : String(err));
+      }).then(function () {
+        sendBtn.disabled = false;
+      });
+    });
+
+    syncMethodUI();
+  })();
+</script>
