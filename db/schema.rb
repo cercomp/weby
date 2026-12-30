@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_214000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_134000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -129,11 +129,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_214000) do
   create_table "apps", force: :cascade do |t|
     t.string "name"
     t.string "code"
-    t.boolean "active"
+    t.boolean "active", default: true
     t.string "api_token"
     t.string "access_token"
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.jsonb "permissions", default: [], null: false
+    t.boolean "all_sites", default: false, null: false
+    t.jsonb "allowed_site_ids", default: [], null: false
+    t.bigint "created_site_id"
+    t.index ["created_site_id"], name: "index_apps_on_created_site_id"
   end
 
   create_table "auth_sources", id: :serial, force: :cascade do |t|

@@ -656,15 +656,21 @@ guides:
     keywords: api rest v1 swagger openapi token app_token weby-app-code weby-api-token pages menus menu_items site_id curl json csv
     mock_url: Painel Global · APIs (/admin/apis) | Site interno · APIs (/admin/apis)
     mock_text: "Global: 18 endpoints + aba Apps & Tokens. Site interno: 35 endpoints com :site_id preenchido."
-    tip: "As rotas GET de pages, menus e menu_items (/api/v1/:site_id/pages, /api/v1/:site_id/menus e /api/v1/:site_id/menu_items/:id) são públicas e retornam apenas conteúdo publicado. Operações de escrita (POST/PATCH/PUT) exigem App Token."
+    tip: "As rotas GET de pages, news, events, banners, menus e menu_items (/api/v1/:site_id/...) são públicas e retornam apenas conteúdo publicado/disponível. Operações de escrita (POST/PATCH/PUT) exigem App Token."
     steps:
-      - "No admin global (/admin/apis), use a primeira aba Apps & Tokens (?tab=apps) para criar aplicativos, revelar/copiar o par weby-app-code + weby-api-token, rotacionar ou excluir tokens."
+      - "No admin global (/admin/apis), use a primeira aba Apps & Tokens (?tab=apps) para criar aplicativos, marcar permissões granulares por endpoint (globais e locais), definir se o App acessa todos os sites ou sites específicos, ativar/desativar, revelar/copiar o par weby-app-code + weby-api-token, rotacionar ou excluir tokens."
       - "Use as abas Todas, Documentação, API REST v1 e Internas & Engines no admin global para consultar os 18 endpoints de escopo Global (incluindo Swagger UI em /api-docs)."
-      - "Dentro de cada site interno, abra o menu Administração → APIs (/admin/apis) para consultar os 35 endpoints do subdomínio, já com o site_id real preenchido nas rotas /api/v1/:site_id/..."
+      - "Dentro de cada site interno, administradores globais e locais podem abrir Administração → APIs (/admin/apis) para consultar os 35 endpoints do subdomínio (com o site_id preenchido) e gerenciar Apps & Permissões exclusivos do site na aba ?tab=apps."
       - "Use os botões JSON ou CSV para baixar o catálogo filtrado (UTF-8 com BOM no CSV)."
       - "Clique no botão de play (Testar endpoint) para executar requisições same-origin, copiar o comando cURL em linha única e limpar o retorno quando necessário (o retorno também é limpo automaticamente ao fechar o modal)."
 
 changelog:
+  - date: "2026-12"
+    title: Endpoints locais /api/v1/:site_id/ para notícias, eventos e banners
+    desc: Adicionados os métodos padrão index, show (GET públicos) e create, update (App Token) para news (Journal::News), events (Calendar::Event) e banners (Sticker::Banner), com as respectivas permissões granulares em /admin/apis.
+  - date: "2026-12"
+    title: Permissões granulares para APIs autenticadas globais e locais (/admin/apis)
+    desc: Os tokens App agora suportam ativação/desativação, permissões por endpoint (11 globais e 10 locais) e restrição por site (/api/v1/:site_id/*), retornando HTTP 403 quando não autorizado. Administradores locais também ganharam acesso ao /admin/apis do próprio site para criar e gerenciar Apps locais.
   - date: "2026-12"
     title: Ajuda em tela ampliada e compatível com modo escuro
     desc: O painel lateral de ajuda (Alt+H) agora possui contraste completo no modo escuro e novos conteúdos para Painel Global, Painel de Controle do Site, Histórico Global (/admin/activity_records), URLs Curtas (/admin/short_urls) e Governança de Mídia (/admin/media_governance).

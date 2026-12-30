@@ -1,6 +1,6 @@
 <%
   is_site_scope = !!@is_site_scope
-  is_apps_tab = !is_site_scope && @active_tab == 'apps'
+  is_apps_tab = @active_tab == 'apps'
   apis_base_path = @apis_index_path || admin_apis_path
   filter_params = {
     search: @search.presence,
@@ -107,13 +107,11 @@
 
 <ul class="nav nav-pills" style="margin-bottom: 14px; flex-wrap: wrap; display: flex; gap: 4px;">
   <% base_tab_query = { search: @search.presence, auth: @auth.presence, http_method: @http_method.presence }.compact %>
-  <% unless is_site_scope %>
-    <li class="<%= 'active' if is_apps_tab %>">
-      <%= link_to admin_apis_path(tab: 'apps') do %>
-        <%= fa_icon('key', text: 'Apps & Tokens') %> <span class="badge"><%= @apps_count %></span>
-      <% end %>
-    </li>
-  <% end %>
+  <li class="<%= 'active' if is_apps_tab %>">
+    <%= link_to "#{apis_base_path}?tab=apps" do %>
+      <%= fa_icon('key', text: is_site_scope ? 'Apps & Permissões' : 'Apps & Tokens') %> <span class="badge"><%= @apps_count %></span>
+    <% end %>
+  </li>
   <li class="<%= 'active' if !is_apps_tab && @category.blank? %>">
     <%= link_to "#{apis_base_path}#{base_tab_query.any? ? "?#{base_tab_query.to_query}" : ''}" do %>
       Todas <span class="badge"><%= @total_count %></span>
@@ -285,114 +283,7 @@
 <% end %>
 
 <% if is_apps_tab %>
-<div id="tokens-app" class="panel panel-default" style="margin-top: 4px;">
-  <div class="panel-heading" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
-    <strong><%= fa_icon('key', text: 'Gestão Inline de Tokens App (API REST v1)') %></strong>
-    <div>
-      <span class="badge"><%= @apps_count %></span>
-      <%= link_to 'Abrir tela completa', admin_apps_path, class: 'btn btn-default btn-xs', style: 'margin-left: 6px;' %>
-    </div>
-  </div>
-  <div class="panel-body">
-    <%= form_for @new_app, url: create_app_admin_apis_path, html: { class: 'form-inline', style: 'display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 16px;' } do |f| %>
-      <div class="form-group">
-        <label for="app_name" style="display: block; font-size: 12px; margin-bottom: 2px;">Nome do App</label>
-        <%= f.text_field :name, id: 'app_name', class: 'form-control input-sm', placeholder: 'Ex.: Portal Integrado', required: true, style: 'min-width: 220px;' %>
-      </div>
-      <div class="form-group">
-        <label for="app_code" style="display: block; font-size: 12px; margin-bottom: 2px;">Código (<code>weby-app-code</code>)</label>
-        <%= f.text_field :code, id: 'app_code', class: 'form-control input-sm', placeholder: 'Ex.: portal-integrado', required: true, style: 'min-width: 200px;' %>
-      </div>
-      <button type="submit" class="btn btn-success btn-sm">
-        <%= fa_icon('plus', text: 'Criar App e Gerar Token') %>
-      </button>
-    <% end %>
-
-    <% if @apps.empty? %>
-      <div class="alert alert-warning" style="margin-bottom: 0;">
-        Nenhum aplicativo cadastrado ainda. Crie um App acima para gerar o par <code>code</code> + <code>api_token</code>.
-      </div>
-    <% else %>
-      <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle" style="margin-bottom: 0;">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Código (<code>weby-app-code</code>)</th>
-              <th>Token (<code>weby-api-token</code>)</th>
-              <th style="width: 250px;" class="text-right">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @apps.each do |app| %>
-              <%
-                token = app.api_token.to_s
-                masked_token = token.length > 4 ? "#{'•' * 12}#{token[-4, 4]}" : '••••••••'
-                headers_snippet = "weby-app-code: #{app.code}\nweby-api-token: #{token}"
-              %>
-              <tr>
-                <td>
-                  <strong><%= app.name %></strong>
-                  <div class="text-muted" style="font-size: 11px;">
-                    Criado em <%= app.created_at ? l(app.created_at, format: :short) : '-' %>
-                  </div>
-                </td>
-                <td>
-                  <code><%= app.code %></code>
-                </td>
-                <td>
-                  <code class="js-token-value"
-                        data-masked="<%= masked_token %>"
-                        data-full="<%= token %>"
-                        data-revealed="false"
-                        style="font-size: 12px;"><%= masked_token %></code>
-                  <button type="button"
-                          class="btn btn-default btn-xs js-toggle-token"
-                          title="Mostrar/ocultar token"
-                          style="margin-left: 4px;">
-                    <%= fa_icon('eye') %>
-                  </button>
-                  <button type="button"
-                          class="btn btn-default btn-xs js-copy-text"
-                          data-copy="<%= token %>"
-                          title="Copiar api_token">
-                    <%= fa_icon('copy') %>
-                  </button>
-                  <button type="button"
-                          class="btn btn-default btn-xs js-copy-text"
-                          data-copy="<%= headers_snippet %>"
-                          title="Copiar headers HTTP">
-                    Headers
-                  </button>
-                </td>
-                <td class="text-right" style="white-space: nowrap;">
-                  <button type="button"
-                          class="btn btn-primary btn-xs js-use-app-in-tester"
-                          data-app-code="<%= app.code %>"
-                          title="Usar este App no testador rápido">
-                    <%= fa_icon('play', text: 'Testar') %>
-                  </button>
-                  <%= link_to fa_icon('refresh', text: 'Rotacionar'),
-                              regenerate_app_token_admin_apis_path(app_id: app.id),
-                              method: :post,
-                              data: { confirm: "Gerar um novo token para \"#{app.name}\"? O token anterior deixará de funcionar imediatamente." },
-                              class: 'btn btn-warning btn-xs',
-                              title: 'Regenerar api_token' %>
-                  <%= link_to fa_icon('trash'),
-                              destroy_app_admin_apis_path(app_id: app.id),
-                              method: :delete,
-                              data: { confirm: "Remover o App \"#{app.name}\"? Integrações usando este token serão bloqueadas." },
-                              class: 'btn btn-danger btn-xs',
-                              title: 'Excluir App' %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    <% end %>
-  </div>
-</div>
+  <%= render 'admin/apis/apps_tab' %>
 <% end %>
 
 <div class="modal fade" id="apiTesterModal" tabindex="-1" role="dialog" aria-labelledby="apiTesterModalLabel">
@@ -539,6 +430,78 @@
           codeEl.textContent = codeEl.getAttribute('data-full');
           codeEl.setAttribute('data-revealed', 'true');
           btn.innerHTML = '<i class="fa fa-eye-slash" aria-hidden="true"></i>';
+        }
+      });
+    });
+
+    document.querySelectorAll('.js-check-group').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var selector = link.getAttribute('data-target');
+        var checked = link.getAttribute('data-checked') === 'true';
+        if (!selector) return;
+        document.querySelectorAll(selector).forEach(function (cb) {
+          cb.checked = checked;
+        });
+      });
+    });
+
+    document.querySelectorAll('.js-toggle-sites-box').forEach(function (cb) {
+      function sync() {
+        var targetSel = cb.getAttribute('data-target');
+        var box = targetSel ? document.querySelector(targetSel) : null;
+        if (!box) return;
+        box.style.opacity = cb.checked ? '0.45' : '1';
+        box.querySelectorAll('input[type="checkbox"]').forEach(function (item) {
+          item.disabled = cb.checked;
+        });
+      }
+      cb.addEventListener('change', sync);
+      sync();
+    });
+
+    var editModal = document.getElementById('editAppPermissionsModal');
+    var editForm = document.getElementById('editAppPermissionsForm');
+    document.querySelectorAll('.js-edit-app-perms').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!editModal || !editForm) return;
+        editForm.setAttribute('action', btn.getAttribute('data-update-url') || '');
+        var titleEl = document.getElementById('editAppTitle');
+        if (titleEl) titleEl.textContent = btn.getAttribute('data-app-name') || '';
+
+        var nameInput = document.getElementById('edit_app_name');
+        var codeInput = document.getElementById('edit_app_code');
+        var activeInput = document.getElementById('edit_app_active');
+        var allSitesInput = document.getElementById('edit_app_all_sites');
+
+        if (nameInput) nameInput.value = btn.getAttribute('data-app-name') || '';
+        if (codeInput) codeInput.value = btn.getAttribute('data-app-code') || '';
+        if (activeInput) activeInput.checked = btn.getAttribute('data-app-active') === 'true';
+
+        var perms = [];
+        try { perms = JSON.parse(btn.getAttribute('data-app-permissions') || '[]'); } catch (e) {}
+        editModal.querySelectorAll('.js-edit-perm').forEach(function (cb) {
+          cb.checked = perms.indexOf(cb.value) !== -1;
+        });
+
+        if (allSitesInput) {
+          allSitesInput.checked = btn.getAttribute('data-app-all-sites') === 'true';
+          var ev = document.createEvent('Event');
+          ev.initEvent('change', true, true);
+          allSitesInput.dispatchEvent(ev);
+        }
+
+        var siteIds = [];
+        try { siteIds = JSON.parse(btn.getAttribute('data-app-site-ids') || '[]'); } catch (e) {}
+        editModal.querySelectorAll('.js-edit-site-id').forEach(function (cb) {
+          cb.checked = siteIds.indexOf(parseInt(cb.value, 10)) !== -1;
+        });
+
+        if (window.jQuery && window.jQuery(editModal).modal) {
+          window.jQuery(editModal).modal('show');
+        } else {
+          editModal.classList.add('in');
+          editModal.style.display = 'block';
         }
       });
     });

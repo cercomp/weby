@@ -172,7 +172,15 @@ Rails.application.routes.draw do
           delete :destroy_many
         end
       end
-      resources :apis, only: [:index]
+      resources :apis, only: [:index] do
+        collection do
+          post :create_app, path: 'apps'
+          patch 'apps/:app_id', to: 'apis#update_app', as: :update_app
+          put 'apps/:app_id/toggle', to: 'apis#toggle_app', as: :toggle_app
+          post 'apps/:app_id/regenerate_token', to: 'apis#regenerate_app_token', as: :regenerate_app_token
+          delete 'apps/:app_id', to: 'apis#destroy_app', as: :destroy_app
+        end
+      end
       resources :short_urls, except: [:show] do
         member do
           put :toggle
@@ -189,6 +197,9 @@ Rails.application.routes.draw do
       namespace :v1 do
         scope ':site_id', constraints: { site_id: /\d+/ } do
           resources :pages, only: [:index, :show, :create, :update]
+          resources :news, only: [:index, :show, :create, :update]
+          resources :events, only: [:index, :show, :create, :update]
+          resources :banners, only: [:index, :show, :create, :update]
           resources :menus, only: [:index]
           get 'menu_items/:id', to: 'menu_items#index', as: :menu_items_by_menu
           resources :menu_items, only: [:create, :update]
@@ -253,6 +264,8 @@ Rails.application.routes.draw do
       resources :apis, only: [:index] do
         collection do
           post :create_app, path: 'apps'
+          patch 'apps/:app_id', to: 'apis#update_app', as: :update_app
+          put 'apps/:app_id/toggle', to: 'apis#toggle_app', as: :toggle_app
           post 'apps/:app_id/regenerate_token', to: 'apis#regenerate_app_token', as: :regenerate_app_token
           delete 'apps/:app_id', to: 'apis#destroy_app', as: :destroy_app
         end

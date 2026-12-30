@@ -3,6 +3,9 @@
 class Admin::ApisController < Admin::BaseController
   def index
     @is_site_scope = false
+    @apis_index_path = admin_apis_path
+    @apps_create_path = create_app_admin_apis_path
+    @can_manage_global_apps = true
     @active_tab = params[:tab].to_s == 'apps' ? 'apps' : 'endpoints'
     @search = params[:search].to_s.strip
     @category = params[:category].to_s.strip
@@ -40,7 +43,11 @@ class Admin::ApisController < Admin::BaseController
         @swagger_exists = File.exist?(Rails.root.join('swagger', 'v1', 'swagger.yaml'))
         @apps = safe_apps_list
         @apps_count = @apps.size
-        @new_app = App.new
+        @new_app = App.new(active: true, all_sites: false, permissions: [], allowed_site_ids: [])
+        @sites_list = safe_sites_list
+        @sites_by_id = @sites_list.index_by(&:id)
+        @global_permissions = App.global_permissions
+        @site_permissions = App.site_permissions
         @short_urls_count = 0
       end
 
@@ -68,10 +75,39 @@ class Admin::ApisController < Admin::BaseController
     app = App.new(app_params)
     if app.save
       record_activity('created_app', app)
-      flash[:success] = "App \"#{app.name}\" criado com sucesso e token gerado."
+      flash[:success] = "App \"#{app.name}\" criado com sucesso e token gerado (#{app.permissions_list.size} permissão(ões))."
     else
       flash[:error] = "Não foi possível criar o App: #{app.errors.full_messages.to_sentence}."
     end
+    redirect_to admin_apis_path(tab: 'apps')
+  end
+
+  def update_app
+    app = App.find(params[:app_id])
+    if app.update(app_params)
+      record_activity('updated_app', app)
+      flash[:success] = "Permissões do App \"#{app.name}\" atualizadas (#{app.permissions_list.size} permissão(ões))."
+    else
+      flash[:error] = "Não foi possível atualizar o App \"#{app.name}\": #{app.errors.full_messages.to_sentence}."
+    end
+    redirect_to admin_apis_path(tab: 'apps')
+  rescue ActiveRecord::RecordNotFound
+    flash[:error] = 'App não encontrado.'
+    redirect_to admin_apis_path(tab: 'apps')
+  end
+
+  def toggle_app
+    app = App.find(params[:app_id])
+    new_state = !app.active_for_api?
+    if app.update(active: new_state)
+      record_activity('updated_app', app)
+      flash[:success] = "App \"#{app.name}\" #{new_state ? 'ativado' : 'desativado'} com sucesso."
+    else
+      flash[:error] = "Não foi possível alterar o status de \"#{app.name}\"."
+    end
+    redirect_to admin_apis_path(tab: 'apps')
+  rescue ActiveRecord::RecordNotFound
+    flash[:error] = 'App não encontrado.'
     redirect_to admin_apis_path(tab: 'apps')
   end
 
@@ -107,13 +143,26 @@ class Admin::ApisController < Admin::BaseController
   private
 
   def app_params
-    params.require(:app).permit(:name, :code)
+    raw = params.require(:app).permit(:name, :code, :active, :all_sites, permissions: [], allowed_site_ids: [])
+    raw[:permissions] = App.sanitize_permissions(raw[:permissions])
+    raw[:allowed_site_ids] = App.sanitize_site_ids(raw[:allowed_site_ids])
+    raw[:permissions] = [] unless params[:app].key?(:permissions)
+    raw[:allowed_site_ids] = [] unless params[:app].key?(:allowed_site_ids)
+    raw
   end
 
   def safe_apps_list
     return [] unless App.respond_to?(:table_exists?) && App.table_exists?
 
     App.order(:name).to_a
+  rescue StandardError
+    []
+  end
+
+  def safe_sites_list
+    return [] unless Site.respond_to?(:table_exists?) && Site.table_exists?
+
+    Site.order(:title, :name).select(:id, :title, :name).to_a
   rescue StandardError
     []
   end

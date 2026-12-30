@@ -1,0 +1,388 @@
+<%
+  is_site_scope = !!@is_site_scope
+  current_site_id = is_site_scope ? current_site&.id : nil
+  global_perms = @global_permissions || App.global_permissions
+  site_perms = @site_permissions || App.site_permissions
+  sites_list = @sites_list || []
+  sites_by_id = @sites_by_id || {}
+  create_url = @apps_create_path || (is_site_scope ? create_app_site_admin_apis_path : create_app_admin_apis_path)
+  can_manage_global = !!@can_manage_global_apps
+%>
+
+<div id="tokens-app" class="panel panel-default" style="margin-top: 4px;">
+  <div class="panel-heading" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+    <strong>
+      <%= fa_icon('key', text: is_site_scope ? "Tokens & Permissões de API do Site (#{current_site.title})" : 'Gestão de Tokens App & Permissões (API REST v1)') %>
+    </strong>
+    <div>
+      <span class="badge"><%= @apps_count %></span>
+      <% unless is_site_scope %>
+        <%= link_to 'Abrir tela completa', admin_apps_path, class: 'btn btn-default btn-xs', style: 'margin-left: 6px;' %>
+      <% end %>
+    </div>
+  </div>
+  <div class="panel-body">
+    <% if is_site_scope %>
+      <div class="alert alert-info" style="font-size: 12px; padding: 8px 12px; margin-bottom: 14px;">
+        <strong><%= fa_icon('lock') %> Escopo local:</strong>
+        Novos aplicativos criados aqui recebem acesso <strong>exclusivo a este site</strong> (<code>site_id = <%= current_site_id %></code>) e apenas às permissões locais selecionadas abaixo (escrita de páginas, notícias, eventos, banners e itens de menu). Apps globais ou compartilhados aparecem como somente leitura para administradores locais.
+      </div>
+    <% else %>
+      <div class="alert alert-info" style="font-size: 12px; padding: 8px 12px; margin-bottom: 14px;">
+        <strong><%= fa_icon('shield') %> Menor privilégio:</strong>
+        Cada aplicativo só acessa os endpoints explicitamente marcados abaixo. Para endpoints de site (<code>/api/v1/:site_id/*</code>), escolha <strong>Todos os sites</strong> ou selecione os sites autorizados. Requisições sem permissão retornam <code>HTTP 403 Forbidden</code>.
+      </div>
+    <% end %>
+
+    <%= form_for @new_app, url: create_url, html: { style: 'background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 14px; margin-bottom: 18px;' } do |f| %>
+      <div class="row">
+        <div class="col-xs-12 col-sm-5 form-group" style="margin-bottom: 10px;">
+          <label for="app_name" style="font-size: 12px;">Nome do App</label>
+          <%= f.text_field :name, id: 'app_name', class: 'form-control input-sm', placeholder: 'Ex.: Portal Integrado', required: true %>
+        </div>
+        <div class="col-xs-12 col-sm-4 form-group" style="margin-bottom: 10px;">
+          <label for="app_code" style="font-size: 12px;">Código (<code>weby-app-code</code>)</label>
+          <%= f.text_field :code, id: 'app_code', class: 'form-control input-sm', placeholder: 'Ex.: portal-integrado', required: true %>
+        </div>
+        <div class="col-xs-12 col-sm-3 form-group" style="margin-bottom: 10px; padding-top: 22px;">
+          <label style="font-weight: normal; font-size: 12px; cursor: pointer;">
+            <%= f.check_box :active, checked: true %> Ativo imediatamente
+          </label>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top: 4px;">
+        <% unless is_site_scope %>
+          <div class="col-xs-12 col-md-6" style="margin-bottom: 10px;">
+            <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+              <span>Permissões Globais (<code>/api/v1/*</code>)</span>
+              <span style="font-weight: normal;">
+                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                ·
+                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+              </span>
+            </div>
+            <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+              <% global_perms.each do |perm| %>
+                <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
+                  <%= check_box_tag 'app[permissions][]', perm[:key], false, class: 'js-create-global-perm' %>
+                  <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                  <%= perm[:label] %>
+                  <code style="font-size: 10px;"><%= perm[:path] %></code>
+                </label>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <div class="col-xs-12 <%= is_site_scope ? 'col-md-12' : 'col-md-6' %>" style="margin-bottom: 10px;">
+          <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+            <span>Permissões Locais / Escrita por Site (<code>/api/v1/:site_id/*</code>)</span>
+            <span style="font-weight: normal;">
+              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+              ·
+              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+            </span>
+          </div>
+          <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+            <% site_perms.each do |perm| %>
+              <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
+                <%= check_box_tag 'app[permissions][]', perm[:key], false, class: 'js-create-site-perm' %>
+                <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                <%= perm[:label] %>
+                <code style="font-size: 10px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
+              </label>
+            <% end %>
+          </div>
+
+          <% unless is_site_scope %>
+            <div style="margin-top: 10px;">
+              <label style="font-size: 12px; font-weight: 600; cursor: pointer; display: block;">
+                <%= f.check_box :all_sites, id: 'create_app_all_sites', class: 'js-toggle-sites-box', data: { target: '#create_app_sites_box' } %>
+                Autorizar em <strong>todos os sites</strong> (acesso global em <code>/api/v1/:site_id/*</code>)
+              </label>
+              <div id="create_app_sites_box" style="margin-top: 6px; max-height: 110px; overflow-y: auto; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 6px 10px;">
+                <% if sites_list.empty? %>
+                  <span class="text-muted" style="font-size: 11px;">Nenhum site disponível.</span>
+                <% else %>
+                  <% sites_list.each do |s| %>
+                    <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 11px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
+                      <%= check_box_tag 'app[allowed_site_ids][]', s.id, false %>
+                      <%= s.title.presence || s.name %> <span class="text-muted">(#<%= s.id %>)</span>
+                    </label>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div style="margin-top: 8px;">
+        <button type="submit" class="btn btn-success btn-sm">
+          <%= fa_icon('plus', text: is_site_scope ? 'Criar App Local e Gerar Token' : 'Criar App e Gerar Token') %>
+        </button>
+      </div>
+    <% end %>
+
+    <% if @apps.empty? %>
+      <div class="alert alert-warning" style="margin-bottom: 0;">
+        <%= is_site_scope ? 'Nenhum aplicativo autorizado para este site ainda. Crie um App local acima ou conceda permissão a este site no painel global.' : 'Nenhum aplicativo cadastrado ainda. Crie um App acima para gerar o par code + api_token.' %>
+      </div>
+    <% else %>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle" style="margin-bottom: 0;">
+          <thead>
+            <tr>
+              <th>App / Status</th>
+              <th>Código &amp; Token</th>
+              <th>Escopo de Sites</th>
+              <th>Permissões</th>
+              <th style="width: 245px;" class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @apps.each do |app| %>
+              <%
+                is_owned_by_site = is_site_scope && app.site_owned?(current_site_id)
+                can_manage = !is_site_scope || can_manage_global || is_owned_by_site
+                can_view_secret = !is_site_scope || can_manage_global || is_owned_by_site
+                is_active = app.active_for_api?
+                perms = app.permissions_list
+                site_ids = app.allowed_site_ids_list
+                all_sites = app.respond_to?(:all_sites) && app.all_sites == true
+
+                token = app.api_token.to_s
+                masked_token = token.length > 4 ? "#{'•' * 12}#{token[-4, 4]}" : '••••••••'
+                headers_snippet = "weby-app-code: #{app.code}\nweby-api-token: #{token}"
+
+                update_url = is_site_scope ? update_app_site_admin_apis_path(app_id: app.id) : update_app_admin_apis_path(app_id: app.id)
+                toggle_url = is_site_scope ? toggle_app_site_admin_apis_path(app_id: app.id) : toggle_app_admin_apis_path(app_id: app.id)
+                regen_url = is_site_scope ? regenerate_app_token_site_admin_apis_path(app_id: app.id) : regenerate_app_token_admin_apis_path(app_id: app.id)
+                destroy_url = is_site_scope ? destroy_app_site_admin_apis_path(app_id: app.id) : destroy_app_admin_apis_path(app_id: app.id)
+              %>
+              <tr class="<%= 'text-muted' unless is_active %>">
+                <td>
+                  <strong><%= app.name %></strong>
+                  <% if is_active %>
+                    <span class="label label-success" style="margin-left: 4px;">Ativo</span>
+                  <% else %>
+                    <span class="label label-default" style="margin-left: 4px;">Inativo</span>
+                  <% end %>
+                  <% if is_site_scope && !is_owned_by_site %>
+                    <span class="label label-info" style="margin-left: 4px;">Global / Compartilhado</span>
+                  <% end %>
+                  <div class="text-muted" style="font-size: 11px;">
+                    Criado em <%= app.created_at ? l(app.created_at, format: :short) : '-' %>
+                  </div>
+                </td>
+                <td>
+                  <div><code><%= app.code %></code></div>
+                  <div style="margin-top: 3px; white-space: nowrap;">
+                    <% if can_view_secret %>
+                      <code class="js-token-value"
+                            data-masked="<%= masked_token %>"
+                            data-full="<%= token %>"
+                            data-revealed="false"
+                            style="font-size: 11px;"><%= masked_token %></code>
+                      <button type="button" class="btn btn-default btn-xs js-toggle-token" title="Mostrar/ocultar token" style="margin-left: 3px;">
+                        <%= fa_icon('eye') %>
+                      </button>
+                      <button type="button" class="btn btn-default btn-xs js-copy-text" data-copy="<%= token %>" title="Copiar api_token">
+                        <%= fa_icon('copy') %>
+                      </button>
+                      <button type="button" class="btn btn-default btn-xs js-copy-text" data-copy="<%= headers_snippet %>" title="Copiar headers HTTP">
+                        Headers
+                      </button>
+                    <% else %>
+                      <code style="font-size: 11px; color: #777;">Token protegido (Global)</code>
+                    <% end %>
+                  </div>
+                </td>
+                <td style="font-size: 11px;">
+                  <% if all_sites %>
+                    <span class="label label-primary">Todos os sites</span>
+                  <% elsif site_ids.any? %>
+                    <% site_ids.first(3).each do |sid| %>
+                      <% s_obj = sites_by_id[sid] %>
+                      <span class="label label-default" style="display: inline-block; margin-bottom: 2px;">
+                        <%= s_obj ? (s_obj.title.presence || s_obj.name) : "Site ##{sid}" %>
+                      </span>
+                    <% end %>
+                    <% if site_ids.size > 3 %>
+                      <span class="text-muted">+<%= site_ids.size - 3 %></span>
+                    <% end %>
+                  <% else %>
+                    <span class="text-muted">Apenas global</span>
+                  <% end %>
+                </td>
+                <td style="font-size: 11px; max-width: 260px;">
+                  <% if perms.empty? %>
+                    <span class="label label-warning">Sem permissões</span>
+                  <% elsif perms.size == App::ALL_PERMISSION_KEYS.size %>
+                    <span class="label label-success">Acesso completo (<%= perms.size %>)</span>
+                  <% else %>
+                    <% perms.first(3).each do |pk| %>
+                      <code style="font-size: 10px; display: inline-block; margin: 1px 2px 1px 0;"><%= pk %></code>
+                    <% end %>
+                    <% if perms.size > 3 %>
+                      <span class="text-muted">+<%= perms.size - 3 %> (<%= perms.size %> total)</span>
+                    <% end %>
+                  <% end %>
+                </td>
+                <td class="text-right" style="white-space: nowrap;">
+                  <% if can_manage %>
+                    <button type="button"
+                            class="btn btn-info btn-xs js-edit-app-perms"
+                            data-update-url="<%= update_url %>"
+                            data-app-name="<%= app.name %>"
+                            data-app-code="<%= app.code %>"
+                            data-app-active="<%= is_active %>"
+                            data-app-all-sites="<%= all_sites %>"
+                            data-app-permissions="<%= perms.to_json %>"
+                            data-app-site-ids="<%= site_ids.to_json %>"
+                            data-is-global-app="<%= !is_owned_by_site && is_site_scope %>"
+                            title="Editar permissões">
+                      <%= fa_icon('shield', text: 'Permissões') %>
+                    </button>
+                    <%= link_to fa_icon(is_active ? 'pause' : 'play'),
+                                toggle_url,
+                                method: :put,
+                                class: "btn btn-xs #{is_active ? 'btn-default' : 'btn-success'}",
+                                title: is_active ? 'Desativar App' : 'Ativar App' %>
+                    <% if !is_site_scope %>
+                      <button type="button"
+                              class="btn btn-primary btn-xs js-use-app-in-tester"
+                              data-app-code="<%= app.code %>"
+                              title="Usar este App no testador rápido">
+                        <%= fa_icon('terminal') %>
+                      </button>
+                    <% end %>
+                    <%= link_to fa_icon('refresh'),
+                                regen_url,
+                                method: :post,
+                                data: { confirm: "Gerar um novo token para \"#{app.name}\"? O token anterior deixará de funcionar imediatamente." },
+                                class: 'btn btn-warning btn-xs',
+                                title: 'Rotacionar api_token' %>
+                    <%= link_to fa_icon('trash'),
+                                destroy_url,
+                                method: :delete,
+                                data: { confirm: "Remover o App \"#{app.name}\"? Integrações usando este token serão bloqueadas." },
+                                class: 'btn btn-danger btn-xs',
+                                title: 'Excluir App' %>
+                  <% else %>
+                    <span class="label label-default">Somente leitura</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Modal: Editar permissões do App -->
+<div class="modal fade" id="editAppPermissionsModal" tabindex="-1" role="dialog" aria-labelledby="editAppPermissionsModalLabel">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <form id="editAppPermissionsForm" method="post" action="">
+        <input type="hidden" name="_method" value="patch">
+        <%= hidden_field_tag :authenticity_token, form_authenticity_token %>
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
+          <h4 class="modal-title" id="editAppPermissionsModalLabel">
+            <%= fa_icon('shield', text: 'Permissões do App') %>
+            <small id="editAppTitle" class="text-muted" style="margin-left: 6px;"></small>
+          </h4>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-xs-12 col-sm-5 form-group">
+              <label for="edit_app_name" style="font-size: 12px;">Nome do App</label>
+              <input type="text" name="app[name]" id="edit_app_name" class="form-control input-sm" required>
+            </div>
+            <div class="col-xs-12 col-sm-4 form-group">
+              <label for="edit_app_code" style="font-size: 12px;">Código (<code>weby-app-code</code>)</label>
+              <input type="text" name="app[code]" id="edit_app_code" class="form-control input-sm" required>
+            </div>
+            <div class="col-xs-12 col-sm-3 form-group" style="padding-top: 22px;">
+              <input type="hidden" name="app[active]" value="0">
+              <label style="font-weight: normal; font-size: 12px; cursor: pointer;">
+                <input type="checkbox" name="app[active]" id="edit_app_active" value="1"> Ativo
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <% unless is_site_scope %>
+              <div class="col-xs-12 col-md-6" style="margin-bottom: 10px;">
+                <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                  <span>Permissões Globais</span>
+                  <span style="font-weight: normal;">
+                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                    ·
+                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+                  </span>
+                </div>
+                <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+                  <% global_perms.each do |perm| %>
+                    <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
+                      <input type="checkbox" name="app[permissions][]" value="<%= perm[:key] %>" class="js-edit-perm js-edit-global-perm">
+                      <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                      <%= perm[:label] %>
+                    </label>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+
+            <div class="col-xs-12 <%= is_site_scope ? 'col-md-12' : 'col-md-6' %>" style="margin-bottom: 10px;">
+              <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                <span>Permissões Locais / Por Site</span>
+                <span style="font-weight: normal;">
+                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                  ·
+                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+                </span>
+              </div>
+              <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+                <% site_perms.each do |perm| %>
+                  <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
+                    <input type="checkbox" name="app[permissions][]" value="<%= perm[:key] %>" class="js-edit-perm js-edit-site-perm">
+                    <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                    <%= perm[:label] %>
+                    <code style="font-size: 10px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
+                  </label>
+                <% end %>
+              </div>
+
+              <% unless is_site_scope %>
+                <div style="margin-top: 10px;">
+                  <input type="hidden" name="app[all_sites]" value="0">
+                  <label style="font-size: 12px; font-weight: 600; cursor: pointer; display: block;">
+                    <input type="checkbox" name="app[all_sites]" id="edit_app_all_sites" value="1" class="js-toggle-sites-box" data-target="#edit_app_sites_box">
+                    Autorizar em <strong>todos os sites</strong>
+                  </label>
+                  <div id="edit_app_sites_box" style="margin-top: 6px; max-height: 120px; overflow-y: auto; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 6px 10px;">
+                    <% sites_list.each do |s| %>
+                      <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 11px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
+                        <input type="checkbox" name="app[allowed_site_ids][]" value="<%= s.id %>" class="js-edit-site-id">
+                        <%= s.title.presence || s.name %> <span class="text-muted">(#<%= s.id %>)</span>
+                      </label>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default btn-sm" data-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm"><%= fa_icon('save', text: 'Salvar permissões') %></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
