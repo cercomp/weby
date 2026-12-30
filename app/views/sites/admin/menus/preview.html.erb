@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="<%= @preview_locale %>">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= @menu.name %> — Preview</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+      .preview-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 10px;
+      }
+      .preview-nav-shell {
+        background: #ffffff;
+        border: 1px solid #d5dbe3;
+        border-radius: 8px;
+        padding: 12px 16px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+        min-height: 220px;
+      }
+      .preview-nav-shell ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .preview-nav-shell li {
+        position: relative;
+      }
+      .preview-nav-shell a {
+        display: block;
+        padding: 9px 14px;
+        color: #1e293b;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 5px;
+        transition: background 0.15s ease, color 0.15s ease;
+        white-space: nowrap;
+      }
+      .preview-nav-shell a:hover {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+      .preview-nav-shell li.sub > a::after {
+        content: " ▾";
+        font-size: 11px;
+        opacity: 0.7;
+      }
+
+      /* Horizontal & Dropdown */
+      .is-horizontal > ul.menu-res,
+      .is-dropdown > ul.menu-res {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: 2px solid #2563eb;
+        padding-bottom: 6px;
+      }
+      .is-horizontal ul.submenu {
+        margin-top: 4px;
+        padding-left: 12px;
+        border-left: 2px solid #e2e8f0;
+      }
+      .is-dropdown li.sub > ul.submenu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        min-width: 210px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 6px;
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+        z-index: 20;
+      }
+      .is-dropdown li.sub:hover > ul.submenu,
+      .is-dropdown li.sub:focus-within > ul.submenu {
+        display: block;
+      }
+      .is-dropdown ul.submenu li.sub > ul.submenu {
+        top: -6px;
+        left: 100%;
+      }
+      .is-dropdown ul.submenu li.sub > a::after {
+        content: " ▸";
+        float: right;
+      }
+
+      /* Hamburger */
+      .hamburger-btn {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: #1d4ed8;
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+      .is-hamburger .hamburger-btn {
+        display: inline-flex;
+      }
+      .is-hamburger > ul.menu-res {
+        max-width: 300px;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 8px;
+        background: #f8fafc;
+      }
+      .is-hamburger ul.submenu {
+        padding-left: 16px;
+        border-left: 2px solid #cbd5e1;
+        margin-left: 10px;
+      }
+      .is-hamburger.is-collapsed > ul.menu-res {
+        display: none;
+      }
+
+      .preview-empty {
+        padding: 28px 12px;
+        text-align: center;
+        color: #64748b;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-label">
+      <%= @menu.name %> · <%= @preview_style %> · <%= @preview_locale %>
+    </div>
+    <div class="preview-nav-shell is-<%= @preview_style %>" id="menu-preview-shell">
+      <button type="button" class="hamburger-btn" id="hamburger-toggle">☰ Menu</button>
+      <% I18n.with_locale(@preview_locale) do %>
+        <% if @menu.menu_items.published.any? %>
+          <%= print_menu(@menu, view_ctrl: false, html_class: @preview_style == 'dropdown' ? 'dropdown' : 'expanded') %>
+        <% else %>
+          <div class="preview-empty">Nenhum item publicado neste menu.</div>
+        <% end %>
+      <% end %>
+    </div>
+    <script>
+      (function() {
+        var btn = document.getElementById('hamburger-toggle');
+        var shell = document.getElementById('menu-preview-shell');
+        if (btn && shell) {
+          btn.addEventListener('click', function() {
+            shell.classList.toggle('is-collapsed');
+          });
+        }
+        document.querySelectorAll('.preview-nav-shell a').forEach(function(a) {
+          a.addEventListener('click', function(ev) {
+            ev.preventDefault();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

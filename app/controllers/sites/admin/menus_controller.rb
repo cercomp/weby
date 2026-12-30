@@ -6,6 +6,14 @@ class Sites::Admin::MenusController < ApplicationController
   def index
     @menus = current_site.menus
     @menu = params[:menu] ? @menus.select { |menu| menu.id == params[:menu].to_i }[0] : @menus.first
+    @menu_components = load_menu_components(@menu)
+  end
+
+  def preview
+    @menu = current_site.menus.find(params[:id])
+    @preview_style = %w[dropdown horizontal hamburger].include?(params[:style]) ? params[:style] : 'dropdown'
+    @preview_locale = params[:locale].presence || current_locale.to_s
+    render layout: false
   end
 
   def show
@@ -61,6 +69,16 @@ class Sites::Admin::MenusController < ApplicationController
   end
 
   private
+
+  def load_menu_components(menu)
+    return [] unless menu && current_site.active_skin&.persisted?
+
+    current_site.active_skin.components.where(name: 'menu').select do |comp|
+      comp.settings_map[:menu_id].to_i == menu.id
+    end
+  rescue StandardError
+    []
+  end
 
   def menu_params
     params.require(:menu).permit(:name)

@@ -48,12 +48,16 @@ Rails.application.routes.draw do
       resources :activity_records, only: [:index, :show]
       resources :extensions
       resources :menus do
+        member do
+          get :preview
+        end
         collection do
           post :change_order
         end
         resources :menu_items, controller: 'menus/menu_items' do
           member do
             put :toggle
+            patch :rename
           end
           collection do
             post :change_order

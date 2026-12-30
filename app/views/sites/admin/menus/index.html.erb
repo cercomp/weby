@@ -28,36 +28,163 @@
     <% end %>
   </div>
   <% if @menu %>
+    <%
+      linked_places = (@menu_components || []).map do |comp|
+        t("themes.#{current_site.active_skin.theme}.placeholders.#{comp.place_holder}", default: comp.place_holder)
+      end.uniq
+      is_linked = linked_places.any?
+      site_preview_url = site_path(preview_skin: current_site.active_skin&.id, weby_builder: 1)
+      bar_preview_url = preview_site_admin_menu_path(@menu, style: 'dropdown', locale: current_locale)
+      initial_mode = 'bar'
+      initial_url = bar_preview_url
+      can_manage_items = check_permission(Sites::Admin::Menus::MenuItemsController, [:new, :edit])
+      site_locales = current_site.locales
+    %>
     <div class="col-md-9">
-      <div class="pull-right">
-        <% with_permission controller: Sites::Admin::Menus::MenuItemsController, action: :new do %>
-          <%= link_to icon('plus-sign', text: t(".new_menu_item")), new_site_admin_menu_menu_item_path(@menu), class: "btn btn-success" %>
-        <% end %>
-        <% with_permission action: :edit do %>
-          <%#= link_to t("edit"), edit_site_admin_menu_path(@menu), class: "btn btn-default", title: t('edit') %>
-        <% end %>
-        <% with_permission action: :destroy do %>
-          <%#= link_to t("destroy"), site_admin_menu_path(@menu), class: "btn btn-danger", data: { confirm: t('are_you_sure_del_item', item: @menu.screen_name) }, method: :delete, title: t('destroy') %>
-        <% end %>
-      </div>
-      <div class="clearfix control-group"></div>
-      <% if @menu.menu_items.empty? %>
-        <div class="alert alert-warning">
-          <%= t(".none_menu_item", menu: @menu.name) %>
-        </div>
-      <% else %>
-        <div id="main-menu" data-sort-url="<%= change_order_site_admin_menu_menu_items_path(@menu) %>" data-change-url="<%= change_menu_site_admin_menu_menu_items_path(@menu) %>">
-          <%= link_to t('.collapse', icon: icon('chevron-right')).html_safe, '#', class: 'expand-collapse', data: {alt_text: t('.expand', icon: icon('chevron-down')).html_safe} %>
-          <%= print_menu(@menu, view_ctrl: true) %>
-          <%= render_bulk_actions do %>
-            <% with_permission(action: :destroy_many) do %>
-              <%= link_to icon('trash', text: t('destroy')), destroy_many_site_admin_menu_menu_items_path(@menu), class: 'btn btn-sm btn-default destroy-many', method: :delete, data: {confirm: t('are_you_sure_del_many')} %>
+      <div class="menu-usage-row">
+        <div class="menu-usage-info">
+          <% if is_linked %>
+            <span class="menu-usage-badge is-linked">
+              <%= fa_icon('check-circle') %> <%= t('.used_in', places: linked_places.join(', ')) %>
+            </span>
+          <% else %>
+            <span class="menu-usage-badge is-unlinked">
+              <%= fa_icon('exclamation-triangle') %> <%= t('.not_linked') %>
+            </span>
+            <% if current_site.active_skin&.persisted? %>
+              <%= link_to t('.link_in_theme'), site_admin_skin_path(current_site.active_skin, anchor: 'tab-layout'), class: 'menu-usage-link' %>
             <% end %>
           <% end %>
         </div>
+
+        <div class="skin-builder-actions">
+          <% with_permission controller: Sites::Admin::Menus::MenuItemsController, action: :new do %>
+            <%= link_to icon('plus-sign', text: t(".new_menu_item")), new_site_admin_menu_menu_item_path(@menu), class: "btn btn-success menu-item-new-btn", id: 'new-menu-item-btn' %>
+          <% end %>
+          <% with_permission controller: Sites::Admin::Menus::MenuItemsController, action: :change_order do %>
+            <button type="button" class="btn btn-default" id="menu-builder-undo" disabled="disabled" data-label="<%= t('.undo_menu') %>" data-done-text="<%= t('.undo_done') %>" title="<%= t('.undo_menu_hint') %>">
+              <%= fa_icon('undo') %> <span class="undo-label"><%= t('.undo_menu') %></span>
+            </button>
+          <% end %>
+          <button type="button" class="btn btn-default" id="menu-preview-toggle" data-hide-label="<%= t('.preview_toggle_hide') %>" data-show-label="<%= t('.preview_toggle_show') %>" aria-pressed="true">
+            <%= fa_icon('eye-slash') %> <span class="toggle-label"><%= t('.preview_toggle_hide') %></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-builder" id="menu-builder" data-menu-id="<%= @menu.id %>" data-index-url="<%= site_admin_menus_path(menu: @menu.id) %>">
+        <div class="menu-builder-sidebar" id="menu-builder-tree">
+          <% if @menu.menu_items.empty? %>
+            <div class="alert alert-warning">
+              <%= t(".none_menu_item", menu: @menu.name) %>
+            </div>
+          <% else %>
+            <div id="main-menu" data-sort-url="<%= change_order_site_admin_menu_menu_items_path(@menu) %>" data-change-url="<%= change_menu_site_admin_menu_menu_items_path(@menu) %>">
+              <%= link_to t('.collapse', icon: icon('chevron-right')).html_safe, '#', class: 'expand-collapse', data: {alt_text: t('.expand', icon: icon('chevron-down')).html_safe} %>
+              <%= print_menu(@menu, view_ctrl: true) %>
+              <%= render_bulk_actions do %>
+                <% with_permission(action: :destroy_many) do %>
+                  <%= link_to icon('trash', text: t('destroy')), destroy_many_site_admin_menu_menu_items_path(@menu), class: 'btn btn-sm btn-default destroy-many', method: :delete, data: {confirm: t('are_you_sure_del_many')} %>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+
+        <div class="skin-builder-preview menu-builder-preview"
+             id="menu-builder-preview"
+             data-site-url="<%= site_preview_url %>"
+             data-bar-url="<%= preview_site_admin_menu_path(@menu) %>"
+             data-loading-text="<%= t('.preview_loading') %>"
+             data-synced-text="<%= t('.preview_synced') %>">
+          <div class="skin-preview-toolbar">
+            <div class="skin-preview-toolbar-group">
+              <span class="skin-preview-title"><%= fa_icon('eye') %> <%= t('.live_preview_title') %></span>
+              <span class="skin-preview-status" id="menu-preview-status" aria-live="polite"></span>
+            </div>
+
+            <div class="skin-preview-toolbar-group">
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-default <%= 'active' if initial_mode == 'site' %>" data-menu-preview-mode="site" title="<%= t('.mode_site') %>">
+                  <%= fa_icon('globe') %> <span><%= t('.mode_site') %></span>
+                </button>
+                <button type="button" class="btn btn-default <%= 'active' if initial_mode == 'bar' %>" data-menu-preview-mode="bar" title="<%= t('.mode_bar') %>">
+                  <%= fa_icon('bars') %> <span><%= t('.mode_bar') %></span>
+                </button>
+              </div>
+
+              <select id="menu-preview-style" class="form-control input-sm menu-preview-select" <%= 'hidden' if initial_mode == 'site' %> aria-label="<%= t('.preview_style') %>">
+                <option value="dropdown"><%= t('.style_dropdown') %></option>
+                <option value="horizontal"><%= t('.style_horizontal') %></option>
+                <option value="hamburger"><%= t('.style_hamburger') %></option>
+              </select>
+
+              <% if site_locales.many? %>
+                <select id="menu-preview-locale" class="form-control input-sm menu-preview-select" aria-label="Idioma">
+                  <% site_locales.each do |loc| %>
+                    <option value="<%= loc.name %>" <%= 'selected' if loc.name.to_s == current_locale.to_s %>><%= loc.name %></option>
+                  <% end %>
+                </select>
+              <% end %>
+
+              <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-default active" data-menu-viewport="desktop" title="Desktop">
+                  <%= fa_icon('desktop') %>
+                </button>
+                <button type="button" class="btn btn-default" data-menu-viewport="tablet" title="Tablet">
+                  <%= fa_icon('tablet') %>
+                </button>
+                <button type="button" class="btn btn-default" data-menu-viewport="mobile" title="Mobile">
+                  <%= fa_icon('mobile') %>
+                </button>
+              </div>
+
+              <label class="skin-preview-autorefresh">
+                <input type="checkbox" id="menu-preview-autorefresh" checked="checked">
+                <span><%= t('.preview_auto_refresh') %></span>
+              </label>
+
+              <button type="button" class="btn btn-default btn-sm" id="menu-preview-refresh" title="<%= t('.preview_refresh') %>">
+                <%= fa_icon('refresh') %>
+              </button>
+            </div>
+          </div>
+
+          <div class="skin-preview-stage is-desktop" id="menu-preview-stage">
+            <div class="skin-preview-frame-wrap">
+              <div class="skin-preview-loading" id="menu-preview-loading" hidden>
+                <span><%= fa_icon('spinner', class: 'fa-spin') %> <%= t('.preview_loading') %></span>
+              </div>
+              <iframe id="menu-preview-iframe"
+                      class="skin-preview-iframe"
+                      src="<%= initial_url %>"
+                      title="<%= t('.live_preview_title') %>"
+                      loading="eager"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if can_manage_items %>
+        <div class="component-drawer-backdrop" id="menu-drawer-backdrop" hidden></div>
+        <aside class="component-drawer"
+               id="menu-item-drawer"
+               aria-hidden="true"
+               data-new-title="<%= t('.drawer_new_title') %>"
+               data-edit-title="<%= t('.drawer_edit_title') %>"
+               data-loading-text="<%= t('.drawer_loading') %>"
+               data-saved-text="<%= t('.drawer_saved') %>"
+               data-error-text="<%= t('.drawer_error') %>">
+          <div class="component-drawer-header">
+            <h4 class="component-drawer-title" id="menu-drawer-title"><%= t('.drawer_edit_title') %></h4>
+            <button type="button" class="component-drawer-close" data-dismiss-menu-drawer="true" aria-label="<%= t('.drawer_close') %>">&times;</button>
+          </div>
+          <div class="component-drawer-body" id="menu-drawer-body"></div>
+        </aside>
       <% end %>
 
       <% content_for :stylesheets, stylesheet_link_tag("sortable") %>
+      <% content_for :stylesheets, stylesheet_link_tag("maxi_layout") %>
       <% content_for :javascripts, javascript_include_tag("init/sortable") %>
       <% content_for :javascripts, javascript_include_tag("menus.index") %>
     </div>

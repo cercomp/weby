@@ -1,6 +1,7 @@
 <% title ".menus" %>
 <%= simple_form_for [:site_admin, @menu, @menu_item] do |f| %>
   <%= f.show_errors %>
+  <%= hidden_field_tag :drawer, '1' if params[:drawer].to_s == '1' %>
 
   <% if @menu_item_parent %>
     <div class="input">
@@ -38,6 +39,9 @@
   <div class="input">
     <%= f.input :publish, wrapper: :checkbox,
       as: :boolean, input_html: { class: "check-button" } %>
+    <% if @menu_item.persisted? && @menu_item.children.any? %>
+      <p class="help-block"><small><%= t('sites.admin.menus.index.children_publish_hint', default: 'Atenção: desativar ou mover este item também altera todos os subitens abaixo dele.') %></small></p>
+    <% end %>
   </div>
 
   <div class="input">
@@ -46,6 +50,10 @@
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>
-    <%= link_to t("back"), :back, class: "btn btn-default" %>
+    <% if params[:drawer].to_s == '1' %>
+      <button type="button" class="btn btn-default" data-dismiss-menu-drawer="true"><%= t("cancel", default: "Cancelar") %></button>
+    <% else %>
+      <%= link_to t("back"), :back, class: "btn btn-default" %>
+    <% end %>
   </div>
 <% end %> 

@@ -647,3 +647,127 @@
     display: none;
   }
 }
+
+/* Menu WYSIWYG split-view (Fases 1 e 2) */
+.menu-usage-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.menu-usage-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-usage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+
+  &.is-linked {
+    background-color: #e6f4ea;
+    color: #1e6b3a;
+    border: 1px solid #b7dfc3;
+  }
+
+  &.is-unlinked {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+}
+
+.menu-usage-link {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-builder {
+  display: grid;
+  grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+
+  &.is-preview-hidden {
+    grid-template-columns: 1fr;
+
+    .menu-builder-preview {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1180px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.menu-builder-sidebar {
+  min-width: 0;
+}
+
+.menu-preview-select {
+  width: auto !important;
+  display: inline-block;
+  height: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* Menu item validation badges & inline rename (Fase 3) */
+.menu-item-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-radius: 999px;
+  vertical-align: middle;
+
+  &.is-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+
+  &.is-draft {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+
+  &.is-external {
+    background-color: #e8f1fb;
+    color: #1c4f82;
+    border: 1px solid #bdd4ee;
+    padding: 1px 5px;
+  }
+}
+
+.menu-entry-title {
+  cursor: text;
+}
+
+.menu-inline-input {
+  display: inline-block !important;
+  width: 200px !important;
+  max-width: 100%;
+  height: 24px;
+  padding: 2px 6px;
+  font-size: 13px;
+  vertical-align: middle;
+}

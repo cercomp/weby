@@ -53,18 +53,31 @@ module ApplicationHelper
           div_content << check_box_tag(:select_item, entry.id, false, class: 'sel-item')
           div_content << content_tag(:span, content_tag(:span), class: 'disclose')
           div_content << toggle_field(entry, 'publish', 'toggle', controller: 'sites/admin/menus/menu_items', menu_id: entry.menu_id, remote: true, class: 'toggle-menu-item')
-          div_content << content_tag(:span, class: 'menu-entry') do
+          div_content << content_tag(:span, class: 'menu-entry', data: {
+            item_id: entry.id,
+            item_title: entry.title.to_s,
+            rename_url: (rename_site_admin_menu_menu_item_path(entry.menu_id, entry.id) if test_permission(:menu_items, :update))
+          }) do
             link_text = if entry && entry.target
               content_tag(:span, "#{entry.target.class.model_name.human} [#{link_to entry.target.title, [entry.target_namespace, entry.target]}]".html_safe)
             else
               content_tag(:span, entry.url.blank? ? '#' : entry.url)
             end
+            badges = []
+            if entry.target.nil? && (entry.url.blank? || entry.url.strip == '#')
+              badges << content_tag(:span, t('sites.admin.menus.index.badge_no_link', default: 'Sem link'), class: 'menu-item-badge is-warning', title: t('sites.admin.menus.index.badge_no_link_hint', default: 'Este item não aponta para nenhuma página ou URL'))
+            end
+            if entry.target.present? && entry.target.respond_to?(:publish) && !entry.target.publish
+              badges << content_tag(:span, t('sites.admin.menus.index.badge_draft', default: 'Rascunho'), class: 'menu-item-badge is-draft', title: t('sites.admin.menus.index.badge_draft_hint', default: 'A página de destino não está publicada'))
+            end
+            if entry.new_tab
+              badges << content_tag(:span, fa_icon('external-link'), class: 'menu-item-badge is-external', title: t('sites.admin.menus.index.badge_new_tab_hint', default: 'Abre em nova aba'))
+            end
             [
-              menu_item_link(entry, entry.url.present? && entry.url != '#' && !entry.url.match(/^javascript:/)),
-              #content_tag(:span, "[", class: 'link-text-open'),
+              content_tag(:span, menu_item_link(entry, entry.url.present? && entry.url != '#' && !entry.url.match(/^javascript:/)), class: 'menu-entry-title', title: (test_permission(:menu_items, :update) ? t('sites.admin.menus.index.rename_hint', default: 'Duplo clique para renomear') : nil)),
               content_tag(:span, link_text, class: 'link-text', title: entry&.url),
-              #content_tag(:span, " ]", class: 'link-text-close')
-            ].join(' ').html_safe
+              badges.join(' ')
+            ].compact.join(' ').html_safe
           end
           div_content << content_tag(:div, class: 'pull-right align-middle') do
             menu_content = []

@@ -59,11 +59,12 @@ guides:
     mock_text: "Arraste os itens para mudar a ordem ou desloque para a direita para criar um submenu."
     tip: Mantenha no máximo 6 itens principais no topo do site para que o menu continue organizado em telas menores. Ao ocultar um item pai, os subitens abaixo dele também ficam ocultos.
     steps:
-      - Vá em Menus para adicionar links para páginas, notícias ou sites externos.
-      - Arraste os itens para cima ou para baixo para mudar a ordem de exibição.
-      - Para criar um submenu, arraste o item um pouco para a direita, logo abaixo do item principal.
-      - Use a opção de visibilidade para esconder temporariamente seções ainda em construção.
-      - Em Aparência → Tema, escolha em qual parte da página cada bloco (menu, notícias, banners) vai aparecer.
+      - Vá em Menus para visualizar a lista de itens à esquerda e a prévia ao vivo da barra do menu à direita.
+      - Alterne entre os estilos Dropdown, Horizontal e Hambúrguer (e entre Desktop, Tablet e Mobile) ou mude para o modo Site real para ver o menu encaixado no tema.
+      - Clique em Novo Item de Menu, no botão + de subitem ou em Editar para abrir o formulário no painel lateral sem sair da tela.
+      - Dê duplo clique no nome de um item para renomeá-lo rapidamente na própria árvore (Enter salva, Esc cancela).
+      - Arraste os itens para reordenar ou desloque para a direita para criar submenus; se precisar voltar atrás, clique em Desfazer.
+      - Fique atento aos selos automáticos de alerta (Sem link, Rascunho ou abre em nova aba) e ao indicador "Usado em" no topo para saber onde o menu aparece no site.
 
   - id: albuns-e-zip
     title: Como criar álbuns de fotos bem organizados
@@ -666,6 +667,9 @@ guides:
       - "Clique no botão de play (Testar endpoint) para executar requisições same-origin, copiar o comando cURL em linha única e limpar o retorno quando necessário (o retorno também é limpo automaticamente ao fechar o modal)."
 
 changelog:
+  - date: "2026-12"
+    title: Editor visual WYSIWYG de menus com prévia da barra, drawer e Undo
+    desc: A tela de Menus agora traz split-view com prévia isolada da barra (Dropdown, Horizontal e Hambúrguer), opção Site real, seletor de idioma e dispositivo, criação/edição de itens em painel lateral, renomeação rápida por duplo clique, botão Desfazer para reordenações, alertas de link (Sem link / Rascunho) e selo "Usado em".
   - date: "2026-12"
     title: Editor visual WYSIWYG de temas e componentes
     desc: A aba Layout do tema agora traz split-view com prévia ao vivo (Início/Interna e Desktop/Tablet/Mobile), clique e arraste direto no preview, edição de componente em painel lateral sem sair da tela, botão Desfazer para reordenações, galeria visual com miniaturas SVG e preview ao vivo das cores nas configurações do tema.
