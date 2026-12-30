@@ -1,7 +1,7 @@
 # Relatório de Evoluções: `develop` vs `master` (Weby CMS)
 
 > Documento vivo mantido no repositório até o merge de `develop` na branch `master`.
-> Consolida as **13 evoluções** (`#1` a `#13`) em uma única tabela executiva e apresenta as **estatísticas de desenvolvimento** da branch.
+> Consolida as **13 evoluções** (`#1` a `#13`), **estatísticas de desenvolvimento** e **estimativa de custo (cenário médio)**.
 
 ## 1. Evoluções, Ganhos e Benefícios (`#1` a `#13`)
 
@@ -53,7 +53,42 @@
 
 ---
 
-## 3. Checklist para Merge (`develop` → `master`)
+## 3. Estimativa de Custo de Implementação (Cenário Médio)
+
+> **Premissa de cálculo:** taxa média ponderada de mercado brasileiro para equipe **Pleno/Sênior** (incluindo desenvolvimento, testes e gestão técnica leve) = **R$ 160,00 / hora**. Jornada de referência: **160 h / mês-pessoa**.
+
+### Custo Estimado por Evolução (`#1` a `#13`)
+
+| # | Evolução | Esforço (h) | Valor (R$ 160/h) |
+| :---: | :--- | :---: | :---: |
+| **#1** | Central de Ajuda Integrada (`/help`) | 28 h | R$ 4.480 |
+| **#2** | Limpeza e Modernização do Sistema | 24 h | R$ 3.840 |
+| **#3** | Calendário de Eventos e Encurtador Nativo | 44 h | R$ 7.040 |
+| **#4** | Segurança e Estabilidade em Produção | 32 h | R$ 5.120 |
+| **#5** | Histórico de Atividades Mais Claro | 12 h | R$ 1.920 |
+| **#6** | Diagnóstico Rápido de Erros (*Fix-First*) | 26 h | R$ 4.160 |
+| **#7** | Pipeline CI/CD e Imagens Base OS v2 | 30 h | R$ 4.800 |
+| **#8** | Paginação Ultra-Leve (Kaminari → Pagy 9.4.0) | 28 h | R$ 4.480 |
+| **#9** | Novo Sistema de Uploads (Fases 0 a 4) | 88 h | R$ 14.080 |
+| **#10** | Governança de Mídia (`/admin/media_governance`) | 22 h | R$ 3.520 |
+| **#11** | Novo Painel Global (`/admin`) e UX/Temas | 52 h | R$ 8.320 |
+| **#12** | Identidade Visual Weby × UFG e Manual da Marca | 32 h | R$ 5.120 |
+| **#13** | APIs por Site e Permissões Granulares | 50 h | R$ 8.000 |
+| — | **Subtotal — Engenharia & Desenvolvimento** | **468 h** | **R$ 74.880** |
+| — | **QA, Documentação, PDFs & Coordenação (+15%)** | **70 h** | **R$ 11.200** |
+| — | **TOTAL ESTIMADO (Cenário Médio)** | **538 h** | **R$ 86.080** |
+
+- **Esforço total equivalente:** **~3,4 meses-pessoa** (`538 h ÷ 160 h/mês`).
+- **Comparativo de sensibilidade (mesmo escopo de 538 h):**
+  - **Enxuto / equipe interna (`R$ 110/h`):** **R$ 59.180**
+  - **Médio / referência (`R$ 160/h`):** **R$ 86.080**
+  - **Consultoria enterprise (`R$ 230/h`):** **R$ 123.740**
+
+> *Nota:* a estimativa representa o custo de **contratação externa equivalente** para reproduzir todo o pacote entregue na branch `develop`, destacando a **economia institucional** gerada pela evolução interna no Cercomp/UFG.
+
+---
+
+## 4. Checklist para Merge (`develop` → `master`)
 
 - [ ] Executar as 4 migrations pendentes em homologação/produção (`short_urls`, `error_logs`, `shrine_data` e permissões em `apps`).
 - [ ] Configurar CORS no bucket S3/Ceph para habilitar uploads diretos pelo navegador.
@@ -65,8 +100,8 @@
 
 ---
 
-## 4. Histórico de Revisões
+## 5. Histórico de Revisões
 
 | Revisão | Commit `develop` | Commit `master` | Observações |
 | :--- | :--- | :--- | :--- |
-| Rev. 4 | `8435ba03f` | `36ea45da5` | Consolidadas as 13 evoluções na Tabela 1 (com sentimento de pertencimento da identidade Weby × UFG) e adicionada a Seção 2 visual com estatísticas de commits, linhas, arquivos e entregas. |
+| Rev. 5 | `e1ad040fe` | `36ea45da5` | Inserida a Seção 3 com estimativa de custo (cenário médio: 538 h / R$ 86.080) e faixa de sensibilidade; Checklist e Histórico avançados para Seções 4 e 5. |
