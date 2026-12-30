@@ -17,7 +17,7 @@
     <tr>
       <th><%= t(".name") %></th>
       <th><%= t(".sites") %></th>
-      <th></th>
+      <th class="actions text-right" style="width: 92px;">Ações</th>
     </tr>
   </thead>
   <tbody>
@@ -28,10 +28,19 @@
           <%= content_tag :span, t('.hidden'), class: 'label label-info' if grouping.hidden %>
         </td>
         <td><%= grouping.sites.map{|site| site.name }.join(', ') %></td>
-        <td class="text-right">
-          <%= render_dropdown_menu do %>
-            <%= raw make_menu(grouping, :except => 'show') %>
-          <% end %>
+        <td class="actions text-right" style="white-space: nowrap;">
+          <%= link_to fa_icon('pencil'),
+                      edit_admin_grouping_path(grouping),
+                      class: 'btn btn-default btn-xs',
+                      title: t('edit', default: 'Editar'),
+                      'aria-label': t('edit', default: 'Editar') %>
+          <%= link_to fa_icon('trash'),
+                      admin_grouping_path(grouping),
+                      method: :delete,
+                      data: { confirm: t('are_you_sure_del_item', item: grouping.name) },
+                      class: 'btn btn-danger btn-xs',
+                      title: t('destroy', default: 'Excluir'),
+                      'aria-label': t('destroy', default: 'Excluir') %>
         </td>
       </tr>
     <% end %>

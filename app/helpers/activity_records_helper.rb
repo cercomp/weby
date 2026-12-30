@@ -268,6 +268,113 @@ module ActivityRecordsHelper
     end
   end
 
+  def format_activity_params(raw_params, indent: 2)
+    text = raw_params.to_s.strip
+    return '' if text.empty?
+
+    spaces = [indent.to_i, 2].max
+    indent_str = ' ' * spaces
+
+    # 1. Valid JSON
+    begin
+      parsed = JSON.parse(text)
+      return JSON.pretty_generate(parsed, indent: indent_str)
+    rescue JSON::ParserError
+      # continue
+    end
+
+    # 2. YAML (e.g. "---\n...")
+    if text.start_with?('---')
+      begin
+        parsed = YAML.safe_load(text, permitted_classes: [Symbol, Time, Date, DateTime, BigDecimal], aliases: true)
+        return JSON.pretty_generate(normalize_params_for_json(parsed), indent: indent_str) if parsed.is_a?(Hash) || parsed.is_a?(Array)
+      rescue StandardError
+        # continue
+      end
+    end
+
+    # 3. Ruby Hash#inspect / ActionController::Parameters#inspect (e.g. {"a"=>"b", "c"=>{"d"=>"e"}})
+    pretty_print_structured_text(text, indent_str)
+  end
+
+  private def normalize_params_for_json(obj)
+    case obj
+    when Hash
+      obj.each_with_object({}) { |(k, v), h| h[k.to_s] = normalize_params_for_json(v) }
+    when Array
+      obj.map { |v| normalize_params_for_json(v) }
+    when Symbol
+      obj.to_s
+    else
+      obj
+    end
+  end
+
+  private def pretty_print_structured_text(text, indent_str)
+    result = +''
+    level = 0
+    in_string = false
+    string_char = nil
+    escaped = false
+    i = 0
+    len = text.length
+
+    while i < len
+      ch = text[i]
+
+      if in_string
+        result << ch
+        if escaped
+          escaped = false
+        elsif ch == '\\'
+          escaped = true
+        elsif ch == string_char
+          in_string = false
+          string_char = nil
+        end
+        i += 1
+        next
+      end
+
+      case ch
+      when '"', "'"
+        in_string = true
+        string_char = ch
+        result << ch
+      when '{', '['
+        next_non_ws = text[i + 1..]&.lstrip&.[](0)
+        closing = ch == '{' ? '}' : ']'
+        if next_non_ws == closing
+          result << ch << closing
+          i += 1 while i + 1 < len && text[i + 1] != closing
+          i += 1
+        else
+          level += 1
+          result << ch << "\n" << (indent_str * level)
+        end
+      when '}', ']'
+        level = [level - 1, 0].max
+        result.rstrip!
+        result << "\n" << (indent_str * level) << ch
+      when ','
+        result << ch << "\n" << (indent_str * level)
+        i += 1 while i + 1 < len && text[i + 1] == ' '
+      when "\n", "\r"
+        # skip raw newlines outside strings
+      else
+        if ch == ' ' && result.end_with?("\n", indent_str)
+          # skip extra leading spaces after newline
+        else
+          result << ch
+        end
+      end
+
+      i += 1
+    end
+
+    result
+  end
+
   def activity_differences_summary(activity_record)
     return unless activity_record.has_differences?
 

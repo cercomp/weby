@@ -16,7 +16,7 @@
           <th><%= sortable 'title', t(".title") %></th>
           <th class="hidden-xs hidden-sm"><%= sortable 'description', t(".description") %></th>
           <th class="activate text-center"><%= t('.active') %></th>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 130px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -32,18 +32,12 @@
             </td>
             <td class="hidden-xs hidden-sm"><%= site.description %></td>
             <td class="activate text-center"><%= toggle_field(site, 'is_active', 'toggle', remote: true, data: {confirm: t('are_you_sure')}) %></td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <% if current_user && current_user.is_admin %>
-                  <%# if site.status == 'active' %>
-                    <%#= link_to icon('remove-circle', text: t(".deactivate")), admin_site_path(site.id, return_to: :index, site: {status: 'inactive'}), class: "action-link", method: :patch, data: {confirm: t('are_you_sure')} %>
-                  <%# else %>
-                    <%#= link_to icon('ok-circle', text: t(".activate")), admin_site_path(site.id, return_to: :index, site: {status: 'active'}), class: "action-link", method: :patch, data: {confirm: t('are_you_sure')} %>
-                  <%# end %>
-                  <%= link_to icon('trash', text: t(".delete")), admin_site_path(site.id), class: "action-link", method: :delete, data: {confirm: t('are_you_sure_del_item', item: site.title)} %>
-                  <%= link_to icon('edit', text: t(".settings")), edit_admin_site_path(site.id), class: "action-link" %>
-                <% end %>
-                <%= link_to icon('briefcase', text: t(".dashboard")), site_admin_url(subdomain: site), class: "action-link"  if current_user && current_user.has_role_in?(site) %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <% if current_user && current_user.has_role_in?(site) %>
+                <%= link_to icon('briefcase', text: t('.dashboard')),
+                            site_admin_url(subdomain: site),
+                            class: 'btn btn-default btn-xs',
+                            title: t('.dashboard') %>
               <% end %>
             </td>
           </tr>

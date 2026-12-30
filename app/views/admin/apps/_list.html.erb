@@ -12,7 +12,7 @@
       <tr>
         <th><%= sortable 'first_name', t(".name") %></th>
         <th><%= sortable 'code', t(".code") %></th>
-        <th></th>
+        <th class="actions text-right" style="width: 112px;">Ações</th>
       </tr>
     </thead>
     <tbody>
@@ -20,10 +20,24 @@
         <tr>
           <td><%= link_to "#{app.name} #{content_tag(:span, icon(:'eye-open'), class: 'oh-c-i')}".html_safe, admin_app_path(app) %></td>
           <td><%= link_to "#{app.code} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_admin_app_path(app) %></td>
-          <td class="text-right">
-            <%= render_dropdown_menu do %>
-              <%= raw make_menu(app) %>
-            <% end %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        admin_app_path(app),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <%= link_to fa_icon('pencil'),
+                        edit_admin_app_path(app),
+                        class: 'btn btn-default btn-xs',
+                        title: t('edit', default: 'Editar'),
+                        'aria-label': t('edit', default: 'Editar') %>
+            <%= link_to fa_icon('trash'),
+                        admin_app_path(app),
+                        method: :delete,
+                        data: { confirm: t('are_you_sure_del_item', item: app.name) },
+                        class: 'btn btn-danger btn-xs',
+                        title: t('destroy', default: 'Excluir'),
+                        'aria-label': t('destroy', default: 'Excluir') %>
           </td>
         </tr>
       <% end %>

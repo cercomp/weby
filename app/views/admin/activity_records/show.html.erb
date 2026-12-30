@@ -61,11 +61,7 @@
       </div>
     <% end %>
 
-    <% if @activity_record.params.present? %>
-      <hr>
-      <h4><%= t('.params', default: "Parâmetros da Requisição") %></h4>
-      <pre style="max-height: 250px; overflow-y: auto; background-color: #f8f9fa; font-size: 12px;"><%= @activity_record.params %></pre>
-    <% end %>
+    <%= render 'admin/activity_records/params_panel', activity_record: @activity_record %>
   </div>
 </div>
 

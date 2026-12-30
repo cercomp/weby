@@ -1,0 +1,70 @@
+<% if activity_record.params.present? %>
+  <%
+    params_collapse_id = "activity-params-#{activity_record.id}"
+    indent_select_id = "activity-params-indent-#{activity_record.id}"
+    pre_id = "activity-params-pre-#{activity_record.id}"
+    formatted_params = format_activity_params(activity_record.params)
+  %>
+  <hr>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+    <button type="button"
+            class="btn btn-default btn-sm"
+            data-toggle="collapse"
+            data-target="#<%= params_collapse_id %>"
+            aria-expanded="false"
+            aria-controls="<%= params_collapse_id %>">
+      <%= fa_icon('code') %> <%= t('.params', default: 'Parâmetros da Requisição') %>
+    </button>
+  </div>
+
+  <div id="<%= params_collapse_id %>" class="collapse" style="margin-top: 10px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px;">
+      <label for="<%= indent_select_id %>" style="margin: 0; font-size: 12px; font-weight: normal;">
+        Indentação:
+        <select id="<%= indent_select_id %>"
+                class="form-control input-sm js-params-indent"
+                data-target="#<%= pre_id %>"
+                style="display: inline-block; width: auto; height: 26px; padding: 2px 6px; margin-left: 4px;">
+          <option value="2" selected>2 espaços</option>
+          <option value="4">4 espaços</option>
+          <option value="6">6 espaços</option>
+          <option value="8">8 espaços</option>
+        </select>
+      </label>
+    </div>
+    <pre id="<%= pre_id %>"
+         style="max-height: 380px; overflow: auto; background-color: #f8f9fa; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; margin-bottom: 0;"><%= formatted_params %></pre>
+  </div>
+
+  <script>
+    (function () {
+      var selectEl = document.getElementById('<%= indent_select_id %>');
+      var preEl = document.getElementById('<%= pre_id %>');
+      if (!selectEl || !preEl) return;
+
+      var initialText = preEl.textContent || '';
+      var parsed = null;
+      try {
+        parsed = JSON.parse(initialText);
+      } catch (e) {
+        parsed = null;
+      }
+
+      function applyIndent() {
+        var spaces = parseInt(selectEl.value, 10) || 2;
+        if (parsed !== null) {
+          preEl.textContent = JSON.stringify(parsed, null, spaces);
+          return;
+        }
+        // Fallback: adjust leading indentation proportionally for non-JSON text
+        var pad = Array(spaces + 1).join(' ');
+        preEl.textContent = initialText.replace(/^( +)/gm, function (m) {
+          var level = Math.max(1, Math.round(m.length / 2));
+          return Array(level + 1).join(pad);
+        });
+      }
+
+      selectEl.addEventListener('change', applyIndent);
+    })();
+  </script>
+<% end %>

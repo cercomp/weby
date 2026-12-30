@@ -37,12 +37,12 @@
                 <span><i class="fa fa-user"></i> <%= activity_user_view(activity_record) %></span>
               </div>
             </td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= link_to(icon("eye", text: t(".show_item", default: "Visualizar item")), build_loggeable_url(activity_record), class: 'action-link') if activity_record.is_linkable? %>
-                <%= link_to(icon("search", text: t(".details", default: "Detalhes do registro")),
-                            site_admin_activity_record_path(activity_record), class: 'action-link') %>
-              <% end %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to(fa_icon('search'),
+                          site_admin_activity_record_path(activity_record),
+                          class: 'btn btn-default btn-xs',
+                          title: t('.details', default: 'Detalhes do registro'),
+                          'aria-label': t('.details', default: 'Detalhes do registro')) %>
             </td>
           </tr>
         <% end %>

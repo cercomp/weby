@@ -22,7 +22,7 @@
             <th class="hidden-xs hidden-sm"><%= t('.roles') %></th>
           <% end %>
           <th class="hidden-xs hidden-sm"><%= sortable 'current_sign_in_at', t('.last_access') %></th>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 132px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -91,12 +91,32 @@
                 <small class="text-muted"><%= t('.never_accessed').strip %></small>
               <% end %>
             </td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <% if check_permission(Admin::UsersController, :change_roles) && !user.is_admin? %>
-                  <%= link_to icon(:user, text: t('.manage_roles')), manage_roles_admin_users_path(user_id: user.id) %>
-                <% end %>
-                <%= raw make_menu(user) %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <% if check_permission(Admin::UsersController, :change_roles) && !user.is_admin? %>
+                <%= link_to fa_icon('user'),
+                            manage_roles_admin_users_path(user_id: user.id),
+                            class: 'btn btn-info btn-xs',
+                            title: t('.manage_roles'),
+                            'aria-label': t('.manage_roles') %>
+              <% end %>
+              <%= link_to fa_icon('eye'),
+                          admin_user_path(user),
+                          class: 'btn btn-default btn-xs',
+                          title: t('show', default: 'Visualizar'),
+                          'aria-label': t('show', default: 'Visualizar') %>
+              <%= link_to fa_icon('pencil'),
+                          edit_admin_user_path(user),
+                          class: 'btn btn-default btn-xs',
+                          title: t('edit', default: 'Editar'),
+                          'aria-label': t('edit', default: 'Editar') %>
+              <% if user.id != current_user&.id %>
+                <%= link_to fa_icon('trash'),
+                            admin_user_path(user),
+                            method: :delete,
+                            data: { confirm: t('are_you_sure_del_item', item: user.fullname) },
+                            class: 'btn btn-danger btn-xs',
+                            title: t('destroy', default: 'Excluir'),
+                            'aria-label': t('destroy', default: 'Excluir') %>
               <% end %>
             </td>
           </tr>

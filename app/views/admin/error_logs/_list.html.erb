@@ -16,7 +16,7 @@
           <th class="hidden-xs" width="13%"><%= t('.site', default: "Site") %></th>
           <th width="18%"><%= t('.exception_class', default: "Exceção") %></th>
           <th><%= t('.message', default: "Mensagem / URL") %></th>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 92px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -42,16 +42,19 @@
                 <small class="text-muted"><code><%= error_log.http_method %></code> <%= truncate(error_log.url, length: 90) %></small>
               <% end %>
             </td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= link_to(icon('search', text: t('.details', default: "Ver detalhes")),
-                            admin_error_log_path(error_log), class: 'action-link') %>
-                <%= link_to(icon('trash', text: t('.destroy', default: "Excluir")),
-                            admin_error_log_path(error_log),
-                            method: :delete,
-                            data: { confirm: t('are_you_sure_del_item', item: error_log.error_code) },
-                            class: 'action-link') %>
-              <% end %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to fa_icon('search'),
+                          admin_error_log_path(error_log),
+                          class: 'btn btn-default btn-xs',
+                          title: t('.details', default: 'Ver detalhes'),
+                          'aria-label': t('.details', default: 'Ver detalhes') %>
+              <%= link_to fa_icon('trash'),
+                          admin_error_log_path(error_log),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: error_log.error_code) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('.destroy', default: 'Excluir'),
+                          'aria-label': t('.destroy', default: 'Excluir') %>
             </td>
           </tr>
         <% end %>

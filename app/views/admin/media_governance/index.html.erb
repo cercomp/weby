@@ -110,7 +110,7 @@
           <%= sort_link.call('Repositório (arq.)', 'repositories_count', 'text-right') %>
           <%= sort_link.call('Álbuns (fotos)', 'album_photos_count', 'text-right') %>
           <%= sort_link.call('Total (MB)', 'total_bytes', 'text-right') %>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 112px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -140,8 +140,10 @@
               <% end %>
             </td>
             <td class="text-right"><%= usage[:total_mb] %> MB</td>
-            <td class="actions text-right">
-              <%= link_to fa_icon('folder-open-o'), repo_url, target: :_blank, rel: 'noopener', class: 'btn btn-default btn-xs', title: 'Abrir repositório de arquivos do site' %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to fa_icon('folder-open-o'), repo_url, target: :_blank, rel: 'noopener', class: 'btn btn-default btn-xs', title: 'Abrir repositório de arquivos do site', 'aria-label': 'Abrir repositório de arquivos do site' %>
+              <%= link_to fa_icon('picture-o'), albums_url, target: :_blank, rel: 'noopener', class: 'btn btn-default btn-xs', title: 'Abrir galeria de álbuns do site', 'aria-label': 'Abrir galeria de álbuns do site' %>
+              <%= link_to fa_icon('external-link'), site_link, target: :_blank, rel: 'noopener', class: 'btn btn-default btn-xs', title: 'Abrir site', 'aria-label': 'Abrir site' %>
             </td>
           </tr>
         <% end %>

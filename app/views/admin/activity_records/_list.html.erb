@@ -16,7 +16,7 @@
           <th class="hidden-xs hidden-sm" width="18%"><%= t(".user", default: "Usuário") %></th>
           <th width="15%"><%= t(".action", default: "Ação") %></th>
           <th><%= t(".target_item", default: "Item / Arquivo Afetado") %></th>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 72px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -37,14 +37,12 @@
                 <span><%= activity_user_view(activity_record) %></span>
               </div>
             </td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= link_to(icon("eye", text: t(".show_item", default: "Visualizar item")), build_loggeable_url(activity_record), class: "action-link") if activity_record.is_linkable? %>
-                <%= link_to(icon("search", text: t(".details", default: "Detalhes do registro")),
-                            admin_activity_record_path(activity_record), class: "action-link" )%>
-                <%= link_to(icon("trash", text: t(".destroy", default: "Excluir registro")),
-                            admin_activity_record_path(activity_record), method: :delete, data: {confirm: t('are_you_sure_del_item', item: activity_record.screen_name)}, class: "action-link") %>
-              <% end %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to(fa_icon('search'),
+                          admin_activity_record_path(activity_record),
+                          class: 'btn btn-default btn-xs',
+                          title: t('.details', default: 'Detalhes do registro'),
+                          'aria-label': t('.details', default: 'Detalhes do registro')) %>
             </td>
           </tr>
         <% end %>

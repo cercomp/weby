@@ -12,7 +12,7 @@
         <th><%= t(".title") %></th>
         <th><%= t(".body") %></th>
         <th><%= t(".date") %></th>
-        <th></th>
+        <th class="actions text-right" style="width: 112px;">Ações</th>
       </tr>
     </thead>
     <tbody>
@@ -21,10 +21,24 @@
           <td><%= link_to notification.title, admin_notification_path(notification.id) %></td>
           <td><%= strip_tags(notification.body.to_s)[0..50].html_safe %></td>
           <td><%= l(notification.created_at, :format => :short) %></td>
-          <td class="text-right">
-            <%= render_dropdown_menu do %>
-              <%= make_menu(notification) %>
-            <% end %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        admin_notification_path(notification),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <%= link_to fa_icon('pencil'),
+                        edit_admin_notification_path(notification),
+                        class: 'btn btn-default btn-xs',
+                        title: t('edit', default: 'Editar'),
+                        'aria-label': t('edit', default: 'Editar') %>
+            <%= link_to fa_icon('trash'),
+                        admin_notification_path(notification),
+                        method: :delete,
+                        data: { confirm: t('are_you_sure_del_item', item: notification.title) },
+                        class: 'btn btn-danger btn-xs',
+                        title: t('destroy', default: 'Excluir'),
+                        'aria-label': t('destroy', default: 'Excluir') %>
           </td>
         </tr>
       <% end %>
