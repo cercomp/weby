@@ -8,24 +8,16 @@ $(document).ready(function() {
 
   $('[name=component]').change(function() {
     var selected = $('[name=component]:checked');
-  //   var val = selected.val();
     var name = selected.next('.component').find('.widget-name').text();
     var icon = selected.next('.component').find('.widget-icon').html();
+    var thumb = selected.next('.component').find('.component-thumb').html();
 
     $('.selected-component').removeClass('empty').html(icon+' '+name);
-
-  //   if (img_cache[val]) {
-  //     img.attr('src', img_cache[val]);
-  //     return;
-  //   }
-
-  //   var url = '/assets/components/' + val + '.png';
-  //   $.get(url, function() {
-  //     img.attr('src', url);
-  //     img_cache[val] = url;
-  //   }).fail(function(){
-  //     img.attr('src', default_image);
-  //   });
+    if (thumb) {
+      $('#selected-component-preview').html(thumb).removeAttr('hidden');
+    } else {
+      $('#selected-component-preview').empty().attr('hidden', 'hidden');
+    }
   });
 
   var place_holder = "#mini_" + $("input#component_place_holder").val();

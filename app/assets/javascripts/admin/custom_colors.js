@@ -45,6 +45,21 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   });
 
+  const previewIframe = document.getElementById('skin-theme-preview-iframe');
+
+  function sendColorToPreview(mainColor, subColor) {
+    if (!previewIframe || !previewIframe.contentWindow || !mainColor) return;
+    try {
+      previewIframe.contentWindow.postMessage({
+        type: 'weby:builder:theme-color',
+        main: mainColor,
+        sub: subColor || mainColor
+      }, window.location.origin);
+    } catch (e) {
+      // Ignore postMessage failures
+    }
+  }
+
   // Atualizar CSS quando uma cor for selecionada (cores já existentes)
   const colorRadios = document.querySelectorAll('.color-pick-option input[type="radio"]');
   console.log('[custom-colors] rádios encontrados inicialmente:', colorRadios.length);
@@ -54,20 +69,12 @@ document.addEventListener('DOMContentLoaded', function() {
       if (!radio.checked) return;
 
       const label = document.querySelector(`label[for="${radio.id}"]`);
-      const color = label ? label.style.backgroundColor : null;
-
-      console.log('[custom-colors] rádio alterado:', {
-        id: radio.id,
-        name: radio.name,
-        value: radio.value,
-        color
-      });
+      const color = radio.dataset.mainColor || (label ? label.style.backgroundColor : null);
+      const subColor = radio.dataset.subColor || color;
 
       if (color) {
         document.documentElement.style.setProperty('--main-color', color);
-        console.log('[custom-colors] --main-color atualizado para', color);
-      } else {
-        console.warn('[custom-colors] não foi possível obter a cor do label para', radio.id);
+        sendColorToPreview(color, subColor);
       }
     });
   });
@@ -148,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
       });
 
       document.documentElement.style.setProperty('--main-color', colorValue);
+      sendColorToPreview(colorValue, colorValue);
       console.log('[custom-colors] --main-color atualizado (custom) para', colorValue);
     });
 

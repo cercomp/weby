@@ -103,7 +103,12 @@ module Weby
           end
           output = render args
           comp_id = component.respond_to?(:html_id) && component.html_id.present? ? component.html_id : "component_#{component.id}"
-          output = output.sub(/(class=\".+_component.*\")/, "\\1 id=\"#{comp_id}\"")
+          extra_attrs = if respond_to?(:weby_builder_mode?) && weby_builder_mode? && component.id.present?
+                          " id=\"#{comp_id}\" data-weby-component-id=\"#{component.id}\""
+                        else
+                          " id=\"#{comp_id}\""
+                        end
+          output = output.sub(/(class=\".+_component.*\")/, "\\1#{extra_attrs}")
         rescue ActionView::MissingTemplate
           output = ''
         end

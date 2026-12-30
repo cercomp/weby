@@ -43,8 +43,17 @@ class Sites::Admin::ComponentsController < ApplicationController
   def edit
     @component = Weby::Components.factory(@component)
     unless component_is_available(@component.name)
-      flash[:warning] = t('disabled_component')
-      redirect_to site_admin_skin_path(@skin, anchor: 'tab-layout')
+      if params[:drawer].to_s == '1'
+        render plain: t('disabled_component'), status: :unprocessable_entity
+      else
+        flash[:warning] = t('disabled_component')
+        redirect_to site_admin_skin_path(@skin, anchor: 'tab-layout')
+      end
+      return
+    end
+
+    if params[:drawer].to_s == '1'
+      render :edit, layout: false
     end
   end
 
@@ -115,7 +124,20 @@ class Sites::Admin::ComponentsController < ApplicationController
 
     if @component.update(component_params)
       record_activity('updated_component', @component)
-      redirect_to(site_admin_skin_path(@skin, anchor: 'tab-layout'), flash: { success: t('successfully_updated_param', param: t('component')) })
+      if params[:drawer].to_s == '1'
+        render json: {
+          ok: true,
+          id: @component.id,
+          name: @component.name,
+          alias: @component.alias,
+          publish: @component.publish,
+          visibility: @component.visibility.to_i
+        }
+      else
+        redirect_to(site_admin_skin_path(@skin, anchor: 'tab-layout'), flash: { success: t('successfully_updated_param', param: t('component')) })
+      end
+    elsif params[:drawer].to_s == '1'
+      render action: 'edit', layout: false, status: :unprocessable_entity
     else
       render action: 'edit'
     end

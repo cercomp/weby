@@ -20,7 +20,7 @@ class ApplicationController < ActionController::Base
   helper Feedback::MessagesHelper
   helper_method :current_user_session, :sort_direction, :test_permission,
                 :current_locale, :current_site, :current_skin, :current_settings, :current_roles_assigned,
-                :component_is_available, :markdown_renderer
+                :component_is_available, :markdown_renderer, :weby_builder_mode?
 
 
   
@@ -102,6 +102,15 @@ class ApplicationController < ActionController::Base
     else
       current_site.active_skin.persisted? ? current_site.active_skin.theme : 'weby'
     end
+  end
+
+  def weby_builder_mode?
+    params[:weby_builder].to_s == '1' &&
+      current_user.present? &&
+      current_site.present? &&
+      test_permission(Sites::Admin::ComponentsController, :index)
+  rescue StandardError
+    false
   end
 
   def check_authorization

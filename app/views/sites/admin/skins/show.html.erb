@@ -54,11 +54,11 @@
           <%# end %>
           <%= link_to t('.apply'), apply_site_admin_skin_path(@skin), method: :post, class: 'btn btn-primary', data: {confirm: t('.confirm_apply')} %>
         <% end %>
-        <% with_permission(action: :preview) do %>
-          <%= link_to t(".preview"),
-              preview_site_admin_skin_path(@skin),
-              class: "btn btn-default", target: :_blank %>
-        <% end %>
+      <% end %>
+      <% with_permission(action: :preview) do %>
+        <%= link_to t(".preview"),
+            preview_site_admin_skin_path(@skin),
+            class: "btn btn-default", target: :_blank, rel: 'noopener' %>
       <% end %>
       <% with_permission(action: :create) do %>
         <%= link_to t('.settings'), edit_site_admin_skin_path(@skin), class: 'btn btn-default' %>
@@ -82,56 +82,166 @@
 
 <div class="tab-content">
   <% if @can_layout %>
+    <%
+      preview_home_url = site_path(preview_skin: @skin.id, weby_builder: 1)
+      preview_inner_url = site_pages_path(preview_skin: @skin.id, weby_builder: 1)
+      external_home_url = site_path(preview_skin: @skin.id)
+      can_preview_live = check_permission(Sites::Admin::SkinsController, [:preview])
+      can_edit_component = check_permission(Sites::Admin::ComponentsController, [:edit])
+    %>
     <div role="tabpanel" class="tab-pane active" id="tab-layout">
-      <p class="pull-right">
-        <% if check_permission(Sites::Admin::ComponentsController, [:new]) %>
-          <%= link_to icon('plus-sign', text: t(".new_component")),
-            new_site_admin_skin_component_path(@skin),
-            class: "btn btn-success" %>
-        <% end %>
-        <% if current_user.is_admin? %>
-          <%= link_to icon('download-alt'), site_admin_skin_components_path(@skin, format: :yaml), class: 'btn btn-default', title: 'Download YML' %>
-        <% end %>
-      </p>
-      <div class="clearfix form-group"></div>
-
-      <div class="maxi_layout" data-sorturl="<%= sort_site_admin_skin_components_path(@skin) %>">
-      <% @placeholders.each do |row| %>
-        <%= content_tag :div, class: "maxi_level #{row["names"].many? ? "multi" : "single"}" do %>
-          <% row["names"].each_with_index do |name, idx| %>
-            <%= content_tag :div, class: "placeholder", data: {place: name}, style: "width: #{row["widths"] ? row["widths"][idx] : 100/row["names"].size}%;" do %>
-              <%= link_to image_tag('add-row-w.svg'), new_site_admin_skin_component_path(@skin, placeholder: name), class: "add-btn btn btn-success btn-sm add-subitem", title: t(".new_component") if check_permission(Sites::Admin::ComponentsController, 'new') %>
-              <div class="placeholder-name"><%= t("themes.#{@skin.theme}.placeholders.#{name}") %></div>
-                <ul class="order-list" data-place="<%= name %>">
-                  <% components_per_holder = @components.select{|component| component.place_holder == name} %>
-                  <% if components_per_holder.empty? %>
-                    <!--<div><i><%#= t(".empty_placeholder") %></i></div>-->
-                  <% end %>
-
-                  <% components_per_holder.each do |comp| %>
-                    <% component = Weby::Components.factory(comp) %>
-                    <%= list_component(component) %>
-
-                  <% end %>
-                  <% @components = @components - components_per_holder %>
-                </ul>
-            <% end %>
+      <div class="skin-builder-header">
+        <div class="skin-builder-actions">
+          <% if check_permission(Sites::Admin::ComponentsController, [:new]) %>
+            <%= link_to icon('plus-sign', text: t(".new_component")),
+              new_site_admin_skin_component_path(@skin),
+              class: "btn btn-success" %>
           <% end %>
-        <% end %>
-      <% end %>
+          <% if check_permission(Sites::Admin::ComponentsController, [:sort]) %>
+            <button type="button" class="btn btn-default" id="skin-builder-undo" disabled="disabled" data-label="<%= t('.undo_layout') %>" data-done-text="<%= t('.undo_done') %>" title="<%= t('.undo_layout_hint') %>">
+              <%= fa_icon('undo') %> <span class="undo-label"><%= t('.undo_layout') %></span>
+            </button>
+          <% end %>
+          <% if can_preview_live %>
+            <button type="button" class="btn btn-default" id="skin-preview-toggle" data-hide-label="<%= t('.preview_toggle_hide') %>" data-show-label="<%= t('.preview_toggle_show') %>" aria-pressed="true">
+              <%= fa_icon('eye-slash') %> <span class="toggle-label"><%= t('.preview_toggle_hide') %></span>
+            </button>
+          <% end %>
+          <% if current_user.is_admin? %>
+            <%= link_to icon('download-alt'), site_admin_skin_components_path(@skin, format: :yaml), class: 'btn btn-default', title: 'Download YML' %>
+          <% end %>
+        </div>
       </div>
 
-      <% if @components.any? %>
-        <div class="placeholder-name"><%= t(".leftout_components") %></div>
-        <div id="leftout" class="placeholder">
-          <ul>
-          <%# Se sobrou algum component com placeholder que não está no layout atual %>
-          <% @components.each do |comp| %>
-              <% component = Weby::Components.factory(comp) %>
-              <%= list_component(component, true) %>
+      <div class="skin-builder <%= 'has-preview' if can_preview_live %>"
+           id="skin-builder"
+           data-skin-id="<%= @skin.id %>"
+           data-sort-error="<%= t('.preview_sort_error') %>">
+        <div class="skin-builder-sidebar">
+          <div class="maxi_layout" data-sorturl="<%= sort_site_admin_skin_components_path(@skin) %>">
+            <% @placeholders.each do |row| %>
+              <%= content_tag :div, class: "maxi_level #{row["names"].many? ? "multi" : "single"}" do %>
+                <% row["names"].each_with_index do |name, idx| %>
+                  <%= content_tag :div, class: "placeholder", data: {place: name}, style: "width: #{row["widths"] ? row["widths"][idx] : 100/row["names"].size}%;" do %>
+                    <%= link_to image_tag('add-row-w.svg'), new_site_admin_skin_component_path(@skin, placeholder: name), class: "add-btn btn btn-success btn-sm add-subitem", title: t(".new_component") if check_permission(Sites::Admin::ComponentsController, 'new') %>
+                    <div class="placeholder-name"><%= t("themes.#{@skin.theme}.placeholders.#{name}") %></div>
+                      <ul class="order-list" data-place="<%= name %>">
+                        <% components_per_holder = @components.select{|component| component.place_holder == name} %>
+                        <% components_per_holder.each do |comp| %>
+                          <% component = Weby::Components.factory(comp) %>
+                          <%= list_component(component) %>
+                        <% end %>
+                        <% @components = @components - components_per_holder %>
+                      </ul>
+                  <% end %>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+
+          <% if @components.any? %>
+            <div class="placeholder-name"><%= t(".leftout_components") %></div>
+            <div id="leftout" class="placeholder">
+              <ul>
+              <%# Se sobrou algum component com placeholder que não está no layout atual %>
+              <% @components.each do |comp| %>
+                  <% component = Weby::Components.factory(comp) %>
+                  <%= list_component(component, true) %>
+              <% end %>
+              </ul>
+            </div>
           <% end %>
-          </ul>
         </div>
+
+        <% if can_preview_live %>
+          <div class="skin-builder-preview"
+               id="skin-builder-preview"
+               data-home-url="<%= preview_home_url %>"
+               data-inner-url="<%= preview_inner_url %>"
+               data-loading-text="<%= t('.preview_loading') %>"
+               data-synced-text="<%= t('.preview_synced') %>">
+            <div class="skin-preview-toolbar">
+              <div class="skin-preview-toolbar-group">
+                <span class="skin-preview-title"><%= fa_icon('eye') %> <%= t('.live_preview_title') %></span>
+                <span class="skin-preview-status" id="skin-preview-status" aria-live="polite"></span>
+              </div>
+
+              <div class="skin-preview-toolbar-group">
+                <div class="btn-group btn-group-sm" role="group" aria-label="<%= t('.live_preview_title') %>">
+                  <button type="button" class="btn btn-default active" data-preview-page="home" title="<%= t('.preview_home') %>">
+                    <%= fa_icon('home') %> <span><%= t('.preview_home') %></span>
+                  </button>
+                  <button type="button" class="btn btn-default" data-preview-page="inner" title="<%= t('.preview_inner') %>">
+                    <%= fa_icon('file-text-o') %> <span><%= t('.preview_inner') %></span>
+                  </button>
+                </div>
+
+                <div class="btn-group btn-group-sm" role="group" aria-label="Viewport">
+                  <button type="button" class="btn btn-default active" data-preview-viewport="desktop" title="<%= t('.preview_desktop') %>">
+                    <%= fa_icon('desktop') %>
+                  </button>
+                  <button type="button" class="btn btn-default" data-preview-viewport="tablet" title="<%= t('.preview_tablet') %>">
+                    <%= fa_icon('tablet') %>
+                  </button>
+                  <button type="button" class="btn btn-default" data-preview-viewport="mobile" title="<%= t('.preview_mobile') %>">
+                    <%= fa_icon('mobile') %>
+                  </button>
+                </div>
+
+                <label class="skin-preview-autorefresh" title="<%= t('.preview_auto_refresh') %>">
+                  <input type="checkbox" id="skin-preview-autorefresh" checked="checked">
+                  <span><%= t('.preview_auto_refresh') %></span>
+                </label>
+
+                <button type="button" class="btn btn-default btn-sm" id="skin-preview-refresh" title="<%= t('.preview_refresh') %>">
+                  <%= fa_icon('refresh') %>
+                </button>
+
+                <%= link_to fa_icon('external-link'),
+                    external_home_url,
+                    id: 'skin-preview-external',
+                    class: 'btn btn-default btn-sm',
+                    target: :_blank,
+                    rel: 'noopener',
+                    title: t('.preview_open_tab') %>
+              </div>
+            </div>
+
+            <div class="skin-preview-stage is-desktop" id="skin-preview-stage">
+              <div class="skin-preview-frame-wrap">
+                <div class="skin-preview-loading" id="skin-preview-loading" hidden>
+                  <span><%= fa_icon('spinner', class: 'fa-spin') %> <%= t('.preview_loading') %></span>
+                </div>
+                <iframe id="skin-preview-iframe"
+                        class="skin-preview-iframe"
+                        src="<%= preview_home_url %>"
+                        title="<%= t('.live_preview_title') %>"
+                        loading="eager"></iframe>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <% if can_edit_component %>
+        <div class="component-drawer-backdrop" id="component-drawer-backdrop" hidden></div>
+        <aside class="component-drawer"
+               id="component-editor-drawer"
+               aria-hidden="true"
+               data-title="<%= t('.drawer_title') %>"
+               data-loading-text="<%= t('.drawer_loading') %>"
+               data-saved-text="<%= t('.drawer_saved') %>"
+               data-error-text="<%= t('.drawer_error') %>"
+               data-home-label="<%= t('.visibility_home_short') %>"
+               data-inner-label="<%= t('.visibility_inner_short') %>"
+               data-home-hint="<%= t('.visibility_home_hint') %>"
+               data-inner-hint="<%= t('.visibility_inner_hint') %>">
+          <div class="component-drawer-header">
+            <h4 class="component-drawer-title" id="component-drawer-title"><%= t('.drawer_title') %></h4>
+            <button type="button" class="component-drawer-close" data-dismiss-drawer="true" aria-label="<%= t('.drawer_close') %>">&times;</button>
+          </div>
+          <div class="component-drawer-body" id="component-drawer-body"></div>
+        </aside>
       <% end %>
     </div>
   <% end %>

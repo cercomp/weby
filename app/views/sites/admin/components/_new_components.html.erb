@@ -7,8 +7,9 @@
       <% compos.each do |name, compo| %>
         <label>
           <%= radio_button_tag :component, name, false, required: true %>
-          <li class="component">
+          <li class="component" data-preview-title="<%= compo[:title] %>">
             <div class="component-sel">
+              <div class="component-thumb" aria-hidden="true"><%= render_component_preview_svg(name) %></div>
               <div class="widget-icon"><%= render_component_icon(compo) %></div>
               <div class="widget-name"><%= compo[:title] %></div>
             </div>

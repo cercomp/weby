@@ -5,6 +5,7 @@
 
   <%#= f.input :site_id, input_html: {value: @site.id}, as: :hidden %>
   <%= hidden_field_tag :component, @component.name %>
+  <%= hidden_field_tag :drawer, '1' if params[:drawer].to_s == '1' %>
 
   <div class="form-group string">
     <label class="string"><%= t('.component') %></label>
@@ -49,9 +50,15 @@
   </div>
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>
-    <%= link_to t("back"), :back, class: "btn btn-default" %>
+    <% if params[:drawer].to_s == '1' %>
+      <button type="button" class="btn btn-default" data-dismiss-drawer="true"><%= t("cancel", default: "Cancelar") %></button>
+    <% else %>
+      <%= link_to t("back"), :back, class: "btn btn-default" %>
+    <% end %>
   </div>
 <% end %>
 
-<% content_for :javascripts, javascript_include_tag('components.form') %>
+<% unless params[:drawer].to_s == '1' %>
+  <% content_for :javascripts, javascript_include_tag('components.form') %>
+<% end %>
 <%= yield :bottom %>

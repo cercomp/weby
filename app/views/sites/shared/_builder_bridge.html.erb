@@ -1,0 +1,274 @@
+<style id="weby-builder-bridge-styles">
+  [data-weby-component-id],
+  [id^="component_"] {
+    position: relative;
+    transition: outline-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  .weby-builder-hover {
+    outline: 2px dashed #2563eb !important;
+    outline-offset: 2px !important;
+    cursor: grab !important;
+  }
+
+  .weby-builder-active {
+    outline: 2px solid #2563eb !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18) !important;
+  }
+
+  .weby-builder-dragging {
+    opacity: 0.45 !important;
+    cursor: grabbing !important;
+  }
+
+  .weby-builder-drop-before {
+    box-shadow: inset 0 4px 0 0 #2563eb !important;
+  }
+
+  .weby-builder-drop-after {
+    box-shadow: inset 0 -4px 0 0 #2563eb !important;
+  }
+
+  #weby-builder-chip {
+    position: fixed;
+    z-index: 2147483640;
+    pointer-events: none;
+    display: none;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 3px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    white-space: nowrap;
+  }
+</style>
+<div id="weby-builder-chip"></div>
+<script>
+  (function() {
+    if (window === window.parent) return;
+
+    var origin = window.location.origin;
+    var activeEl = null;
+    var hoverEl = null;
+    var draggedEl = null;
+    var draggedId = null;
+    var dropTargetEl = null;
+    var dropPosition = null;
+    var didDrag = false;
+    var chip = document.getElementById('weby-builder-chip');
+    var liveStyleEl = null;
+
+    function getComponentId(el) {
+      if (!el) return null;
+      var explicit = el.getAttribute('data-weby-component-id');
+      if (explicit) return explicit;
+      var idAttr = el.getAttribute('id') || '';
+      var match = idAttr.match(/^component_(\d+)$/);
+      return match ? match[1] : null;
+    }
+
+    function findComponentNode(id) {
+      if (!id) return null;
+      return document.querySelector('[data-weby-component-id="' + id + '"]') ||
+        document.getElementById('component_' + id);
+    }
+
+    function findClosestComponent(target) {
+      var node = target;
+      while (node && node !== document.body) {
+        if (getComponentId(node)) return node;
+        node = node.parentElement;
+      }
+      return null;
+    }
+
+    function positionChip(el, label) {
+      if (!chip || !el) return;
+      var rect = el.getBoundingClientRect();
+      chip.textContent = label || 'Clique para editar';
+      chip.style.display = 'block';
+      var top = Math.max(4, rect.top - 22);
+      var left = Math.max(4, Math.min(window.innerWidth - 190, rect.left));
+      chip.style.top = top + 'px';
+      chip.style.left = left + 'px';
+    }
+
+    function hideChip() {
+      if (chip) chip.style.display = 'none';
+    }
+
+    function clearClass(cls, current) {
+      if (current) current.classList.remove(cls);
+      return null;
+    }
+
+    function clearDropIndicators() {
+      if (dropTargetEl) {
+        dropTargetEl.classList.remove('weby-builder-drop-before', 'weby-builder-drop-after');
+      }
+      dropTargetEl = null;
+      dropPosition = null;
+    }
+
+    function postToParent(payload) {
+      try {
+        window.parent.postMessage(payload, origin);
+      } catch (e) {
+        // Ignore postMessage failures
+      }
+    }
+
+    function applyThemeColors(mainColor, subColor) {
+      if (!liveStyleEl) {
+        liveStyleEl = document.createElement('style');
+        liveStyleEl.id = 'weby-live-theme-vars';
+        document.head.appendChild(liveStyleEl);
+      }
+      var rules = [];
+      if (mainColor) rules.push('--main-color: ' + mainColor + ' !important;');
+      if (subColor) rules.push('--sub-color: ' + subColor + ' !important;');
+      liveStyleEl.textContent = rules.length ? ':root { ' + rules.join(' ') + ' }' : '';
+    }
+
+    function enableDirectDrag() {
+      var nodes = document.querySelectorAll('[data-weby-component-id], [id^="component_"]');
+      for (var i = 0; i < nodes.length; i++) {
+        if (getComponentId(nodes[i])) {
+          nodes[i].setAttribute('draggable', 'true');
+        }
+      }
+    }
+
+    enableDirectDrag();
+
+    document.addEventListener('mouseover', function(ev) {
+      if (draggedId) return;
+      var el = findClosestComponent(ev.target);
+      if (el === hoverEl) return;
+      hoverEl = clearClass('weby-builder-hover', hoverEl);
+      if (el) {
+        hoverEl = el;
+        el.classList.add('weby-builder-hover');
+        var id = getComponentId(el);
+        positionChip(el, 'Componente #' + id + ' · clique ou arraste');
+        postToParent({ type: 'weby:builder:hover', id: id });
+      } else {
+        hideChip();
+        postToParent({ type: 'weby:builder:hover', id: null });
+      }
+    }, true);
+
+    document.addEventListener('mouseleave', function() {
+      hoverEl = clearClass('weby-builder-hover', hoverEl);
+      hideChip();
+      postToParent({ type: 'weby:builder:hover', id: null });
+    });
+
+    document.addEventListener('dragstart', function(ev) {
+      var el = findClosestComponent(ev.target);
+      if (!el) return;
+      draggedEl = el;
+      draggedId = getComponentId(el);
+      didDrag = true;
+      hideChip();
+      el.classList.add('weby-builder-dragging');
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = 'move';
+        try {
+          ev.dataTransfer.setData('text/plain', draggedId);
+        } catch (e) {
+          // Ignore browsers disallowing setData
+        }
+      }
+    }, true);
+
+    document.addEventListener('dragover', function(ev) {
+      if (!draggedId) return;
+      var el = findClosestComponent(ev.target);
+      if (!el || getComponentId(el) === draggedId) {
+        clearDropIndicators();
+        return;
+      }
+      ev.preventDefault();
+      if (ev.dataTransfer) {
+        ev.dataTransfer.dropEffect = 'move';
+      }
+      var rect = el.getBoundingClientRect();
+      var position = (ev.clientY - rect.top) < (rect.height / 2) ? 'before' : 'after';
+
+      if (dropTargetEl !== el || dropPosition !== position) {
+        clearDropIndicators();
+        dropTargetEl = el;
+        dropPosition = position;
+        el.classList.add(position === 'before' ? 'weby-builder-drop-before' : 'weby-builder-drop-after');
+      }
+    }, true);
+
+    document.addEventListener('drop', function(ev) {
+      if (!draggedId || !dropTargetEl) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var targetId = getComponentId(dropTargetEl);
+      var position = dropPosition || 'after';
+      var movingId = draggedId;
+      clearDropIndicators();
+      if (movingId && targetId && movingId !== targetId) {
+        postToParent({
+          type: 'weby:builder:drop-reorder',
+          draggedId: movingId,
+          targetId: targetId,
+          position: position
+        });
+      }
+    }, true);
+
+    document.addEventListener('dragend', function() {
+      if (draggedEl) draggedEl.classList.remove('weby-builder-dragging');
+      draggedEl = null;
+      draggedId = null;
+      clearDropIndicators();
+      window.setTimeout(function() { didDrag = false; }, 100);
+    }, true);
+
+    document.addEventListener('click', function(ev) {
+      if (didDrag) return;
+      var el = findClosestComponent(ev.target);
+      if (!el) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      var id = getComponentId(el);
+      activeEl = clearClass('weby-builder-active', activeEl);
+      activeEl = el;
+      el.classList.add('weby-builder-active');
+      postToParent({ type: 'weby:builder:edit', id: id });
+    }, true);
+
+    window.addEventListener('message', function(ev) {
+      if (ev.origin !== origin || !ev.data || typeof ev.data !== 'object') return;
+      var msg = ev.data;
+
+      if (msg.type === 'weby:builder:highlight' || msg.type === 'weby:builder:focus') {
+        activeEl = clearClass('weby-builder-active', activeEl);
+        if (!msg.id) {
+          hideChip();
+          return;
+        }
+        var node = findComponentNode(String(msg.id));
+        if (!node) return;
+        activeEl = node;
+        node.classList.add('weby-builder-active');
+        if (msg.type === 'weby:builder:focus') {
+          node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        positionChip(node, 'Componente #' + msg.id);
+      } else if (msg.type === 'weby:builder:theme-color') {
+        applyThemeColors(msg.main, msg.sub);
+      }
+    });
+  })();
+</script>

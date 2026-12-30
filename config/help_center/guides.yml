@@ -212,11 +212,12 @@ guides:
     mock_text: "Organize blocos no topo, área principal, lateral e rodapé sem precisar programar."
     tip: Prefere esconder um bloco por alguns dias? Apenas desative a exibição em vez de apagar, assim você não perde a configuração feita.
     steps:
-      - No painel do site, abra Aparência → Componentes.
-      - Escolha a região da página (topo, área principal, lateral ou rodapé) e clique para adicionar um bloco.
-      - 'Você pode combinar blocos como Notícias na capa, Slide de fotos, Lista de álbuns, Vídeo, Caixa de busca e Texto livre.'
-      - Arraste os blocos para mudar a ordem de exibição na página inicial.
-      - Salve e abra o site para conferir como ficou no computador e no celular.
+      - No painel do site, abra Aparência → Tema (aba Layout) para ver a lista de blocos à esquerda e a prévia ao vivo do site à direita.
+      - Use os botões no topo da prévia para alternar entre página Inicial / Interna e entre Desktop, Tablet e Mobile.
+      - 'Clique em Novo Componente para abrir a galeria visual com miniaturas dos blocos (Notícias na capa, Slide de fotos, Lista de álbuns, Vídeo, Caixa de busca, Texto livre e outros).'
+      - Clique diretamente em um bloco na prévia (ou na lista lateral) para editá-lo no painel lateral sem sair da tela.
+      - Arraste os blocos na lista ou diretamente dentro da prévia para mudar a ordem; se precisar voltar atrás, clique em Desfazer.
+      - Na tela de Configurações do tema, escolha uma cor da paleta ou personalizada e veja o efeito em tempo real na prévia antes de salvar.
 
   - id: estilos-e-css
     title: Como personalizar cores e visual com Estilos
@@ -665,6 +666,9 @@ guides:
       - "Clique no botão de play (Testar endpoint) para executar requisições same-origin, copiar o comando cURL em linha única e limpar o retorno quando necessário (o retorno também é limpo automaticamente ao fechar o modal)."
 
 changelog:
+  - date: "2026-12"
+    title: Editor visual WYSIWYG de temas e componentes
+    desc: A aba Layout do tema agora traz split-view com prévia ao vivo (Início/Interna e Desktop/Tablet/Mobile), clique e arraste direto no preview, edição de componente em painel lateral sem sair da tela, botão Desfazer para reordenações, galeria visual com miniaturas SVG e preview ao vivo das cores nas configurações do tema.
   - date: "2026-12"
     title: Endpoints locais /api/v1/:site_id/ para notícias, eventos e banners
     desc: Adicionados os métodos padrão index, show (GET públicos) e create, update (App Token) para news (Journal::News), events (Calendar::Event) e banners (Sticker::Banner), com as respectivas permissões granulares em /admin/apis.

@@ -6,9 +6,13 @@ module LayoutHelper
 
   # render webybar on sites
   def render_webybar
-    I18n.with_locale(current_user && current_user.locale ? current_user.locale.name.to_s : current_locale) do
+    bar = I18n.with_locale(current_user && current_user.locale ? current_user.locale.name.to_s : current_locale) do
       render 'layouts/webybar'
     end
+    if respond_to?(:weby_builder_mode?) && weby_builder_mode?
+      bar = safe_join([bar, render('sites/shared/builder_bridge')])
+    end
+    bar
   end
 
   private
