@@ -17,7 +17,7 @@
           <th class="hidden-xs hidden-sm"><%= sortable 'calendar_events.created_at', t(".created_at") %></th>
           <th class="hidden-xs"><%= sortable 'calendar_events.begin_at', t(".begin_at") %></th>
           <th class="center hidden-xs hidden-sm"><%= sortable 'calendar_events.view_count', t(".views") %></th>
-          <th class="actions text-right"><%#= t(".action")%></th>
+          <th class="actions text-right" style="width: 132px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -53,16 +53,48 @@
             <td class="hidden-xs hidden-sm"><%= l(event.created_at, format: :short) %></td>
             <td class="hidden-xs"><%= l(event.begin_at, format: :short) %></td>
             <td class="hidden-xs hidden-sm" style="text-align:center;"><%= event.view_count %></td>
-            <td class="actions text-right" style="padding-left: 0px; padding-right: 5px;">
-              <%= render_dropdown_menu do %>
-                <%= link_to icon('eye-open', text: t('show')), event_url(event, subdomain: event.site), target: :_blank %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to fa_icon('eye'),
+                          event_url(event, subdomain: event.site),
+                          target: :_blank,
+                          rel: 'noopener',
+                          class: 'btn btn-default btn-xs',
+                          title: t('show', default: 'Visualizar'),
+                          'aria-label': t('show', default: 'Visualizar') %>
+              <% if event.site_id != current_site.id %>
                 <% with_permission(action: :share) do %>
-                  <%= link_to icon('trash', text: t('destroy')), unshare_admin_event_url(event.id), method: :delete, data: { confirm: t('are_you_sure_unshare_item', item: event.name) } if event.site_id != current_site.id %>
+                  <%= link_to fa_icon('trash'),
+                              unshare_admin_event_url(event.id),
+                              method: :delete,
+                              data: { confirm: t('are_you_sure_unshare_item', item: event.name) },
+                              class: 'btn btn-danger btn-xs',
+                              title: t('destroy', default: 'Excluir'),
+                              'aria-label': t('destroy', default: 'Excluir') %>
                 <% end %>
-                <% if event.site_id == current_site.id && check_permission(Calendar::Admin::EventsController, [:new]) %>
-                  <%= link_to fa_icon('files-o', text: t('copy')), new_admin_event_path(copy_from: event_site&.id) %>
+              <% else %>
+                <% if check_permission(Calendar::Admin::EventsController, [:new]) %>
+                  <%= link_to fa_icon('files-o'),
+                              new_admin_event_path(copy_from: event_site&.id),
+                              class: 'btn btn-default btn-xs',
+                              title: t('copy', default: 'Copiar'),
+                              'aria-label': t('copy', default: 'Copiar') %>
                 <% end %>
-                <%= make_menu(event, except: "show", with_text: true) %>
+                <% if check_permission(Calendar::Admin::EventsController, [:edit]) %>
+                  <%= link_to fa_icon('pencil'),
+                              edit_admin_event_path(event),
+                              class: 'btn btn-default btn-xs',
+                              title: t('edit', default: 'Editar'),
+                              'aria-label': t('edit', default: 'Editar') %>
+                <% end %>
+                <% if check_permission(Calendar::Admin::EventsController, [:destroy]) %>
+                  <%= link_to fa_icon('trash'),
+                              admin_event_path(event),
+                              method: :delete,
+                              data: { confirm: t('are_you_sure_del_item', item: event.name) },
+                              class: 'btn btn-danger btn-xs',
+                              title: t('destroy', default: 'Excluir'),
+                              'aria-label': t('destroy', default: 'Excluir') %>
+                <% end %>
               <% end %>
             </td>
           </tr>

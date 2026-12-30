@@ -35,7 +35,7 @@
           <th class="hidden-xs hidden-sm"><%= sortable 'description', t(".description") %></th>
           <th class="hidden-xs" width="15%"><%= sortable 'archive_content_type', t(".type") %></th>
           <th class="hidden-xs" width="15%"><%= sortable 'deleted_at', t(".deleted_at") %></th>
-          <th class="actions text-right"></th>
+          <th class="actions text-right" style="width: 92px;">Ações</th>
         </thead>
         <tbody>
           <% @repositories.each do |repository| %>
@@ -52,9 +52,23 @@
               <td class="hidden-xs hidden-sm"><%= repository.description %></td>
               <td class="hidden-xs"><%= repository.archive_content_type %></td>
               <td class="hidden-xs"><%= l(repository.deleted_at, :format => :short) %></td>
-              <td class="actions text-right">
-                <%= render_dropdown_menu do %>
-                  <%= recycle_bin_actions repository, with_text: true %>
+              <td class="actions text-right" style="white-space: nowrap;">
+                <% with_permission(action: :recover) do %>
+                  <%= link_to fa_icon('undo'),
+                              recover_site_admin_repository_path(repository),
+                              method: :put,
+                              class: 'btn btn-success btn-xs',
+                              title: t('recover', default: 'Restaurar'),
+                              'aria-label': t('recover', default: 'Restaurar') %>
+                <% end %>
+                <% with_permission(action: :destroy) do %>
+                  <%= link_to fa_icon('trash'),
+                              site_admin_repository_path(repository),
+                              method: :delete,
+                              data: { confirm: t('are_you_sure_del_item', item: repository.title) },
+                              class: 'btn btn-danger btn-xs',
+                              title: t('destroy', default: 'Excluir'),
+                              'aria-label': t('destroy', default: 'Excluir') %>
                 <% end %>
               </td>
             </tr>

@@ -10,7 +10,7 @@
       <th class="hidden-xs hidden-sm"><%= t(".category") %></th>
       <th class="hidden-xs"><%= sortable 'date_begin_at', t(".publication_date")%></th>
       <th class="publish text-center"><%= sortable 'publish', t(".publish") %></th>
-      <th class="actions text-right"></th>
+      <th class="actions text-right" style="width: 132px;">Ações</th>
     </thead>
     <tbody>
       <% @banners.each do |banner_site| %>
@@ -42,13 +42,46 @@
           <td class="publish text-center">
             <%= publication_status_banner(banner, disabled: !banner.owned_by?(current_site) ) %>
           </td>
-          <td class="actions text-right">
-            <%= render_dropdown_menu do %>
-              <% if banner.owned_by?(current_site) && check_permission(Sticker::Admin::BannersController, [:new]) %>
-                <%= link_to fa_icon('files-o', text: t('copy')), new_admin_banner_path(copy_from: banner_site.id) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        admin_banner_path(banner),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <% if !banner.owned_by?(current_site) %>
+              <% with_permission(action: :unshare) do %>
+                <%= link_to fa_icon('trash'),
+                            unshare_admin_banner_url(banner),
+                            method: :put,
+                            data: { confirm: t('are_you_sure_unshare_item', item: banner.title) },
+                            class: 'btn btn-danger btn-xs',
+                            title: t('destroy', default: 'Excluir'),
+                            'aria-label': t('destroy', default: 'Excluir') %>
               <% end %>
-              <%= link_to icon('trash', text: t('destroy')), unshare_admin_banner_url(banner), method: :put, data: { confirm: t('are_you_sure_unshare_item', item: banner.title) } if !banner.owned_by?(current_site) %>
-              <%= raw make_menu(banner) %>
+            <% else %>
+              <% if check_permission(Sticker::Admin::BannersController, [:new]) %>
+                <%= link_to fa_icon('files-o'),
+                            new_admin_banner_path(copy_from: banner_site.id),
+                            class: 'btn btn-default btn-xs',
+                            title: t('copy', default: 'Copiar'),
+                            'aria-label': t('copy', default: 'Copiar') %>
+              <% end %>
+              <% if check_permission(Sticker::Admin::BannersController, [:edit]) %>
+                <%= link_to fa_icon('pencil'),
+                            edit_admin_banner_path(banner),
+                            class: 'btn btn-default btn-xs',
+                            title: t('edit', default: 'Editar'),
+                            'aria-label': t('edit', default: 'Editar') %>
+              <% end %>
+              <% if check_permission(Sticker::Admin::BannersController, [:destroy]) %>
+                <%= link_to fa_icon('trash'),
+                            admin_banner_path(banner),
+                            method: :delete,
+                            data: { confirm: t('are_you_sure_del_item', item: banner.title) },
+                            class: 'btn btn-danger btn-xs',
+                            title: t('destroy', default: 'Excluir'),
+                            'aria-label': t('destroy', default: 'Excluir') %>
+              <% end %>
             <% end %>
           </td>
         </tr>

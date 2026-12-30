@@ -11,7 +11,7 @@
       <th><%= sortable 'title', t(".title") %></th>
       <th class="hidden-xs hidden-sm"><%= sortable 'description', t(".description") %></th>
       <th class="hidden-xs" width="15%"><%= sortable 'archive_content_type', t(".type") %></th>
-      <th class="actions text-right"></th>
+      <th class="actions text-right" style="width: 148px;">Ações</th>
     </thead>
     <tbody>
       <% @repositories.each do |repository| %>
@@ -39,13 +39,39 @@
             <% end %>
           </td>
           <td class="hidden-xs"><%= repository.archive_content_type %></td>
-          <td class="actions text-right">
-            <%= render_dropdown_menu do %>
-              <% if repository.image? && check_permission(Sites::Admin::RepositoriesController, [:crop]) %>
-                <%= link_to icon('scissors', text: t('.crop_image')), crop_site_admin_repository_path(repository) %>
-              <% end %>
-              <%= link_to icon('history', text: t('.history', default: 'Histórico')), site_admin_activity_records_path(search: repository.archive_file_name) %>
-              <%= raw make_menu(repository) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <% if repository.image? && check_permission(Sites::Admin::RepositoriesController, [:crop]) %>
+              <%= link_to fa_icon('scissors'),
+                          crop_site_admin_repository_path(repository),
+                          class: 'btn btn-default btn-xs',
+                          title: t('.crop_image'),
+                          'aria-label': t('.crop_image') %>
+            <% end %>
+            <%= link_to fa_icon('history'),
+                        site_admin_activity_records_path(search: repository.archive_file_name),
+                        class: 'btn btn-default btn-xs',
+                        title: t('.history', default: 'Histórico'),
+                        'aria-label': t('.history', default: 'Histórico') %>
+            <%= link_to fa_icon('eye'),
+                        site_admin_repository_path(repository),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <% if check_permission(Sites::Admin::RepositoriesController, [:edit]) %>
+              <%= link_to fa_icon('pencil'),
+                          edit_site_admin_repository_path(repository),
+                          class: 'btn btn-default btn-xs',
+                          title: t('edit', default: 'Editar'),
+                          'aria-label': t('edit', default: 'Editar') %>
+            <% end %>
+            <% if check_permission(Sites::Admin::RepositoriesController, [:destroy]) %>
+              <%= link_to fa_icon('trash'),
+                          site_admin_repository_path(repository),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: repository.title) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
             <% end %>
           </td>
         </tr>

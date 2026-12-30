@@ -34,7 +34,7 @@
             <th class="hidden-xs" width="10%"><%= sortable 'events.kind', t(".kind") %></th>
             <th class="hidden-xs hidden-sm" width="20%"><%= sortable 'tags.name', t(".category") %></th>
             <th class="hidden-xs" width="15%"><%= sortable 'calendar_events.deleted_at', t(".deleted_at") %></th>
-            <th class="actions text-right"></th>
+            <th class="actions text-right" style="width: 92px;">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -51,9 +51,23 @@
               <td class="hidden-xs"><%= event.kind %></td>
               <td class="hidden-xs hidden-sm"><%= raw categories_links(event.categories) %></td>
               <td class="hidden-xs"><%= l(event.deleted_at, :format => :short) %></td>
-              <td class="actions text-right">
-                <%= render_dropdown_menu do %>
-                  <%= recycle_bin_actions event, with_text: true %>
+              <td class="actions text-right" style="white-space: nowrap;">
+                <% with_permission(action: :recover) do %>
+                  <%= link_to fa_icon('undo'),
+                              recover_admin_event_path(event),
+                              method: :put,
+                              class: 'btn btn-success btn-xs',
+                              title: t('recover', default: 'Restaurar'),
+                              'aria-label': t('recover', default: 'Restaurar') %>
+                <% end %>
+                <% with_permission(action: :destroy) do %>
+                  <%= link_to fa_icon('trash'),
+                              admin_event_path(event),
+                              method: :delete,
+                              data: { confirm: t('are_you_sure_del_item', item: event.name) },
+                              class: 'btn btn-danger btn-xs',
+                              title: t('destroy', default: 'Excluir'),
+                              'aria-label': t('destroy', default: 'Excluir') %>
                 <% end %>
               </td>
             </tr>

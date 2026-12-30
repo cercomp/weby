@@ -15,7 +15,7 @@
           <th width="15%" class="text-center"><%= t(".confirm") %></th>
           <th class="hidden-xs" width="20%"><%= t(".date_create") %></th>
           <th class="hidden-xs hidden-sm" width="20%"><%= t(".date_confirm") %></th>
-          <th class="actions text-right"><%#= t(".delete") %></th>
+          <th class="actions text-right" style="width: 72px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -33,14 +33,14 @@
             </td>
             <td class="hidden-xs"><%= l(newsletter.created_at, :format => :short) %></td>
             <td class="hidden-xs hidden-sm"><%= newsletter.confirm ? l(newsletter.updated_at, :format => :short) : "" %></td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= link_to icon('trash', text: t('destroy')),
-                  admin_newsletter_path(newsletter.id),
-                  data: { confirm: t('are_you_sure_del_item', item: newsletter.screen_name) },
-                  method: :delete
-                  %>
-              <% end %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to fa_icon('trash'),
+                          admin_newsletter_path(newsletter.id),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: newsletter.screen_name) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
             </td>
           </tr>
         <% end %>

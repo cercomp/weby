@@ -19,7 +19,7 @@
             <th class="publish text-center" width="8%"><%= sortable 'pages.publish', t(".publish") %></th>
           <% end %>
           <th width="8%" class="center hidden-xs hidden-sm"><%= sortable 'pages.view_count', t(".views") %></th>
-          <th class="actions text-right"><%#= t(".action")%></th>
+          <th class="actions text-right" style="width: 132px;">Ações</th>
         </tr>
       </thead>
       <tbody>
@@ -41,13 +41,36 @@
               <%= publication_status_page(page, remote: true) %></td>
           <% end %>
           <td class="hidden-xs hidden-sm" style="text-align:center;"><%= page.view_count %></td>
-          <td class="actions text-right">
-            <%= render_dropdown_menu do %>
-              <%= link_to icon('eye-open', text: t('show')), site_page_path(page), target: :_blank %>
-              <% with_permission(action: :new) do %>
-                <%= link_to fa_icon('files-o', text: t('copy')), new_site_admin_page_path(copy_from: page.id) %>
-              <% end %>
-              <%= make_menu(page, :except => "show", :with_text => true) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        site_page_path(page),
+                        target: :_blank,
+                        rel: 'noopener',
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <% with_permission(action: :new) do %>
+              <%= link_to fa_icon('files-o'),
+                          new_site_admin_page_path(copy_from: page.id),
+                          class: 'btn btn-default btn-xs',
+                          title: t('copy', default: 'Copiar'),
+                          'aria-label': t('copy', default: 'Copiar') %>
+            <% end %>
+            <% with_permission(action: :edit) do %>
+              <%= link_to fa_icon('pencil'),
+                          edit_site_admin_page_path(page),
+                          class: 'btn btn-default btn-xs',
+                          title: t('edit', default: 'Editar'),
+                          'aria-label': t('edit', default: 'Editar') %>
+            <% end %>
+            <% with_permission(action: :destroy) do %>
+              <%= link_to fa_icon('trash'),
+                          site_admin_page_path(page),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: page.screen_name) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
             <% end %>
           </td>
         </tr>

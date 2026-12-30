@@ -8,7 +8,7 @@
     <thead>
       <th><%= t(".name") %></th>
       <th><%= t(".description") %></th>
-      <th></th>
+      <th class="actions text-right" style="width: 112px;">Ações</th>
     </thead>
     <tbody>
       <% @album_tags.each do |album_tag| %>
@@ -19,11 +19,29 @@
           <td>
             <%= album_tag.description %>
           </td>
-          <td class="actions text-right">
-            <%= render_dropdown_menu do %>
-              <%= raw make_menu(album_tag) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        site_admin_album_tag_path(album_tag),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <% with_permission(action: :edit) do %>
+              <%= link_to fa_icon('pencil'),
+                          edit_site_admin_album_tag_path(album_tag),
+                          class: 'btn btn-default btn-xs',
+                          title: t('edit', default: 'Editar'),
+                          'aria-label': t('edit', default: 'Editar') %>
             <% end %>
-         </td>
+            <% with_permission(action: :destroy) do %>
+              <%= link_to fa_icon('trash'),
+                          site_admin_album_tag_path(album_tag),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: album_tag.name) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>

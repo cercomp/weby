@@ -16,7 +16,7 @@
         <th class="center sel-all"><%= check_box_tag :select_all, 1, false %></th>
         <th><%= t(".name") %></th>
         <th><%= t(".emails") %></th>
-        <th></th>
+        <th class="actions text-right" style="width: 112px;">Ações</th>
       </thead>
       <tbody>
       <% @groups.each do |group| %>
@@ -27,9 +27,27 @@
           <td class="center sel-item"><%= check_box_tag :select_item, group.id, false %></td>
           <td><%= link_to "#{group.name} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_admin_group_path(group) %></td>
           <td><%= email_list group %></td>
-          <td class="text-right">
-            <%= render_dropdown_menu do %>
-              <%= make_menu(group) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('eye'),
+                        admin_group_path(group),
+                        class: 'btn btn-default btn-xs',
+                        title: t('show', default: 'Visualizar'),
+                        'aria-label': t('show', default: 'Visualizar') %>
+            <% with_permission(action: :edit) do %>
+              <%= link_to fa_icon('pencil'),
+                          edit_admin_group_path(group),
+                          class: 'btn btn-default btn-xs',
+                          title: t('edit', default: 'Editar'),
+                          'aria-label': t('edit', default: 'Editar') %>
+            <% end %>
+            <% with_permission(action: :destroy) do %>
+              <%= link_to fa_icon('trash'),
+                          admin_group_path(group),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: group.name) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
             <% end %>
           </td>
         </tr>

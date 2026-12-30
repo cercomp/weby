@@ -8,7 +8,7 @@
     <thead>
       <th><%= t(".name") %></th>
       <th><%= t(".version") %></th>
-      <th></th>
+      <th class="actions text-right" style="width: 92px;">Ações</th>
     </thead>
     <tbody>
       <% @extensions.each do |extension| %>
@@ -20,11 +20,22 @@
           <td>
             <%= raw_extension.version %>
           </td>
-          <td class="actions text-right">
-            <%= render_dropdown_menu do %>
-              <%= raw make_menu(extension) %>
+          <td class="actions text-right" style="white-space: nowrap;">
+            <%= link_to fa_icon('cog'),
+                        "/admin/#{extension.name}",
+                        class: 'btn btn-default btn-xs',
+                        title: t('edit', default: 'Gerenciar'),
+                        'aria-label': t('edit', default: 'Gerenciar') %>
+            <% with_permission(action: :destroy) do %>
+              <%= link_to fa_icon('trash'),
+                          site_admin_extension_path(extension),
+                          method: :delete,
+                          data: { confirm: t('are_you_sure_del_item', item: t("extensions.#{extension.name}.name")) },
+                          class: 'btn btn-danger btn-xs',
+                          title: t('destroy', default: 'Excluir'),
+                          'aria-label': t('destroy', default: 'Excluir') %>
             <% end %>
-         </td>
+          </td>
         </tr>
       <% end %>
     </tbody>

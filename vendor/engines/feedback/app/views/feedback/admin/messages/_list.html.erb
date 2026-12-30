@@ -13,7 +13,7 @@
         <th><%= t(".subject") %></th>
         <th class="hidden-xs"><%= t(".name") %></th>
         <th class="hidden-xs" width="15%"><%= t(".date") %></th>
-        <th class="actions text-right"></th>
+        <th class="actions text-right" style="width: 92px;">Ações</th>
       </thead>
       <tbody>
         <% @messages.each do |message| %>
@@ -29,9 +29,20 @@
             </td>
             <td class="hidden-xs"><%= "#{message.name} <#{message.email}>" %></td>
             <td class="hidden-xs"><%= l(message.created_at, :format => :short) %></td>
-            <td class="actions text-right">
-              <%= render_dropdown_menu do %>
-                <%= make_menu(message) %>
+            <td class="actions text-right" style="white-space: nowrap;">
+              <%= link_to fa_icon('eye'),
+                          admin_message_path(message),
+                          class: 'btn btn-default btn-xs',
+                          title: t('show', default: 'Visualizar'),
+                          'aria-label': t('show', default: 'Visualizar') %>
+              <% with_permission(action: :destroy) do %>
+                <%= link_to fa_icon('trash'),
+                            admin_message_path(message),
+                            method: :delete,
+                            data: { confirm: t('are_you_sure_del_item', item: message.subject) },
+                            class: 'btn btn-danger btn-xs',
+                            title: t('destroy', default: 'Excluir'),
+                            'aria-label': t('destroy', default: 'Excluir') %>
               <% end %>
             </td>
           </tr>

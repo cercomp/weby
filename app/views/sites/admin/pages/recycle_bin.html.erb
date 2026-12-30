@@ -33,7 +33,7 @@
             <th><%= t(".title") %></th>
             <th class="hidden-xs" width="15%"><%= sortable 'users.first_name', t(".author") %></th>
             <th class="hidden-xs" width="20%"><%= sortable 'pages.deleted_at', t(".deleted_at") %></th>
-            <th class="actions text-right"></th>
+            <th class="actions text-right" style="width: 92px;">Ações</th>
           </tr>
         </thead>
         <tbody>
@@ -49,9 +49,23 @@
               </td>
               <td class="hidden-xs"><%= page.user.first_name %></td>
               <td class="hidden-xs"><%= l(page.deleted_at, :format => :short) %></td>
-              <td class="actions text-right">
-                <%= render_dropdown_menu do %>
-                  <%= recycle_bin_actions page, with_text: true %>
+              <td class="actions text-right" style="white-space: nowrap;">
+                <% with_permission(action: :recover) do %>
+                  <%= link_to fa_icon('undo'),
+                              recover_site_admin_page_path(page),
+                              method: :put,
+                              class: 'btn btn-success btn-xs',
+                              title: t('recover', default: 'Restaurar'),
+                              'aria-label': t('recover', default: 'Restaurar') %>
+                <% end %>
+                <% with_permission(action: :destroy) do %>
+                  <%= link_to fa_icon('trash'),
+                              site_admin_page_path(page),
+                              method: :delete,
+                              data: { confirm: t('are_you_sure_del_item', item: page.screen_name) },
+                              class: 'btn btn-danger btn-xs',
+                              title: t('destroy', default: 'Excluir'),
+                              'aria-label': t('destroy', default: 'Excluir') %>
                 <% end %>
               </td>
             </tr>
