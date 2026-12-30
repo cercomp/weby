@@ -2,7 +2,12 @@
 openapi: 3.0.1
 info:
   title: API V1
-  version: v1
+  version: v1.2.0
+  description: >-
+    API REST v1 do Weby CMS. Rotas globais exigem App Token (headers weby-app-code
+    e weby-api-token). As rotas de pages, menus e menu_items operam sob o escopo de
+    subdomínio (/api/v1/{site_id}/...): endpoints GET são públicos (somente conteúdo
+    publicado) e operações de escrita (POST/PATCH/PUT) exigem App Token.
 paths:
   "/api/v1/components":
     get:
@@ -53,24 +58,22 @@ paths:
       responses:
         '200':
           description: successful
-  "/api/v1/menu_items":
-    get:
-      summary: Lista de items de menu
-      parameters:
-      - name: id
-        in: query
-        description: ID do menu a qual pertence
-        schema:
-          type: integer
-      responses:
-        '200':
-          description: successful
+  "/api/v1/{site_id}/menu_items":
+    parameters:
+    - name: site_id
+      in: path
+      description: ID do site
+      required: true
+      schema:
+        type: integer
     post:
-      summary: Cria menu item
+      summary: Cria item de menu no site (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -111,20 +114,36 @@ paths:
               - publish
               - parent_id
               - url
-  "/api/v1/menu_items/{id}":
+  "/api/v1/{site_id}/menu_items/{id}":
     parameters:
-    - name: id
+    - name: site_id
       in: path
-      description: id
+      description: ID do site
       required: true
       schema:
-        type: string
+        type: integer
+    - name: id
+      in: path
+      description: ID do menu (no GET) ou ID do item de menu (no PATCH/PUT)
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Lista itens publicados de um menu do site (Público)
+      security: []
+      responses:
+        '200':
+          description: successful
+        '404':
+          description: Menu não encontrado para o site
     patch:
-      summary: Atualiza item de menu por atributo do objeto
+      summary: Atualiza item de menu por atributo do objeto (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -137,11 +156,13 @@ paths:
               required:
               - publish
     put:
-      summary: Atualiza item de menu pelo objeto
+      summary: Atualiza item de menu pelo objeto (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -185,36 +206,46 @@ paths:
               - publish
               - parent_id
               - url
-  "/api/v1/menus":
+  "/api/v1/{site_id}/menus":
+    parameters:
+    - name: site_id
+      in: path
+      description: ID do site
+      required: true
+      schema:
+        type: integer
     get:
-      summary: Lista de menus
-      parameters:
-      - name: id
-        in: query
-        description: ID do site
-        schema:
-          type: integer
+      summary: Lista menus de um site (Público)
+      security: []
       responses:
         '200':
           description: successful
-  "/api/v1/pages":
+        '404':
+          description: Site não encontrado
+  "/api/v1/{site_id}/pages":
+    parameters:
+    - name: site_id
+      in: path
+      description: ID do site
+      required: true
+      schema:
+        type: integer
     get:
-      summary: Lista paginas de um site
-      parameters:
-      - name: id_site
-        in: query
-        description: ID do site
-        schema:
-          type: integer
+      summary: Lista páginas publicadas de um site (Público)
+      security: []
       responses:
         '200':
           description: successful
+        '404':
+          description: Site não encontrado
     post:
-      summary: Cria página
+      summary: Cria página no site (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -223,7 +254,7 @@ paths:
               properties:
                 site_id:
                   type: integer
-                  description: ID do site pertencente
+                  description: ID do site pertencente (preenchido pela URL se omitido)
                 user:
                   type: integer
                   description: ID do usuário criador do site
@@ -237,39 +268,49 @@ paths:
                     properties:
                       title:
                         type: string
-                        description: Título do item de menu
+                        description: Título da página
                       text:
                         type: string
                         description: Texto da página
                       description:
                         type: string
-                        description: Descrição do menu pertencente
+                        description: Descrição da página
                       locale_id:
                         type: integer
                         description: ID do idioma do site
               required:
-              - site_id
               - user
               - i18ns_attributes
-  "/api/v1/pages/{id}":
+  "/api/v1/{site_id}/pages/{id}":
     parameters:
-    - name: id
+    - name: site_id
       in: path
-      description: id
+      description: ID do site
       required: true
       schema:
-        type: string
+        type: integer
+    - name: id
+      in: path
+      description: ID da página
+      required: true
+      schema:
+        type: integer
     get:
-      summary: show page
+      summary: Detalha uma página publicada do site (Público)
+      security: []
       responses:
         '200':
           description: successful
+        '404':
+          description: Página não encontrada para o site
     patch:
-      summary: update page
+      summary: Atualiza página do site (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -283,11 +324,13 @@ paths:
                   type: boolean
                   description: Define se a página será publicada
     put:
-      summary: Atualiza pagina
+      summary: Atualiza página do site (requer App Token)
       parameters: []
       responses:
         '200':
           description: successful
+        '401':
+          description: App inválido ou não autorizado
       requestBody:
         content:
           application/json:
@@ -310,18 +353,17 @@ paths:
                         description: ID do i18n
                       title:
                         type: string
-                        description: Título do item de menu
+                        description: Título da página
                       text:
                         type: string
                         description: Texto da página
                       description:
                         type: string
-                        description: Descrição do menu pertencente
+                        description: Descrição da página
                       locale_id:
                         type: integer
                         description: ID do idioma do site
               required:
-              - site_id
               - user
               - i18ns_attributes
   "/api/v1/sites":
@@ -470,7 +512,7 @@ paths:
         '200':
           description: successful
 servers:
-- url: http://lvh.me:3000
+- url: http://{defaultHost}
   variables:
     defaultHost:
       default: lvh.me:3000
@@ -478,7 +520,7 @@ servers:
   variables:
     defaultHost:
       default: portais.weby.ufg.br
-- url: https://portais.ufg.br/
+- url: https://portais.ufg.br
   variables:
     defaultHost:
       default: portais.ufg.br

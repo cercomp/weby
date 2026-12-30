@@ -1,24 +1,28 @@
 module API
   module V1
     class PagesController < BaseController
-      before_action :authenticate_app
+      before_action :authenticate_app, only: [:create, :update]
 
       def index
-        @site = get_site
-        @pages = @site.pages
-        
-        return not_found :site, params[:id] if !@pages
+        site = get_site
+        return unless site
+
+        @pages = site.pages.where(publish: true)
         render json: @pages
       end
 
       def show
-        @page = Page.find_by id: params[:id]
-        return not_found :page, params[:id] if !@page
+        scope = Page.where(id: params[:id], publish: true)
+        scope = scope.where(site_id: params[:site_id]) if params[:site_id].present?
+        @page = scope.first
+        return not_found :page, params[:id] unless @page
+
         render json: @page.to_json(include: :i18ns), root: 'page'
       end
 
       def create
         @page = Page.new(page_params)
+        @page.site_id ||= params[:site_id] if params[:site_id].present?
 
         if create_page(@page)
           render json: @page, root: 'data'
@@ -44,8 +48,10 @@ module API
       # PUT /pages/1
       # PUT /pages/1.json
       def update
-        @page = Page.find_by id: params[:id]
-        return not_found :page, params[:id] if !@page
+        scope = Page.where(id: params[:id])
+        scope = scope.where(site_id: params[:site_id]) if params[:site_id].present?
+        @page = scope.first
+        return not_found :page, params[:id] unless @page
 
         if @page.update(page_params)
           render json: @page, root: 'data'
@@ -55,8 +61,17 @@ module API
       end
 
       def get_site
-        @site = Site.find_by id: params[:id_site]
-        return not_found :site, params[:id_site] if !@site
+        site_id = params[:site_id].presence
+        if site_id.blank?
+          render json: { error: 'Parâmetro site_id é obrigatório' }, status: :bad_request
+          return nil
+        end
+
+        @site = Site.find_by(id: site_id)
+        unless @site
+          not_found :site, site_id
+          return nil
+        end
 
         @site
       end

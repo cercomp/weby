@@ -1,14 +1,16 @@
 module API
   module V1
     class MenuItemsController < BaseController
-      before_action :authenticate_app
+      before_action :authenticate_app, only: [:create, :update]
 
       def index
         params[:page] ||= 1
-        menu = Menu.find_by id: params[:id]
-        return not_found :menu, params[:id] if !menu
+        menu_scope = Menu.where(id: params[:id])
+        menu_scope = menu_scope.where(site_id: params[:site_id]) if params[:site_id].present?
+        menu = menu_scope.first
+        return not_found :menu, params[:id] unless menu
 
-        @menu_items = menu.menu_items
+        @menu_items = menu.menu_items.where(publish: true)
         render json: @menu_items
       end
 
@@ -23,8 +25,10 @@ module API
 
       def update
         params[:page] ||= 1
-        @menu_item = MenuItem.find_by id: params[:id]
-        return not_found :menu_item, params[:id] if !@menu_item
+        scope = MenuItem.where(id: params[:id])
+        scope = scope.joins(:menu).where(menus: { site_id: params[:site_id] }) if params[:site_id].present?
+        @menu_item = scope.first
+        return not_found :menu_item, params[:id] unless @menu_item
 
         if @menu_item.update(menu_items_params)
           render json: @menu_item, root: 'data'

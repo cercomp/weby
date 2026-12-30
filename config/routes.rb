@@ -172,6 +172,7 @@ Rails.application.routes.draw do
           delete :destroy_many
         end
       end
+      resources :apis, only: [:index]
       resources :short_urls, except: [:show] do
         member do
           put :toggle
@@ -182,6 +183,19 @@ Rails.application.routes.draw do
         end
       end
     end
+
+    # API no contexto do site interno (/api/v1/:site_id/...)
+    namespace :api, defaults: { format: :json } do
+      namespace :v1 do
+        scope ':site_id', constraints: { site_id: /\d+/ } do
+          resources :pages, only: [:index, :show, :create, :update]
+          resources :menus, only: [:index]
+          get 'menu_items/:id', to: 'menu_items#index', as: :menu_items_by_menu
+          resources :menu_items, only: [:create, :update]
+        end
+      end
+    end
+
     namespace :site, module: 'sites', path: '' do
       post 'r/shorten', to: 'short_urls#shorten', as: :shorten_url
       get 'r/:code', to: 'short_urls#redirect', as: :short_url_redirect
@@ -236,6 +250,13 @@ Rails.application.routes.draw do
         end
       end
       resources :apps
+      resources :apis, only: [:index] do
+        collection do
+          post :create_app, path: 'apps'
+          post 'apps/:app_id/regenerate_token', to: 'apis#regenerate_app_token', as: :regenerate_app_token
+          delete 'apps/:app_id', to: 'apis#destroy_app', as: :destroy_app
+        end
+      end
       resources :roles, except: :show do
         collection do
           put :index
