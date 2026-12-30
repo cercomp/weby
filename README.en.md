@@ -231,12 +231,20 @@ Add to `.vscode/launch.json`:
 
 ## Documentation
 
+- **Change report `develop` vs `master` (Markdown, pt-BR):** [docs/relatorio-mudancas-develop-vs-master.md](docs/relatorio-mudancas-develop-vs-master.md) — living concise report of features exclusive to `develop` (94 commits / 70 non-merge), pending migrations, and merge checklist.
+- **Change report `develop` vs `master` (PDF, pt-BR):** [docs/relatorio-mudancas-develop-vs-master.pdf](docs/relatorio-mudancas-develop-vs-master.pdf) — executive 2-page A4 PDF tracked until merging into `master`.
+- **APIs & Endpoints documentation (Markdown, pt-BR):** [docs/documentacao-api-weby.md](docs/documentacao-api-weby.md) — living guide covering REST v1, OpenAPI/Swagger, URL shortener `/r/*`, direct S3 uploads, and internal/engine routes.
+- **APIs & Endpoints documentation (PDF, pt-BR):** [docs/documentacao-api-weby.pdf](docs/documentacao-api-weby.pdf) — executive 4-page A4 PDF with the Direct-to-S3 diagram and full catalog.
+- **Weby CMS Brand Manual (Markdown, pt-BR):** [docs/manual-da-marca-weby.md](docs/manual-da-marca-weby.md) — concept, SVG catalog, official palette (`#0067AC` + `#0B2D4D`), and usage guidelines.
+- **Weby CMS Brand Manual (PDF, pt-BR):** [docs/manual-da-marca-weby.pdf](docs/manual-da-marca-weby.pdf) — executive 2-page A4 PDF ready for sharing.
 - **Updated architecture & uploads overview (Markdown, pt-BR):** [docs/arquitetura-atualizada_uploads.md](docs/arquitetura-atualizada_uploads.md) — consolidated stack, gains (e.g. `-35% to -55%` average public image weight with WebP), and `/admin` highlights.
 - **Updated architecture & uploads overview (PDF, pt-BR):** [docs/arquitetura-atualizada_uploads.pdf](docs/arquitetura-atualizada_uploads.pdf) — executive 2-page A4 PDF with the updated architecture diagram.
 - **Upload system modernization report (PDF, pt-BR):** [docs/relatorio_modernizacao_uploads_weby.pdf](docs/relatorio_modernizacao_uploads_weby.pdf) — technical diagnosis, Phases 0–3, and KPIs.
 - **Rollout guide (Shrine / libvips, pt-BR):** [docs/guia-rollout-uploads.md](docs/guia-rollout-uploads.md) — migrate, backfill, S3 CORS, and trash retention policy.
-- **Technical specification & addenda:** `_reversa_sdd/` directory (see addendum [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — themes, dark mode, global `/admin` dashboard, media governance, albums, and AJAX pagination).
-- **Built-in Help Center:** `/help` route (source in `config/help_center/guides.yml`)
+- **CI/CD pipeline optimization report (PDF, pt-BR):** [docs/relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf) · [technical plan](docs/ci-cd-optimization-plan.md) · [OS base images](docs/os-base-images.md).
+- **Technical specification & addenda:** [_reversa_sdd/](_reversa_sdd/) directory (see addendum [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — themes, dark mode, global `/admin` dashboard, media governance, albums, and AJAX pagination).
+- **Built-in Help Center:** `/help` route (source in [config/help_center/guides.yml](config/help_center/guides.yml)).
+- **README (PDF):** [docs/README.pdf](docs/README.pdf).
 - **Project website:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
 - **Wiki:** [github.com/cercomp/weby/wiki](https://github.com/cercomp/weby/wiki)
 

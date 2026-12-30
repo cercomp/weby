@@ -231,7 +231,9 @@ Adicione em `.vscode/launch.json`:
 
 ## Documentação
 
-- **Documentação de APIs e Endpoints (Markdown):** [docs/documentacao-api-weby.md](docs/documentacao-api-weby.md) — guia vivo dos 53 endpoints (API REST v1, OpenAPI/Swagger, encurtador `/r/*`, uploads diretos S3 e rotas internas/engines), exemplos `curl`/JS/Python/Ruby, painel `/admin/apis` e checklist de evolução.
+- **Relatório de mudanças `develop` vs `master` (Markdown):** [docs/relatorio-mudancas-develop-vs-master.md](docs/relatorio-mudancas-develop-vs-master.md) — documento vivo e sucinto das funcionalidades exclusivas da `develop` (94 commits / 70 sem merges), migrations pendentes e checklist de merge.
+- **Relatório de mudanças `develop` vs `master` (PDF):** [docs/relatorio-mudancas-develop-vs-master.pdf](docs/relatorio-mudancas-develop-vs-master.pdf) — versão executiva em A4 (2 páginas) para acompanhamento até o merge na `master`.
+- **Documentação de APIs e Endpoints (Markdown):** [docs/documentacao-api-weby.md](docs/documentacao-api-weby.md) — guia vivo dos endpoints (API REST v1, OpenAPI/Swagger, encurtador `/r/*`, uploads diretos S3 e rotas internas/engines), exemplos `curl`/JS/Python/Ruby, painel `/admin/apis` e checklist de evolução.
 - **Documentação de APIs e Endpoints (PDF):** [docs/documentacao-api-weby.pdf](docs/documentacao-api-weby.pdf) — versão executiva em A4 (4 páginas) com diagrama Direct-to-S3 e catálogo completo.
 - **Manual da marca Weby CMS (Markdown):** [docs/manual-da-marca-weby.md](docs/manual-da-marca-weby.md) — conceito (círculo central integrando os sites UFG), catálogo de SVGs, paleta oficial (`#0067AC` + `#0B2D4D`) e regras de uso.
 - **Manual da marca Weby CMS (PDF):** [docs/manual-da-marca-weby.pdf](docs/manual-da-marca-weby.pdf) — versão executiva em A4 (2 páginas) pronta para apresentação e compartilhamento.
@@ -239,8 +241,10 @@ Adicione em `.vscode/launch.json`:
 - **Arquitetura atualizada e uploads (PDF):** [docs/arquitetura-atualizada_uploads.pdf](docs/arquitetura-atualizada_uploads.pdf) — versão executiva em A4 (2 páginas) com diagrama vetorial da nova arquitetura.
 - **Relatório de modernização de uploads (PDF):** [docs/relatorio_modernizacao_uploads_weby.pdf](docs/relatorio_modernizacao_uploads_weby.pdf) — diagnóstico técnico, fases 0–3 e KPIs.
 - **Guia operacional de rollout (Shrine / libvips):** [docs/guia-rollout-uploads.md](docs/guia-rollout-uploads.md) — migrate, backfill, CORS S3 e política de lixeira.
-- **Especificação técnica e adendos:** diretório `_reversa_sdd/` (ver adendo [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — temas, dark mode, painel global `/admin`, governança de mídia, álbuns e paginação AJAX).
-- **Central de Ajuda do usuário:** rota `/help` (fonte em `config/help_center/guides.yml`)
+- **Relatório de otimização do pipeline CI/CD (PDF):** [docs/relatorio_otimizacao_cicd_weby.pdf](docs/relatorio_otimizacao_cicd_weby.pdf) · [plano técnico](docs/ci-cd-optimization-plan.md) · [imagens base OS](docs/os-base-images.md).
+- **Especificação técnica e adendos:** diretório [_reversa_sdd/](_reversa_sdd/) (ver adendo [008-modernizacao-admin-temas-painel-global-e-albuns.md](_reversa_sdd/addenda/008-modernizacao-admin-temas-painel-global-e-albuns.md) — temas, dark mode, painel global `/admin`, governança de mídia, álbuns e paginação AJAX).
+- **Central de Ajuda do usuário:** rota `/help` (fonte em [config/help_center/guides.yml](config/help_center/guides.yml)).
+- **README em PDF:** [docs/README.pdf](docs/README.pdf).
 - **Site do projeto:** [github.com/cercomp/weby](https://github.com/cercomp/weby)
 
 ---
