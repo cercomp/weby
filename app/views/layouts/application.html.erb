@@ -279,14 +279,16 @@
 
     <footer id="footer" class="container-fluid">
       <div class="footer-inner">
-        <p class="footer-links">
+        <p class="footer-links" style="display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;">
+          <%= image_tag 'weby-logo.svg', class: 'weby-logo-light', alt: 'Weby', style: 'width: 20px; height: 20px; vertical-align: middle;' %>
+          <%= image_tag 'weby-logo-dark.svg', class: 'weby-logo-dark', alt: 'Weby', style: 'width: 20px; height: 20px; vertical-align: middle;' %>
           <%= link_to t(".sites"), main_app.root_url(subdomain: nil) %>
           <span class="footer-divider">•</span>
           <% help_url = current_settings.help_site.presence || main_app.help_center_path %>
           <% help_external = current_settings.help_site.present? %>
           <%= link_to(t(".help"), help_url, target: (help_external ? '_blank' : nil), rel: (help_external ? 'noopener' : nil)) %>
           <span class="footer-divider">•</span>
-          <%= link_to t(".about"), 'https://cercomp.ufg.br/', target: '_blank' %>
+          <%= link_to t(".about"), 'https://github.com/cercomp/weby', target: '_blank', rel: 'noopener' %>
         </p>
         <p class="footer-license">
           <%= t(".licence") %> — Universidade Federal de Goiás (UFG) / CERCOMP

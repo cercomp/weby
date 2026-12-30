@@ -138,6 +138,11 @@ html[data-weby-effective-mode="dark"] {
   --weby-ink: #e2e8f0;
   --weby-muted: #94a3b8;
   --weby-placeholder: #7c8da5;
+
+  #footer {
+    .weby-logo-light { display: none; }
+    .weby-logo-dark { display: inline-block; }
+  }
   --weby-canvas: #0b1120;
   --weby-surface: #111a2c;
   --weby-surface-elevated: #172238;
