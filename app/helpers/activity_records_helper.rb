@@ -52,6 +52,12 @@ module ActivityRecordsHelper
       else
         main_app.site_admin_albums_url(subdomain: activity_record.site)
       end
+    when 'App'
+      if activity_record.site
+        main_app.site_admin_apis_url(subdomain: activity_record.site, tab: 'apps')
+      else
+        main_app.admin_apis_url(subdomain: nil, tab: 'apps')
+      end
     else
       loggeable_url(activity_record)
     end
