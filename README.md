@@ -231,6 +231,8 @@ Adicione em `.vscode/launch.json`:
 
 ## Documentação
 
+- **Documentação de APIs e Endpoints (Markdown):** [docs/documentacao-api-weby.md](docs/documentacao-api-weby.md) — guia vivo dos 53 endpoints (API REST v1, OpenAPI/Swagger, encurtador `/r/*`, uploads diretos S3 e rotas internas/engines), exemplos `curl`/JS/Python/Ruby, painel `/admin/apis` e checklist de evolução.
+- **Documentação de APIs e Endpoints (PDF):** [docs/documentacao-api-weby.pdf](docs/documentacao-api-weby.pdf) — versão executiva em A4 (4 páginas) com diagrama Direct-to-S3 e catálogo completo.
 - **Manual da marca Weby CMS (Markdown):** [docs/manual-da-marca-weby.md](docs/manual-da-marca-weby.md) — conceito (círculo central integrando os sites UFG), catálogo de SVGs, paleta oficial (`#0067AC` + `#0B2D4D`) e regras de uso.
 - **Manual da marca Weby CMS (PDF):** [docs/manual-da-marca-weby.pdf](docs/manual-da-marca-weby.pdf) — versão executiva em A4 (2 páginas) pronta para apresentação e compartilhamento.
 - **Arquitetura atualizada e uploads (Markdown):** [docs/arquitetura-atualizada_uploads.md](docs/arquitetura-atualizada_uploads.md) — visão geral consolidada com stack, ganhos (ex.: `-35% a -55%` no peso médio de imagens com WebP) e novidades do `/admin`.

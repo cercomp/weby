@@ -644,6 +644,26 @@ guides:
       - "Faça o ajuste necessário e clique em Salvar no rodapé da tela."
       - "Valide o comportamento esperado em um site de teste ou no próprio painel administrativo."
 
+  - id: painel-de-apis
+    title: Como usar os painéis de APIs (/admin/apis global e por site)
+    role: admin
+    role_label: Administrador Global
+    ext: APIs
+    time: 4 min
+    views: 92
+    image: help/help-site-settings.svg
+    summary: Explore endpoints separados por escopo (Global e Site interno), exporte o catálogo em JSON/CSV, teste rotas e gerencie tokens App na aba Apps & Tokens.
+    keywords: api rest v1 swagger openapi token app_token weby-app-code weby-api-token pages menus menu_items site_id curl json csv
+    mock_url: Painel Global · APIs (/admin/apis) | Site interno · APIs (/admin/apis)
+    mock_text: "Global: 18 endpoints + aba Apps & Tokens. Site interno: 35 endpoints com :site_id preenchido."
+    tip: "As rotas GET de pages, menus e menu_items (/api/v1/:site_id/pages, /api/v1/:site_id/menus e /api/v1/:site_id/menu_items/:id) são públicas e retornam apenas conteúdo publicado. Operações de escrita (POST/PATCH/PUT) exigem App Token."
+    steps:
+      - "No admin global (/admin/apis), use a primeira aba Apps & Tokens (?tab=apps) para criar aplicativos, revelar/copiar o par weby-app-code + weby-api-token, rotacionar ou excluir tokens."
+      - "Use as abas Todas, Documentação, API REST v1 e Internas & Engines no admin global para consultar os 18 endpoints de escopo Global (incluindo Swagger UI em /api-docs)."
+      - "Dentro de cada site interno, abra o menu Administração → APIs (/admin/apis) para consultar os 35 endpoints do subdomínio, já com o site_id real preenchido nas rotas /api/v1/:site_id/..."
+      - "Use os botões JSON ou CSV para baixar o catálogo filtrado (UTF-8 com BOM no CSV)."
+      - "Clique no botão de play (Testar endpoint) para executar requisições same-origin, copiar o comando cURL em linha única e limpar o retorno quando necessário (o retorno também é limpo automaticamente ao fechar o modal)."
+
 changelog:
   - date: "2026-12"
     title: Ajuda em tela ampliada e compatível com modo escuro
@@ -657,6 +677,9 @@ changelog:
   - date: "2026-12"
     title: Reordenação de fotos e melhorias na galeria de álbuns
     desc: Na aba Fotos dos álbuns agora é possível arrastar e soltar para reordenar, usar botões rápidos (Nome, Tamanho, Data e Resetar), ver cards delimitados com botões de Tornar capa e Lixeira no rodapé e usar a área de clique/arraste sem falhas.
+  - date: "2026-12"
+    title: Painéis de APIs (/admin/apis) separados por escopo e rotas /api/v1/:site_id/...
+    desc: O painel global reúne os 18 endpoints globais com a aba Apps & Tokens em primeiro lugar (?tab=apps) e sem o menu duplicado Sistemas. Cada site interno ganhou seu próprio /admin/apis com 35 endpoints (incluindo pages, menus e menu_items em /api/v1/:site_id/... com site_id preenchido, GET públicos e GET /api/v1/:site_id/menu_items/:id).
   - date: "2026-12"
     title: Governança de Mídia padronizada com atalhos diretos
     desc: A listagem de /admin/media_governance recebeu cards, barra de busca sem quebra e paginação no padrão do admin, além de links diretos para o site, repositório de arquivos e galeria de álbuns de cada site.
@@ -1057,3 +1080,33 @@ form_contexts:
         help: Pesquise pelo código do erro, request_id, classe da exceção, mensagem ou URL.
       - name: Limpar >90d
         help: Remove registros mais antigos que 90 dias para manter a tabela leve.
+
+  admin/apis:
+    title: Painel Global de APIs
+    guide: painel-de-apis
+    quick_tip: Exibe os 18 endpoints de escopo Global e traz a aba Apps & Tokens (?tab=apps) em primeiro lugar. APIs de subdomínio ficam no menu /admin/apis de cada site interno.
+    fields:
+      - name: Aba Apps & Tokens
+        help: Primeira aba do menu (?tab=apps). Permite criar novos aplicativos, revelar ou copiar o par weby-app-code + weby-api-token, rotacionar tokens e excluir integrações (o item Sistemas foi removido da barra lateral).
+      - name: Exportar JSON / CSV
+        help: Baixa o catálogo global completo ou apenas os endpoints filtrados em formato JSON ou CSV (UTF-8).
+      - name: Testar endpoint
+        help: Abre o testador rápido client-side (restrito à mesma origem) com seleção de App Token, envio de body JSON, botão Limpar retorno (e limpeza automática ao fechar), visualização de status/tempo e cópia do comando cURL.
+      - name: Swagger UI (/api-docs)
+        help: Abre a documentação interativa OpenAPI 3.0.1 da API REST v1.
+      - name: Copiar rota
+        help: Copia o caminho do endpoint para a área de transferência.
+
+  sites/admin/apis:
+    title: APIs do Site
+    guide: painel-de-apis
+    quick_tip: Exibe os 35 endpoints do subdomínio com o site_id real já preenchido nas rotas /api/v1/:site_id/... (pages, menus e menu_items). Rotas GET de leitura são públicas; escrita (POST/PATCH/PUT) exige App Token.
+    fields:
+      - name: Rotas /api/v1/:site_id/...
+        help: Inclui GET /api/v1/:site_id/pages, GET /api/v1/:site_id/pages/:id, GET /api/v1/:site_id/menus e GET /api/v1/:site_id/menu_items/:id (:id = ID do menu), além das operações de escrita autenticadas por App Token.
+      - name: Exportar JSON / CSV
+        help: Baixa o catálogo filtrado do site em formato JSON ou CSV (UTF-8) com o slug do site no nome do arquivo.
+      - name: Testar endpoint
+        help: Testa rapidamente as rotas do próprio subdomínio com preview de status, tempo, botão Limpar retorno (e limpeza automática ao fechar) e cópia do comando cURL.
+      - name: Copiar rota
+        help: Copia o caminho já preenchido com o site_id do portal para a área de transferência.
