@@ -1,10 +1,12 @@
 <% content_for :javascripts, javascript_include_tag("settings.index") %>
 
-<ul class="nav nav-tabs" role="tablist" style="display: flex; align-items: center;">
-  <li role="presentation" class="active"><a href="#params" aria-controls="home" role="tab" data-toggle="tab"><%= t('.params') %></a></li>
+<ul class="nav nav-tabs settings-top-tabs" role="tablist">
+  <li role="presentation" class="active">
+    <a href="#params" aria-controls="params" role="tab" data-toggle="tab"><%= t('.params') %></a>
+  </li>
   <% if current_user.is_admin? && ENV['CI_COMMIT_SHORT_SHA'].present? %>
-    <li role="presentation" style="margin-left: auto;">
-      <span class="label label-default" style="font-size: 12px; font-weight: 500; padding: 5px 9px; display: inline-block; margin-bottom: 4px;">
+    <li role="presentation" class="settings-version-item">
+      <span class="label label-default settings-version-badge">
         <%= "#{ENV['CI_PROJECT_ENV']}:#{ENV['CI_VERSION_ENV']} - #{ENV['CI_COMMIT_SHORT_SHA']}" %>
       </span>
     </li>

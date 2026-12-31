@@ -1,50 +1,65 @@
-<%= form_tag admin_settings_path, :method => :put, :id => 'settings_form' do %>
-  <div class="tabbable">
-    <ul class="nav nav-tabs" id="style-tab">
+<%= form_tag admin_settings_path, method: :put, id: 'settings_form' do %>
+  <div class="settings-toolbar">
+    <div class="settings-search-wrap">
+      <label for="settings-search" class="sr-only">Filtrar configurações</label>
+      <i class="fa fa-search settings-search-icon" aria-hidden="true"></i>
+      <input type="search"
+             id="settings-search"
+             class="form-control input-sm settings-search-input"
+             placeholder="Buscar por nome ou descrição..."
+             autocomplete="off">
+    </div>
+    <span id="settings-search-status" class="settings-search-status" aria-live="polite"></span>
+  </div>
+
+  <div class="tabbable settings-tabbable">
+    <ul class="nav nav-tabs settings-group-tabs" id="settings-group-tab" role="tablist" aria-label="Grupos de configurações">
       <% Weby::Settings.groups.each_with_index do |group, index| %>
-        <li class="<%= index == 0 ? "active" : "" %>" >
-        <a href="#<%=group%>" data-toggle="tab"><%= t(".#{group}") %></a>
+        <li role="presentation" class="<%= index == 0 ? 'active' : '' %>" data-group="<%= group %>">
+          <a href="#<%= group %>" aria-controls="<%= group %>" role="tab" data-toggle="tab"><%= t(".#{group}") %></a>
         </li>
       <% end %>
     </ul>
-    <div class="tab-content">
+    <div class="tab-content settings-tab-content">
       <% Weby::Settings.groups.each_with_index do |group, index| %>
-        <div class="tab-pane <%= index == 0 ? "active" : "" %>" id=<%= group %>>
-          <div class="table-responsive">
-            <table class='table table-striped align-middle'>
+        <div role="tabpanel" class="tab-pane <%= index == 0 ? 'active' : '' %>" id="<%= group %>" data-group="<%= group %>">
+          <div class="table-responsive settings-table-wrap">
+            <table class="table table-striped align-middle settings-table">
               <thead>
                 <tr>
-                  <th width="35%"> <%= t('.name') %> </th>
-                  <th width="35%"> <%= t('.value') %> </th>
-                  <th class="hidden-xs" width="30%"> <%= t('.description') %> </th>
+                  <th width="34%"><%= t('.name') %></th>
+                  <th width="36%"><%= t('.value') %></th>
+                  <th class="hidden-xs" width="30%"><%= t('.description') %></th>
                 </tr>
               </thead>
               <tbody>
-              <% @settings.each do |setting| %>
-	          <% if setting.group == group %>
-                <tr>
-                  <td>
-                    <input type="hidden" value="<%= setting.id %>" name="settings[][id]"/>
-		            <input type="hidden" value="<%= setting.name %>" name="settings[][name]"/>
-		            <input type="hidden" value="<%= setting.group %>" name="settings[][group]"/>
-                    <strong><%= setting.name %></strong>
-                    <div class="visible-xs-block text-muted table-meta-sub" style="margin-top: 4px;">
-                      <%= t("settings.#{setting.name}") %>
-                    </div>
-                  </td>
-                  <td> <%= setting_input_tag setting %> </td>
-                  <td class="hidden-xs"> <%= t("settings.#{setting.name}") %> </td>
-		        </tr>
-	           <% end %>
-              <% end %>
+                <% @settings.each do |setting| %>
+                  <% if setting.group == group %>
+                    <tr class="setting-row" data-search="<%= "#{setting.name} #{t("settings.#{setting.name}")}".downcase %>">
+                      <td>
+                        <input type="hidden" value="<%= setting.id %>" name="settings[][id]"/>
+                        <input type="hidden" value="<%= setting.name %>" name="settings[][name]"/>
+                        <input type="hidden" value="<%= setting.group %>" name="settings[][group]"/>
+                        <code class="setting-key"><%= setting.name %></code>
+                        <div class="visible-xs-block setting-desc-mobile">
+                          <%= t("settings.#{setting.name}") %>
+                        </div>
+                      </td>
+                      <td><%= setting_input_tag setting %></td>
+                      <td class="hidden-xs setting-desc"><%= t("settings.#{setting.name}") %></td>
+                    </tr>
+                  <% end %>
+                <% end %>
               </tbody>
             </table>
           </div>
         </div>
       <% end %>
     </div>
+    <p id="settings-empty-state" class="settings-empty-state" hidden>Nenhuma configuração encontrada para este filtro.</p>
   </div>
-  <div class="form-actions">
+
+  <div class="form-actions settings-form-actions">
     <%= button_tag t("save"), class: 'btn btn-primary', disable_with: t("please_wait") %>
     <%= link_to t("back"), :back, class: "btn btn-default" %>
   </div>

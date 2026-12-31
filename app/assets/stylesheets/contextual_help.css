@@ -23,11 +23,13 @@
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.ch-fab:hover {
-  background: #0067ac;
-  border-color: #0067ac;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 103, 172, 0.36);
+@media (hover: hover) {
+  .ch-fab:hover {
+    background: #0067ac;
+    border-color: #0067ac;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 103, 172, 0.36);
+  }
 }
 
 .ch-fab:focus-visible {
@@ -89,7 +91,7 @@
 }
 
 .ch-eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -102,6 +104,7 @@
   font-size: 18px;
   font-weight: 700;
   line-height: 1.25;
+  text-wrap: balance;
   color: #ffffff;
 }
 
@@ -131,6 +134,7 @@
 .ch-body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px 20px 24px;
   font-size: 14px;
   line-height: 1.5;
@@ -243,7 +247,7 @@
 }
 
 .ch-kbd-hint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: #475569;
 }
 

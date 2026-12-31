@@ -12,19 +12,19 @@
         <%= t(".none_menu") %>
       </div>
     <% else %>
-      <div class="list-group menu-tabs" id="tabs" data-url="<%= change_order_site_admin_menus_path %>">
+      <ul class="list-group menu-tabs" id="tabs" data-url="<%= change_order_site_admin_menus_path %>">
         <% @menus.each do |menu| %>
           <% active = (menu==@menu ? "active" : "") %>
           <%= content_tag :li, class: "list-group-item #{active}", id: "menu_#{menu.id}", data: {menu_id: menu.id} do %>
-            <%= image_tag('drag.png', class: 'handle') %>
-            <%= link_to(menu.name.try(:titleize), menu==@menu ? '#' : site_admin_menus_path(menu: menu.id)) %>
+            <%= image_tag('drag.png', class: 'handle', alt: '') %>
+            <%= link_to(menu.name.try(:titleize), menu==@menu ? '#' : site_admin_menus_path(menu: menu.id), 'aria-current': (menu == @menu ? 'true' : nil)) %>
             <%= render_dropdown_menu direction: 'bottom-right' do %>
               <%= link_to(icon('eye-open', text: t('show')), site_admin_menus_path(menu: menu.id), class: 'action-link') if menu!=@menu %>
               <%= make_menu(menu, except: :show) %>
             <% end %>
           <% end %>
         <% end %>
-      </div>
+      </ul>
     <% end %>
   </div>
   <% if @menu %>
@@ -80,7 +80,10 @@
             </div>
           <% else %>
             <div id="main-menu" data-sort-url="<%= change_order_site_admin_menu_menu_items_path(@menu) %>" data-change-url="<%= change_menu_site_admin_menu_menu_items_path(@menu) %>">
-              <%= link_to t('.collapse', icon: icon('chevron-right')).html_safe, '#', class: 'expand-collapse', data: {alt_text: t('.expand', icon: icon('chevron-down')).html_safe} %>
+              <div class="menu-tree-toolbar">
+                <%= link_to t('.collapse', icon: icon('chevron-right')).html_safe, '#', class: 'expand-collapse', data: {alt_text: t('.expand', icon: icon('chevron-down')).html_safe} %>
+                <span class="menu-builder-hint"><%= fa_icon('info-circle', 'aria-hidden': true) %> Duplo clique renomeia · arraste para reordenar</span>
+              </div>
               <%= print_menu(@menu, view_ctrl: true) %>
               <%= render_bulk_actions do %>
                 <% with_permission(action: :destroy_many) do %>
@@ -104,7 +107,7 @@
             </div>
 
             <div class="skin-preview-toolbar-group">
-              <div class="btn-group btn-group-sm" role="group">
+              <div class="btn-group btn-group-sm" role="group" aria-label="Modo de visualização">
                 <button type="button" class="btn btn-default <%= 'active' if initial_mode == 'site' %>" data-menu-preview-mode="site" title="<%= t('.mode_site') %>">
                   <%= fa_icon('globe') %> <span><%= t('.mode_site') %></span>
                 </button>
@@ -127,14 +130,14 @@
                 </select>
               <% end %>
 
-              <div class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn btn-default active" data-menu-viewport="desktop" title="Desktop">
+              <div class="btn-group btn-group-sm" role="group" aria-label="Tamanho da tela">
+                <button type="button" class="btn btn-default active" data-menu-viewport="desktop" title="Desktop" aria-label="Desktop">
                   <%= fa_icon('desktop') %>
                 </button>
-                <button type="button" class="btn btn-default" data-menu-viewport="tablet" title="Tablet">
+                <button type="button" class="btn btn-default" data-menu-viewport="tablet" title="Tablet" aria-label="Tablet">
                   <%= fa_icon('tablet') %>
                 </button>
-                <button type="button" class="btn btn-default" data-menu-viewport="mobile" title="Mobile">
+                <button type="button" class="btn btn-default" data-menu-viewport="mobile" title="Mobile" aria-label="Mobile">
                   <%= fa_icon('mobile') %>
                 </button>
               </div>
@@ -169,6 +172,9 @@
         <div class="component-drawer-backdrop" id="menu-drawer-backdrop" hidden></div>
         <aside class="component-drawer"
                id="menu-item-drawer"
+               role="dialog"
+               aria-modal="true"
+               aria-labelledby="menu-drawer-title"
                aria-hidden="true"
                data-new-title="<%= t('.drawer_new_title') %>"
                data-edit-title="<%= t('.drawer_edit_title') %>"
@@ -176,7 +182,7 @@
                data-saved-text="<%= t('.drawer_saved') %>"
                data-error-text="<%= t('.drawer_error') %>">
           <div class="component-drawer-header">
-            <h4 class="component-drawer-title" id="menu-drawer-title"><%= t('.drawer_edit_title') %></h4>
+            <h2 class="component-drawer-title" id="menu-drawer-title"><%= t('.drawer_edit_title') %></h2>
             <button type="button" class="component-drawer-close" data-dismiss-menu-drawer="true" aria-label="<%= t('.drawer_close') %>">&times;</button>
           </div>
           <div class="component-drawer-body" id="menu-drawer-body"></div>

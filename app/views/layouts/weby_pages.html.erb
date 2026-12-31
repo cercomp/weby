@@ -13,19 +13,14 @@
       <link rel="stylesheet" media="screen" href="/assets/weby_pages.css?v=<%= Time.current.to_i %>" />
     <% end %>
     <%= yield :stylesheets %>
-    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-    <!--[if lt IE 9]>
-      <script src="//oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
-      <script src="//oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
-    <![endif]-->
     <% if ENV['STORAGE_HOST'].present? %>
       <meta name="storage" content="<%= "#{ENV['STORAGE_HOST']}/#{ENV['STORAGE_BUCKET']}" %>">
     <% end %>
   </head>
   <body class="ufg-pages-theme <%= yield :body_class %>">
+    <a class="sr-only sr-only-focusable skip-to-content" href="#main-content"><%= t('layouts.application.skip_to_content', default: 'Pular para o conteúdo principal') %></a>
     <div class="zone">
-      <div id="header" class="container-fluid">
+      <header id="header" class="container-fluid">
         <div class="container">
           <div class="row align-items-center">
             <div class="col-md-3 col-sm-4 brand-area">
@@ -63,9 +58,10 @@
             <% end %>
           </div>
         </div>
-      </div>
+      </header>
     </div>
-    <div id="main" class="container">
+    <main id="main" class="container">
+      <div id="main-content">
       <% unless flash.empty? %>
         <div class="flash-messages-container">
           <%= raw flash_message %>
@@ -74,7 +70,8 @@
       <div class="arq-base-page card-base">
         <%= yield %>
       </div>
-    </div>
+      </div>
+    </main>
     <footer id="footer" class="container-fluid">
       <div class="footer-inner">
         <p class="footer-links">
@@ -84,7 +81,7 @@
           <% help_external = current_settings.help_site.present? %>
           <%= link_to(t(".help"), help_url, target: (help_external ? '_blank' : nil), rel: (help_external ? 'noopener' : nil)) %>
           <span class="footer-divider">•</span>
-          <%= link_to t(".about"), 'https://cercomp.ufg.br/', target: '_blank' %>
+          <%= link_to 'Sobre o Cercomp', 'https://cercomp.ufg.br/', target: '_blank', rel: 'noopener' %>
         </p>
         <p class="footer-license">
           <%= t(".licence") %> — Universidade Federal de Goiás (UFG) / CERCOMP

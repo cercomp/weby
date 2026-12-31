@@ -10,10 +10,11 @@
 }
 
 .weby-dropzone:hover,
-.weby-dropzone:focus {
+.weby-dropzone:focus-visible {
   border-color: #1e3a8a;
   background: #eff6ff;
-  outline: none;
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
 }
 
 .weby-dropzone.is-dragover {

@@ -14,11 +14,11 @@
         color: #1e293b;
       }
       .preview-label {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: #64748b;
+        color: #52627a;
         margin-bottom: 10px;
       }
       .preview-nav-shell {
@@ -45,16 +45,21 @@
         font-size: 14px;
         font-weight: 500;
         border-radius: 5px;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background-color 0.15s ease-out, color 0.15s ease-out;
         white-space: nowrap;
       }
+      .preview-nav-shell a:focus-visible,
+      .hamburger-btn:focus-visible {
+        outline: 2px solid #0067ac;
+        outline-offset: 2px;
+      }
       .preview-nav-shell a:hover {
-        background: #eff6ff;
-        color: #1d4ed8;
+        background: #e0f2fe;
+        color: #0b2d4d;
       }
       .preview-nav-shell li.sub > a::after {
         content: " ▾";
-        font-size: 11px;
+        font-size: 12px;
         opacity: 0.7;
       }
 
@@ -64,7 +69,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
-        border-bottom: 2px solid #2563eb;
+        border-bottom: 2px solid #0067ac;
         padding-bottom: 6px;
       }
       .is-horizontal ul.submenu {
@@ -104,7 +109,7 @@
         align-items: center;
         gap: 8px;
         padding: 8px 12px;
-        background: #1d4ed8;
+        background: #0067ac;
         color: #fff;
         border: 0;
         border-radius: 6px;
@@ -135,8 +140,11 @@
       .preview-empty {
         padding: 28px 12px;
         text-align: center;
-        color: #64748b;
+        color: #52627a;
         font-size: 13px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
       }
     </style>
   </head>
@@ -145,7 +153,7 @@
       <%= @menu.name %> · <%= @preview_style %> · <%= @preview_locale %>
     </div>
     <div class="preview-nav-shell is-<%= @preview_style %>" id="menu-preview-shell">
-      <button type="button" class="hamburger-btn" id="hamburger-toggle">☰ Menu</button>
+      <button type="button" class="hamburger-btn" id="hamburger-toggle" aria-expanded="true" aria-controls="menu-preview-shell">☰ Menu</button>
       <% I18n.with_locale(@preview_locale) do %>
         <% if @menu.menu_items.published.any? %>
           <%= print_menu(@menu, view_ctrl: false, html_class: @preview_style == 'dropdown' ? 'dropdown' : 'expanded') %>
@@ -160,7 +168,8 @@
         var shell = document.getElementById('menu-preview-shell');
         if (btn && shell) {
           btn.addEventListener('click', function() {
-            shell.classList.toggle('is-collapsed');
+            var collapsed = shell.classList.toggle('is-collapsed');
+            btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
           });
         }
         document.querySelectorAll('.preview-nav-shell a').forEach(function(a) {

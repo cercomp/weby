@@ -114,7 +114,7 @@ $link-color: $ufg-blue;
         gap: 4px;
 
         .label {
-          font-size: 11px;
+          font-size: 12px;
           padding: 2px 6px;
           border-radius: 3px;
         }
@@ -173,14 +173,22 @@ $link-color: $ufg-blue;
   .close {
     float: right;
     text-decoration: none;
-    color: #94a3b8;
+    color: #52627a;
     font-size: 20px;
     line-height: 1;
-    &:hover { color: #334155; }
+    &:hover { color: #1e293b; }
   }
 
   &.visible {
     bottom: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash-alert,
+  #weby_shortcut.ufg-shortcut,
+  #weby_shortcut {
+    transition: none;
   }
 }
 

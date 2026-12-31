@@ -1,6 +1,6 @@
 <% title ".archives" %>
 <% breadcrumb :repositories_show, @repository %>
-<p><%= weby_file_view(@repository, :o, nil, nil, target: '_blank') %>  </p>
+<p><%= weby_file_view(@repository, :o, nil, nil, target: '_blank', rel: 'noopener') %>  </p>
 <p><b><%= t(".name") %>:</b> <%= @repository.archive_file_name %> </p>
 <p><b><%= t(".size") %>:</b> <%= number_to_human_size(@repository.archive_file_size) %> </p>
 <p><b><%= t(".type") %>:</b> <%= @repository.archive_content_type %> </p>

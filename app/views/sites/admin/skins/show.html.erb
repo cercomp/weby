@@ -26,9 +26,9 @@
   <% if @active_skin.persisted? %>
     <li class="current <%= 'active' if @active_skin.theme == @skin.theme %>">
       <div class="skin-tooltip label label-success"><%= t('.active_theme') %></div>
-      <%= link_to(@active_skin == @skin ? '#' : site_admin_skin_path(@active_skin)) do %>
-        <div><%= @active_skin.base_theme.title %></div>
-        <%= image_tag "#{@active_skin.theme}/thumb.png", style: 'width: 85px' %>
+      <%= link_to(@active_skin == @skin ? '#' : site_admin_skin_path(@active_skin), 'aria-current': (@active_skin == @skin ? 'true' : nil)) do %>
+        <div class="theme-tab-title"><%= @active_skin.base_theme.title %></div>
+        <%= image_tag "#{@active_skin.theme}/thumb.png", alt: '', class: 'theme-tab-thumb' %>
       <% end %>
     </li>
   <% end %>
@@ -36,9 +36,9 @@
     <% @skins.each do |skin| %>
       <% next unless skin.base_theme %>
       <li class="<%= 'active' if skin.theme == @skin.theme %>">
-        <%= link_to(skin == @skin ? '#' : site_admin_skin_path(skin)) do %>
-          <div><%= skin.base_theme.title %></div>
-          <%= image_tag "#{skin.theme}/thumb.png", style: 'width: 85px' %>
+        <%= link_to(skin == @skin ? '#' : site_admin_skin_path(skin), 'aria-current': (skin == @skin ? 'true' : nil)) do %>
+          <div class="theme-tab-title"><%= skin.base_theme.title %></div>
+          <%= image_tag "#{skin.theme}/thumb.png", alt: '', class: 'theme-tab-thumb' %>
         <% end %>
       </li>
     <% end %>
@@ -91,6 +91,7 @@
     %>
     <div role="tabpanel" class="tab-pane active" id="tab-layout">
       <div class="skin-builder-header">
+        <span class="menu-builder-hint"><%= fa_icon('info-circle', 'aria-hidden': true) %> Clique no título para editar · arraste para reordenar</span>
         <div class="skin-builder-actions">
           <% if check_permission(Sites::Admin::ComponentsController, [:new]) %>
             <%= link_to icon('plus-sign', text: t(".new_component")),
@@ -176,14 +177,14 @@
                   </button>
                 </div>
 
-                <div class="btn-group btn-group-sm" role="group" aria-label="Viewport">
-                  <button type="button" class="btn btn-default active" data-preview-viewport="desktop" title="<%= t('.preview_desktop') %>">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Tamanho da tela">
+                  <button type="button" class="btn btn-default active" data-preview-viewport="desktop" title="<%= t('.preview_desktop') %>" aria-label="<%= t('.preview_desktop') %>">
                     <%= fa_icon('desktop') %>
                   </button>
-                  <button type="button" class="btn btn-default" data-preview-viewport="tablet" title="<%= t('.preview_tablet') %>">
+                  <button type="button" class="btn btn-default" data-preview-viewport="tablet" title="<%= t('.preview_tablet') %>" aria-label="<%= t('.preview_tablet') %>">
                     <%= fa_icon('tablet') %>
                   </button>
-                  <button type="button" class="btn btn-default" data-preview-viewport="mobile" title="<%= t('.preview_mobile') %>">
+                  <button type="button" class="btn btn-default" data-preview-viewport="mobile" title="<%= t('.preview_mobile') %>" aria-label="<%= t('.preview_mobile') %>">
                     <%= fa_icon('mobile') %>
                   </button>
                 </div>
@@ -227,6 +228,9 @@
         <div class="component-drawer-backdrop" id="component-drawer-backdrop" hidden></div>
         <aside class="component-drawer"
                id="component-editor-drawer"
+               role="dialog"
+               aria-modal="true"
+               aria-labelledby="component-drawer-title"
                aria-hidden="true"
                data-title="<%= t('.drawer_title') %>"
                data-loading-text="<%= t('.drawer_loading') %>"
@@ -237,7 +241,7 @@
                data-home-hint="<%= t('.visibility_home_hint') %>"
                data-inner-hint="<%= t('.visibility_inner_hint') %>">
           <div class="component-drawer-header">
-            <h4 class="component-drawer-title" id="component-drawer-title"><%= t('.drawer_title') %></h4>
+            <h2 class="component-drawer-title" id="component-drawer-title"><%= t('.drawer_title') %></h2>
             <button type="button" class="component-drawer-close" data-dismiss-drawer="true" aria-label="<%= t('.drawer_close') %>">&times;</button>
           </div>
           <div class="component-drawer-body" id="component-drawer-body"></div>

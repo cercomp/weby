@@ -1181,7 +1181,9 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
     top: 16px;
     align-self: flex-start;
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     overflow-x: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -1406,7 +1408,6 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
     background: var(--weby-surface-elevated, #ffffff);
     border-color: var(--weby-primary, #2459a6);
     color: var(--weby-primary, #2459a6);
-    outline: none;
   }
 
   &[aria-expanded="true"] {
@@ -1434,6 +1435,7 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
   border-radius: 14px;
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
   text-align: left;
+  overscroll-behavior: contain;
 
   &[hidden] {
     display: none !important;
@@ -1458,13 +1460,13 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
     background: transparent;
     border: 0;
     padding: 2px 4px;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--weby-primary, #2459a6);
     cursor: pointer;
     border-radius: 4px;
 
-    &:hover, &:focus { text-decoration: underline; outline: none; }
+    &:hover, &:focus { text-decoration: underline; }
   }
 }
 
@@ -1475,7 +1477,7 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
 
   .weby-ap-label {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -1584,7 +1586,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 
   .weby-preset-label {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--weby-muted, #5a6b84);
     margin-bottom: 6px;
@@ -1646,7 +1648,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 
   .weby-color-hex {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--weby-muted, #5a6b84);
     text-transform: uppercase;
@@ -1676,7 +1678,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 .weby-ap-hint {
   display: block;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--weby-muted, #5a6b84);
 }
 
@@ -1692,7 +1694,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 .weby-ap-range-val {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--weby-primary, #2459a6);
   font-variant-numeric: tabular-nums;
@@ -1706,7 +1708,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 .weby-ap-range-bound {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--weby-muted, #5a6b84);
   font-variant-numeric: tabular-nums;
   flex: 0 0 auto;
@@ -1813,7 +1815,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
   }
 
   .gd-kpi-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -1831,7 +1833,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
   }
 
   .gd-kpi-meta {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--weby-muted, #5a6b84);
   }
 
@@ -2001,7 +2003,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 .gd-list-sub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--weby-muted, #5a6b84);
   white-space: nowrap;
   overflow: hidden;
@@ -2016,7 +2018,7 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 }
 
 .gd-time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--weby-muted, #5a6b84);
   white-space: nowrap;
 }
@@ -2036,8 +2038,16 @@ html[data-weby-effective-mode="dark"] .weby-ap-segmented button[aria-pressed="tr
 .table-wrapper,
 .table-responsive {
   max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px);
   overflow: auto !important;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+html.weby-no-transitions *,
+html.weby-no-transitions *::before,
+html.weby-no-transitions *::after {
+  transition: none !important;
 }
 
 table.table > thead > tr:first-child > th,
@@ -2288,4 +2298,599 @@ html[data-weby-effective-mode="dark"] {
     left: 12px;
     width: auto;
   }
+}
+
+// =========================================================================
+// 8. Admin Local Menus Builder Polish (Light + Dark compatible)
+// =========================================================================
+
+.menu-tabs {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  > .list-group-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    border-radius: 10px !important;
+    border: 1px solid var(--weby-border, #e1e9f2);
+    background-color: var(--weby-surface-elevated, #ffffff);
+    transition: background-color 140ms ease-out, border-color 140ms ease-out;
+
+    .handle {
+      flex-shrink: 0;
+      opacity: 0.55;
+      transition: opacity 140ms ease-out;
+    }
+
+    &:hover .handle {
+      opacity: 1;
+    }
+
+    > a {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--weby-ink, #18263d);
+    }
+
+    &.active,
+    &.active:hover,
+    &.active:focus {
+      background-color: var(--weby-primary, #0067ac);
+      border-color: var(--weby-primary, #0067ac);
+      box-shadow: 0 4px 12px rgba(0, 103, 172, 0.2);
+
+      > a {
+        color: #ffffff;
+      }
+
+      .handle {
+        opacity: 0.85;
+        filter: brightness(0) invert(1);
+      }
+    }
+  }
+}
+
+.menu-usage-row {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  margin-bottom: 14px;
+}
+
+.menu-tree-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+
+  .expand-collapse {
+    margin-left: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--weby-primary, #0067ac);
+  }
+}
+
+.menu-builder-hint {
+  font-size: 12px;
+  color: var(--weby-muted, #5a6b84);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#main-menu {
+  margin-top: 0;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 12px;
+  padding: 12px;
+
+  .menu-res {
+    > li {
+      margin-top: 6px;
+    }
+
+    .menuitem-ctrl {
+      padding: 8px 10px;
+      border: 1px solid var(--weby-border-strong, #cfdbe9);
+      border-radius: 10px;
+      background-color: var(--weby-surface-elevated, #ffffff);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      gap: 6px;
+      transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--weby-primary, #0067ac);
+          box-shadow: 0 4px 12px rgba(0, 103, 172, 0.1);
+        }
+      }
+
+      .handle {
+        flex-shrink: 0;
+        margin-right: 2px;
+        opacity: 0.55;
+      }
+
+      .sel-item,
+      .toggle-menu-item {
+        flex-shrink: 0;
+        margin-right: 4px;
+      }
+
+      .menu-entry {
+        flex: 1 1 auto;
+        min-width: 0;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+
+        > a:first-child {
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--weby-primary-deep, #0b2d4d);
+        }
+      }
+
+      .link-text {
+        font-size: 12px;
+        font-style: normal;
+        color: var(--weby-muted, #5a6b84);
+        margin-left: 2px;
+      }
+
+      .dropmic {
+        flex-shrink: 0;
+        margin-left: 4px;
+      }
+
+      .add-subitem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border-radius: 6px;
+        border: 1px solid var(--weby-border-strong, #cfdbe9);
+        background-color: var(--weby-surface-elevated, #ffffff);
+        color: var(--weby-muted, #5a6b84);
+        font-size: 12px;
+        line-height: 1;
+        box-shadow: none;
+        vertical-align: middle;
+        transition: color 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out;
+
+        i.fa {
+          font-size: 12px;
+          line-height: 1;
+        }
+
+        img {
+          width: 12px;
+          height: 12px;
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: rgba(16, 185, 129, 0.12);
+            border-color: #10b981;
+            color: #047857;
+          }
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--weby-primary, #0067ac);
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    li > .hierarchy {
+      top: 40px;
+      left: 17px;
+      border-left: 1.5px solid var(--weby-border-strong, #cfdbe9);
+    }
+  }
+}
+
+.menu-item-badge {
+  font-size: 12px;
+  padding: 2px 7px;
+}
+
+.skin-preview-toolbar {
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+}
+
+#menu-item-drawer,
+#component-editor-drawer {
+  overscroll-behavior: contain;
+
+  .component-drawer-body {
+    overscroll-behavior: contain;
+  }
+
+  .component-drawer-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+}
+
+// =========================================================================
+// 9. Admin Local Skins Builder Polish (Light + Dark compatible)
+// =========================================================================
+
+#theme-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+
+  > li {
+    margin-bottom: 0;
+
+    > a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--weby-border, #e1e9f2);
+      background-color: var(--weby-surface-elevated, #ffffff);
+      color: var(--weby-ink, #18263d);
+      font-weight: 600;
+      font-size: 13px;
+      transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--weby-primary, #0067ac);
+          background-color: var(--weby-surface-subtle, #f7faff);
+        }
+      }
+    }
+
+    &.active > a,
+    &.active > a:hover,
+    &.active > a:focus {
+      border-color: var(--weby-primary, #0067ac);
+      background-color: var(--weby-surface-elevated, #ffffff);
+      color: var(--weby-primary, #0067ac);
+      box-shadow: 0 0 0 2px rgba(0, 103, 172, 0.16), 0 4px 12px rgba(0, 103, 172, 0.12);
+    }
+
+    .theme-tab-title {
+      white-space: nowrap;
+    }
+
+    .theme-tab-thumb {
+      width: 85px;
+      height: auto;
+      border-radius: 4px;
+      border: 1px solid var(--weby-border, #e1e9f2);
+    }
+  }
+}
+
+.skin-builder-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 14px 0;
+  border-radius: 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+}
+
+.maxi_layout {
+  .maxi_level > .placeholder {
+    border-radius: 12px;
+    border: 1px solid var(--weby-border, #e1e9f2);
+    background-color: var(--weby-surface-subtle, #f7faff);
+    padding: 12px;
+  }
+
+  .placeholder-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--weby-ink, #18263d);
+    margin-bottom: 10px;
+    text-wrap: balance;
+  }
+
+  .order-list {
+    li {
+      margin-bottom: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--weby-border-strong, #cfdbe9);
+      background-color: var(--weby-surface-elevated, #ffffff);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--weby-primary, #0067ac);
+          box-shadow: 0 4px 12px rgba(0, 103, 172, 0.1);
+        }
+      }
+    }
+  }
+
+  .component-ctrl {
+    gap: 6px;
+
+    .widget-name {
+      min-width: 0;
+    }
+
+    .handle {
+      flex-shrink: 0;
+      margin-right: 2px;
+      opacity: 0.55;
+    }
+
+    .toggle-component {
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    .dropmic {
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+  }
+
+  .add-subitem:focus-visible {
+    outline: 2px solid var(--weby-primary, #0067ac);
+    outline-offset: 2px;
+  }
+}
+
+// =========================================================================
+// 10. Admin Global Settings Polish (Light + Dark compatible)
+// =========================================================================
+
+.settings-top-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.settings-version-item {
+  margin-left: auto;
+}
+
+.settings-version-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+}
+
+.settings-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+}
+
+.settings-search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 420px;
+
+  .settings-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--weby-muted, #5a6b84);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .settings-search-input {
+    padding-left: 34px;
+    height: 36px;
+    border-radius: 8px;
+  }
+}
+
+.settings-search-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--weby-muted, #5a6b84);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid var(--weby-border, #e1e9f2);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+
+  > li {
+    margin-bottom: 0;
+
+    > a {
+      border-radius: 8px;
+      border: 1px solid var(--weby-border, #e1e9f2);
+      background-color: var(--weby-surface-elevated, #ffffff);
+      color: var(--weby-ink, #18263d);
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--weby-primary, #0067ac);
+          background-color: var(--weby-surface-subtle, #f7faff);
+          color: var(--weby-primary, #0067ac);
+        }
+      }
+    }
+
+    &.active > a,
+    &.active > a:hover,
+    &.active > a:focus {
+      background-color: var(--weby-primary, #0067ac);
+      border-color: var(--weby-primary, #0067ac);
+      color: #ffffff;
+    }
+  }
+}
+
+.settings-tabbable.is-filtering {
+  .settings-group-tabs {
+    display: none;
+  }
+
+  .settings-tab-content > .tab-pane {
+    display: block;
+    margin-bottom: 16px;
+  }
+}
+
+.settings-table-wrap {
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 12px;
+  background: var(--weby-surface-elevated, #ffffff);
+}
+
+.settings-table {
+  margin-bottom: 0;
+
+  td {
+    vertical-align: middle !important;
+    padding: 12px 14px !important;
+  }
+
+  .setting-key {
+    display: inline-block;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--weby-primary-deep, #0b2d4d);
+    background: var(--weby-surface-subtle, #f7faff);
+    border: 1px solid var(--weby-border, #e1e9f2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    overflow-wrap: break-word;
+  }
+
+  .setting-desc,
+  .setting-desc-mobile {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--weby-muted, #5a6b84);
+  }
+
+  .setting-desc-mobile {
+    margin-top: 6px;
+  }
+}
+
+.settings-empty-state {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--weby-muted, #5a6b84);
+  border: 1px dashed var(--weby-border-strong, #cfdbe9);
+  border-radius: 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+}
+
+.settings-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--weby-border, #e1e9f2);
+  background: var(--weby-surface-subtle, #f7faff);
+}
+
+// =========================================================================
+// 11. Admin APIs Polish (Light + Dark compatible, 12px type floor)
+// =========================================================================
+
+.api-create-form {
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.api-perm-box,
+.api-sites-box {
+  background: var(--weby-surface-elevated, #ffffff);
+  border: 1px solid var(--weby-border-strong, #cfdbe9);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--weby-ink, #18263d);
+}
+
+.api-sites-box {
+  margin-top: 6px;
+  max-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.api-code-muted {
+  font-size: 12px;
+  color: var(--weby-muted, #5a6b84);
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+.api-method-badge {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 4px;
 }

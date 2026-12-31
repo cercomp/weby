@@ -446,20 +446,31 @@ $(document).ready(function() {
   var $drawerBackdrop = $('#menu-drawer-backdrop');
   var $drawerBody = $('#menu-drawer-body');
   var $drawerTitle = $('#menu-drawer-title');
+  var lastDrawerTrigger = null;
 
   function closeMenuDrawer() {
     if (!$drawer.length) return;
     $drawer.removeClass('is-open').attr('aria-hidden', 'true');
     $drawerBackdrop.attr('hidden', 'hidden');
+    if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === 'function') {
+      lastDrawerTrigger.focus();
+      lastDrawerTrigger = null;
+    }
   }
 
-  function openMenuDrawer(url, titleText) {
+  function openMenuDrawer(url, titleText, triggerEl) {
     if (!$drawer.length || !url) return false;
+    lastDrawerTrigger = triggerEl || document.activeElement;
     var drawerUrl = url + (url.indexOf('?') === -1 ? '?' : '&') + 'drawer=1';
     $drawerTitle.text(titleText || $drawer.data('edit-title') || 'Editar item');
-    $drawerBody.html('<div class="component-drawer-loading"><i class="fa fa-spinner fa-spin"></i> ' + ($drawer.data('loading-text') || 'Carregando...') + '</div>');
+    $drawerBody.html('<div class="component-drawer-loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> ' + ($drawer.data('loading-text') || 'Carregando...') + '</div>');
     $drawerBackdrop.removeAttr('hidden');
     $drawer.addClass('is-open').attr('aria-hidden', 'false');
+
+    var $closeBtn = $drawer.find('.component-drawer-close');
+    if ($closeBtn.length) {
+      window.setTimeout(function() { $closeBtn.trigger('focus'); }, 20);
+    }
 
     $.ajax({
       url: drawerUrl,
@@ -467,6 +478,10 @@ $(document).ready(function() {
       dataType: 'html',
       success: function(html) {
         $drawerBody.html(html);
+        var $firstInput = $drawerBody.find('input:visible:not([disabled]), select:visible:not([disabled]), textarea:visible:not([disabled])').first();
+        if ($firstInput.length) {
+          $firstInput.trigger('focus');
+        }
       },
       error: function() {
         $drawerBody.html('<div class="alert alert-danger">' + ($drawer.data('error-text') || 'Erro ao carregar formulário.') + '</div>');
@@ -478,14 +493,14 @@ $(document).ready(function() {
   if ($drawer.length) {
     $(document).on('click', '#new-menu-item-btn, #main-menu .add-subitem', function(ev) {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-      if (openMenuDrawer($(this).attr('href'), $drawer.data('new-title'))) {
+      if (openMenuDrawer($(this).attr('href'), $drawer.data('new-title'), this)) {
         ev.preventDefault();
       }
     });
 
     $(document).on('click', '#main-menu .dropmic-menu a[href*="/edit"]', function(ev) {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
-      if (openMenuDrawer($(this).attr('href'), $drawer.data('edit-title'))) {
+      if (openMenuDrawer($(this).attr('href'), $drawer.data('edit-title'), this)) {
         ev.preventDefault();
       }
     });

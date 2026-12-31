@@ -34,7 +34,7 @@
       </div>
     <% end %>
 
-    <%= form_for @new_app, url: create_url, html: { style: 'background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; padding: 14px; margin-bottom: 18px;' } do |f| %>
+    <%= form_for @new_app, url: create_url, html: { class: 'api-create-form' } do |f| %>
       <div class="row">
         <div class="col-xs-12 col-sm-5 form-group" style="margin-bottom: 10px;">
           <label for="app_name" style="font-size: 12px;">Nome do App</label>
@@ -57,18 +57,18 @@
             <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
               <span>Permissões Globais (<code>/api/v1/*</code>)</span>
               <span style="font-weight: normal;">
-                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="true" style="font-size: 12px;">marcar todas</a>
                 ·
-                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+                <a href="#" class="js-check-group" data-target=".js-create-global-perm" data-checked="false" style="font-size: 12px;">limpar</a>
               </span>
             </div>
-            <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+            <div class="api-perm-box">
               <% global_perms.each do |perm| %>
                 <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
                   <%= check_box_tag 'app[permissions][]', perm[:key], false, class: 'js-create-global-perm' %>
-                  <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                  <span class="label label-default api-method-badge"><%= perm[:method] %></span>
                   <%= perm[:label] %>
-                  <code style="font-size: 10px;"><%= perm[:path] %></code>
+                  <code style="font-size: 12px;"><%= perm[:path] %></code>
                 </label>
               <% end %>
             </div>
@@ -79,18 +79,18 @@
           <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
             <span>Permissões Locais / Escrita por Site (<code>/api/v1/:site_id/*</code>)</span>
             <span style="font-weight: normal;">
-              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="true" style="font-size: 12px;">marcar todas</a>
               ·
-              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+              <a href="#" class="js-check-group" data-target=".js-create-site-perm" data-checked="false" style="font-size: 12px;">limpar</a>
             </span>
           </div>
-          <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+          <div class="api-perm-box">
             <% site_perms.each do |perm| %>
               <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
                 <%= check_box_tag 'app[permissions][]', perm[:key], false, class: 'js-create-site-perm' %>
-                <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                <span class="label label-default api-method-badge"><%= perm[:method] %></span>
                 <%= perm[:label] %>
-                <code style="font-size: 10px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
+                <code style="font-size: 12px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
               </label>
             <% end %>
           </div>
@@ -101,12 +101,12 @@
                 <%= f.check_box :all_sites, id: 'create_app_all_sites', class: 'js-toggle-sites-box', data: { target: '#create_app_sites_box' } %>
                 Autorizar em <strong>todos os sites</strong> (acesso global em <code>/api/v1/:site_id/*</code>)
               </label>
-              <div id="create_app_sites_box" style="margin-top: 6px; max-height: 110px; overflow-y: auto; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 6px 10px;">
+              <div id="create_app_sites_box" class="api-sites-box">
                 <% if sites_list.empty? %>
-                  <span class="text-muted" style="font-size: 11px;">Nenhum site disponível.</span>
+                  <span class="text-muted" style="font-size: 12px;">Nenhum site disponível.</span>
                 <% else %>
                   <% sites_list.each do |s| %>
-                    <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 11px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
+                    <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 12px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
                       <%= check_box_tag 'app[allowed_site_ids][]', s.id, false %>
                       <%= s.title.presence || s.name %> <span class="text-muted">(#<%= s.id %>)</span>
                     </label>
@@ -172,7 +172,7 @@
                   <% if is_site_scope && !is_owned_by_site %>
                     <span class="label label-info" style="margin-left: 4px;">Global / Compartilhado</span>
                   <% end %>
-                  <div class="text-muted" style="font-size: 11px;">
+                  <div class="text-muted" style="font-size: 12px;">
                     Criado em <%= app.created_at ? l(app.created_at, format: :short) : '-' %>
                   </div>
                 </td>
@@ -184,7 +184,7 @@
                             data-masked="<%= masked_token %>"
                             data-full="<%= token %>"
                             data-revealed="false"
-                            style="font-size: 11px;"><%= masked_token %></code>
+                            style="font-size: 12px;"><%= masked_token %></code>
                       <button type="button" class="btn btn-default btn-xs js-toggle-token" title="Mostrar/ocultar token" style="margin-left: 3px;">
                         <%= fa_icon('eye') %>
                       </button>
@@ -195,11 +195,11 @@
                         Headers
                       </button>
                     <% else %>
-                      <code style="font-size: 11px; color: #777;">Token protegido (Global)</code>
+                      <code class="api-code-muted">Token protegido (Global)</code>
                     <% end %>
                   </div>
                 </td>
-                <td style="font-size: 11px;">
+                <td style="font-size: 12px;">
                   <% if all_sites %>
                     <span class="label label-primary">Todos os sites</span>
                   <% elsif site_ids.any? %>
@@ -216,14 +216,14 @@
                     <span class="text-muted">Apenas global</span>
                   <% end %>
                 </td>
-                <td style="font-size: 11px; max-width: 260px;">
+                <td style="font-size: 12px; max-width: 260px;">
                   <% if perms.empty? %>
                     <span class="label label-warning">Sem permissões</span>
                   <% elsif perms.size == App::ALL_PERMISSION_KEYS.size %>
                     <span class="label label-success">Acesso completo (<%= perms.size %>)</span>
                   <% else %>
                     <% perms.first(3).each do |pk| %>
-                      <code style="font-size: 10px; display: inline-block; margin: 1px 2px 1px 0;"><%= pk %></code>
+                      <code style="font-size: 12px; display: inline-block; margin: 1px 2px 1px 0;"><%= pk %></code>
                     <% end %>
                     <% if perms.size > 3 %>
                       <span class="text-muted">+<%= perms.size - 3 %> (<%= perms.size %> total)</span>
@@ -321,16 +321,16 @@
                 <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between;">
                   <span>Permissões Globais</span>
                   <span style="font-weight: normal;">
-                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="true" style="font-size: 12px;">marcar todas</a>
                     ·
-                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+                    <a href="#" class="js-check-group" data-target=".js-edit-global-perm" data-checked="false" style="font-size: 12px;">limpar</a>
                   </span>
                 </div>
-                <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+                <div class="api-perm-box">
                   <% global_perms.each do |perm| %>
                     <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
                       <input type="checkbox" name="app[permissions][]" value="<%= perm[:key] %>" class="js-edit-perm js-edit-global-perm">
-                      <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                      <span class="label label-default api-method-badge"><%= perm[:method] %></span>
                       <%= perm[:label] %>
                     </label>
                   <% end %>
@@ -342,18 +342,18 @@
               <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between;">
                 <span>Permissões Locais / Por Site</span>
                 <span style="font-weight: normal;">
-                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="true" style="font-size: 11px;">marcar todas</a>
+                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="true" style="font-size: 12px;">marcar todas</a>
                   ·
-                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="false" style="font-size: 11px;">limpar</a>
+                  <a href="#" class="js-check-group" data-target=".js-edit-site-perm" data-checked="false" style="font-size: 12px;">limpar</a>
                 </span>
               </div>
-              <div style="background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 8px 10px;">
+              <div class="api-perm-box">
                 <% site_perms.each do |perm| %>
                   <label style="display: block; font-weight: normal; font-size: 12px; margin-bottom: 4px; cursor: pointer;">
                     <input type="checkbox" name="app[permissions][]" value="<%= perm[:key] %>" class="js-edit-perm js-edit-site-perm">
-                    <span class="label label-default" style="font-size: 9px; margin: 0 3px;"><%= perm[:method] %></span>
+                    <span class="label label-default api-method-badge"><%= perm[:method] %></span>
                     <%= perm[:label] %>
-                    <code style="font-size: 10px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
+                    <code style="font-size: 12px;"><%= is_site_scope && current_site_id ? perm[:path].gsub(':site_id', current_site_id.to_s) : perm[:path] %></code>
                   </label>
                 <% end %>
               </div>
@@ -365,9 +365,9 @@
                     <input type="checkbox" name="app[all_sites]" id="edit_app_all_sites" value="1" class="js-toggle-sites-box" data-target="#edit_app_sites_box">
                     Autorizar em <strong>todos os sites</strong>
                   </label>
-                  <div id="edit_app_sites_box" style="margin-top: 6px; max-height: 120px; overflow-y: auto; background: #fff; border: 1px solid #ddd; border-radius: 3px; padding: 6px 10px;">
+                  <div id="edit_app_sites_box" class="api-sites-box">
                     <% sites_list.each do |s| %>
-                      <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 11px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
+                      <label style="display: inline-block; width: 48%; font-weight: normal; font-size: 12px; margin-bottom: 3px; cursor: pointer; vertical-align: top;">
                         <input type="checkbox" name="app[allowed_site_ids][]" value="<%= s.id %>" class="js-edit-site-id">
                         <%= s.title.presence || s.name %> <span class="text-muted">(#<%= s.id %>)</span>
                       </label>

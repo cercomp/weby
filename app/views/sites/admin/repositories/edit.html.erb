@@ -6,7 +6,7 @@
   <div class="row">
     <div class="col-md-3">
       <div class="img-edit-preview">
-        <%= weby_file_view(@repository, :o, nil, nil, target: '_blank') %>
+        <%= weby_file_view(@repository, :o, nil, nil, target: '_blank', rel: 'noopener') %>
       </div>
       <% if @repository.image? && check_permission(Sites::Admin::RepositoriesController, [:crop]) %>
         <%= link_to icon('scissors', text: t('.crop_image')), crop_site_admin_repository_path(@repository), class: 'btn btn-default btn-sm' %>

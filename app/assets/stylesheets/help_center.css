@@ -4,7 +4,7 @@
   --surface-alt: #ebf1f8;
   --ink: #0f172a;
   --ink-muted: #475569;
-  --ink-soft: #64748b;
+  --ink-soft: #52627a;
   --border: #d8e1ec;
   --brand: #0b2d4d;
   --accent: #0067ac;
@@ -44,6 +44,9 @@
 }
 
 * { box-sizing: border-box; }
+html {
+  scroll-padding-block-start: 80px;
+}
 html, body {
   margin: 0;
   padding: 0;
@@ -119,7 +122,7 @@ code {
 [data-theme="dark"] .brand-logo-light { display: none; }
 [data-theme="dark"] .brand-logo-dark { display: block; }
 .brand-pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -197,6 +200,10 @@ code {
   max-width: 640px;
   margin: 0 auto 14px;
 }
+.search-shell:focus-within {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
 .search-shell input {
   flex: 1;
   border: none;
@@ -209,7 +216,7 @@ code {
 }
 .search-kbd {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: #64748b;
   background: #f1f5f9;
   border: 1px solid #cbd5e1;
@@ -274,10 +281,12 @@ code {
   text-align: left;
   transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
 }
-.guide-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+@media (hover: hover) {
+  .guide-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+}
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
 .badge-editor { background: var(--accent-soft); color: var(--accent); }
 .badge-gestor { background: var(--ok-soft); color: var(--ok); }
 .badge-admin { background: var(--purple-soft); color: var(--purple); }
@@ -315,7 +324,7 @@ code {
 
 .changelog-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
 .changelog-item:last-child { border-bottom: none; }
-.changelog-date { font-size: 11px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+.changelog-date { font-size: 12px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
 .changelog-item strong { display: block; font-size: 13.5px; margin: 2px 0; }
 .changelog-item p { margin: 0; font-size: 12.5px; color: var(--ink-muted); }
 
@@ -353,7 +362,7 @@ code {
 .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; margin-top: 2px; }
 
 .mock-shot { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); padding: 14px; margin: 16px 0; cursor: zoom-in; }
-.mock-window-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 11.5px; color: var(--ink-soft); font-family: var(--mono); }
+.mock-window-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; color: var(--ink-soft); font-family: var(--mono); }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 .mock-ui { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 12.5px; }
 .mock-caption { margin-top: 8px; font-size: 12px; color: var(--accent); font-weight: 600; }

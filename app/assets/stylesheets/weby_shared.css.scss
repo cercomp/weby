@@ -7,7 +7,7 @@
   padding: 8px 12px;
   margin: 2px 0;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
 // Buttons
@@ -16,7 +16,7 @@
   font-weight: 500;
   letter-spacing: 0.2px;
   padding: 6px 14px;
-  transition: all 0.15s ease-in-out;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, box-shadow 0.15s ease-out;
   
   &.btn-sm {
     padding: 4px 10px;
@@ -32,12 +32,20 @@
 }
 
 .oh-c-i {
-  visibility: hidden;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
 }
 
-td:hover, .component-ctrl:hover {
+td:hover, td:focus-within,
+.component-ctrl:hover, .component-ctrl:focus-within {
   .oh-c-i {
-    visibility: visible;
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .oh-c-i {
+    opacity: 1;
   }
 }
 
@@ -57,9 +65,9 @@ td:hover, .component-ctrl:hover {
 /// Modern Toggle Switch
 $toggle-active: #005088;
 $toggle-active-thumb: #ffffff;
-$toggle-inactive: #cbd5e1;
+$toggle-inactive: #64748b;
 $toggle-inactive-thumb: #ffffff;
-$transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
+$transition: background-color .22s ease-out, transform .22s cubic-bezier(0.2, 0, 0, 1), box-shadow .22s ease-out;
 
 .dirty + .check-trail {
   box-shadow: 0 0 0 3px rgba(234, 156, 13, 0.4);
@@ -78,7 +86,7 @@ $transition: all .25s cubic-bezier(0.4, 0, 0.2, 1);
       &::before {
         content: "\2714";
         color: $toggle-active;
-        font-size: 11px;
+        font-size: 12px;
       }
     }
   }
@@ -152,7 +160,7 @@ ul.order-list {
       color: #ffffff;
     }
     .label {
-      font-size: 11px;
+      font-size: 12px;
       padding: 3px 6px;
       border-radius: 4px;
     }
@@ -198,7 +206,7 @@ ul.order-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    transition: all 0.2s ease;
+    transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
 
     &:focus-within {
       border-color: #005088;
@@ -231,7 +239,7 @@ ul.order-list {
         background: #ffffff;
         color: #475569;
         font-size: 15px;
-        transition: all 0.15s ease;
+        transition: color 0.15s ease-out, border-color 0.15s ease-out, background-color 0.15s ease-out;
 
         &:hover, &:focus {
           color: #005088;
@@ -264,7 +272,7 @@ ul.order-list {
           letter-spacing: normal;
           text-transform: none;
           font-weight: 400;
-          color: #94a3b8;
+          color: #52627a;
         }
 
         &:focus {
@@ -278,12 +286,57 @@ ul.order-list {
   .captcha-hint {
     margin-top: 6px;
     margin-bottom: 0;
-    font-size: 11px;
-    color: #64748b;
+    font-size: 12px;
+    color: #52627a;
 
     .fa-info-circle {
       color: #005088;
       margin-right: 2px;
     }
+  }
+}
+
+// Accessible keyboard skip link (shared across admin, portal and auth layouts)
+.skip-to-content:focus {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 99999;
+  width: auto;
+  height: auto;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #0b2d4d;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--weby-primary, #0067ac);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .portal-card,
+  .thumbnail,
+  .btn,
+  .summary-card {
+    transform: none !important;
   }
 }

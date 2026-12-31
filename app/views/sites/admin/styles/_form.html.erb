@@ -22,7 +22,8 @@
 
   <%= link_to icon('question-sign', text:t(".help_with_style")),
               (current_settings.help_site || "/help"),
-              target: "_blank" %>
+              target: "_blank",
+              rel: "noopener" %>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>

@@ -248,6 +248,11 @@
   function applyState(state) {
     var root = document.documentElement;
     var effectiveMode = resolveEffectiveMode(state.mode);
+    var modeChanged = root.getAttribute("data-weby-effective-mode") !== effectiveMode ||
+                      root.getAttribute("data-weby-theme") !== state.theme;
+    if (modeChanged) {
+      root.classList.add("weby-no-transitions");
+    }
     root.setAttribute("data-weby-mode", state.mode);
     root.setAttribute("data-weby-effective-mode", effectiveMode);
     root.setAttribute("data-weby-theme", state.theme);
@@ -255,6 +260,15 @@
     root.style.setProperty("--weby-custom-width", state.widthPx + "px");
     root.setAttribute("data-weby-sidebar", state.sidebar);
     applyCustomColors(state, effectiveMode);
+    if (modeChanged) {
+      // Force style flush then restore transitions on next frame
+      void root.offsetWidth;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          root.classList.remove("weby-no-transitions");
+        });
+      });
+    }
 
     var widthVal = document.getElementById("weby-width-value");
     if (widthVal) {

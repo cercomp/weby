@@ -339,6 +339,7 @@ $(document).ready(function(){
   var $drawerBackdrop = $('#component-drawer-backdrop');
   var $drawerBody = $('#component-drawer-body');
   var $drawerTitle = $('#component-drawer-title');
+  var lastDrawerTrigger = null;
 
   function closeComponentDrawer() {
     if (!$drawer.length) return;
@@ -346,6 +347,10 @@ $(document).ready(function(){
     $drawerBackdrop.attr('hidden', 'hidden');
     $builder.find('li.is-builder-active').removeClass('is-builder-active');
     sendToIframe({ type: 'weby:builder:highlight', id: null });
+    if (lastDrawerTrigger && typeof lastDrawerTrigger.focus === 'function') {
+      lastDrawerTrigger.focus();
+      lastDrawerTrigger = null;
+    }
   }
 
   function updateSidebarItemFromResponse(data) {
@@ -379,15 +384,21 @@ $(document).ready(function(){
     }
   }
 
-  function openComponentDrawer(editUrl, titleText, componentId) {
+  function openComponentDrawer(editUrl, titleText, componentId, triggerEl) {
     if (!$drawer.length || !editUrl) return false;
+    lastDrawerTrigger = triggerEl || document.activeElement;
     var sep = editUrl.indexOf('?') === -1 ? '?' : '&';
     var drawerUrl = editUrl + sep + 'drawer=1';
 
     $drawerTitle.text(titleText || $drawer.data('title') || 'Editar componente');
-    $drawerBody.html('<div class="component-drawer-loading"><i class="fa fa-spinner fa-spin"></i> ' + ($drawer.data('loading-text') || 'Carregando...') + '</div>');
+    $drawerBody.html('<div class="component-drawer-loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> ' + ($drawer.data('loading-text') || 'Carregando...') + '</div>');
     $drawerBackdrop.removeAttr('hidden');
     $drawer.addClass('is-open').attr('aria-hidden', 'false');
+
+    var $closeBtn = $drawer.find('.component-drawer-close');
+    if ($closeBtn.length) {
+      window.setTimeout(function() { $closeBtn.trigger('focus'); }, 20);
+    }
 
     if (componentId) {
       sendToIframe({ type: 'weby:builder:focus', id: componentId });
@@ -400,6 +411,10 @@ $(document).ready(function(){
       success: function(html) {
         $drawerBody.html(html);
         highlightDrawerPlaceholder();
+        var $firstInput = $drawerBody.find('input:visible:not([disabled]), select:visible:not([disabled]), textarea:visible:not([disabled])').first();
+        if ($firstInput.length) {
+          $firstInput.trigger('focus');
+        }
       },
       error: function() {
         $drawerBody.html('<div class="alert alert-danger">' + ($drawer.data('error-text') || 'Erro ao carregar formulário.') + '</div>');
@@ -416,7 +431,7 @@ $(document).ready(function(){
       var compId = $item.attr('data-component-id');
       $builder.find('li.is-builder-active').removeClass('is-builder-active');
       $item.addClass('is-builder-active');
-      if (openComponentDrawer($link.attr('href'), $link.text().trim(), compId)) {
+      if (openComponentDrawer($link.attr('href'), $link.text().trim(), compId, this)) {
         ev.preventDefault();
       }
     });

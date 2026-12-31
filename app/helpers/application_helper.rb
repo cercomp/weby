@@ -81,7 +81,7 @@ module ApplicationHelper
           end
           div_content << content_tag(:div, class: 'pull-right align-middle') do
             menu_content = []
-            menu_content << link_to(image_tag('add-row-w.svg'), new_site_admin_menu_menu_item_path(entry.menu_id, parent_id: entry.id), class: 'btn btn-success btn-sm add-subitem', title: t('add_sub_menu')) if test_permission(:menu_items, :new)
+            menu_content << link_to(fa_icon('plus', 'aria-hidden': true), new_site_admin_menu_menu_item_path(entry.menu_id, parent_id: entry.id), class: 'btn btn-default btn-xs add-subitem', title: t('add_sub_menu').strip, aria: { label: t('add_sub_menu').strip }) if test_permission(:menu_items, :new)
             menu_content << render_dropdown_menu do
               dropdown_menu = []
               dropdown_menu << link_to(fa_icon('files-o', text: t('copy')), new_site_admin_menu_menu_item_path(entry.menu_id, copy_from: entry.id)) if test_permission(:menu_items, :new)

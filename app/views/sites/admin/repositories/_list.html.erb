@@ -17,7 +17,7 @@
       <% @repositories.each do |repository| %>
         <tr>
           <td class="center sel-item"><%= check_box_tag :select_item, repository.id, false %></td>
-          <td><%= weby_file_view(repository, :t, "54", "54", target: '_blank') %></td>
+          <td><%= weby_file_view(repository, :t, "54", "54", target: '_blank', rel: 'noopener') %></td>
           <td>
             <% if check_permission(Sites::Admin::RepositoriesController, [:edit]) %>
               <%= link_to "#{repository.title} #{content_tag(:span, icon(:edit), class: 'oh-c-i')}".html_safe, edit_site_admin_repository_path(repository) %>

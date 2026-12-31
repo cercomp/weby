@@ -19,7 +19,7 @@
 // Global scaffolding - UFG Cercomp Standard
 html, body {
   overflow-x: clip;
-  max-width: 100vw;
+  max-width: 100%;
 }
 
 body {
@@ -91,7 +91,7 @@ a {
         }
 
         .info.actions .btn-view-site {
-          font-size: 11px;
+          font-size: 12px;
           color: #005088;
           font-weight: 500;
           &:hover {
@@ -198,7 +198,7 @@ a {
       padding: 10px 12px 4px;
       
       .menu-heading-text {
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
         color: #64748b;
@@ -417,7 +417,7 @@ table.table {
 // Sub-metadata for responsive table rows on mobile
 .table-meta-sub {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: #64748b;
   line-height: 1.4;
   display: flex;
@@ -436,7 +436,7 @@ table.table {
   }
 
   .label {
-    font-size: 10px;
+    font-size: 12px;
     padding: 2px 6px;
   }
 }
@@ -500,13 +500,13 @@ table.table {
     border: 1px solid #cbd5e1;
     background-color: rgba(255, 255, 255, 0.85);
     color: #475569;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1;
     box-shadow: none;
     transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
 
     i.fa {
-      font-size: 11px;
+      font-size: 12px;
       line-height: 1;
     }
 
@@ -584,7 +584,7 @@ table.table {
   font-weight: 500;
   padding: 3px 8px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.3px;
 
   &.label-success {
@@ -690,7 +690,7 @@ textarea.form-control {
 
   small {
     color: #64748b;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
     position: static;
@@ -727,7 +727,6 @@ textarea.form-control {
       background: #f1f5f9;
       color: var(--weby-primary, #2459a6);
       border-color: var(--weby-border, #e1e9f2);
-      outline: none;
     }
   }
 
@@ -750,7 +749,9 @@ textarea.form-control {
   padding: 6px 0;
   min-width: 160px;
   max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   z-index: 1050;
 
@@ -978,13 +979,13 @@ textarea.form-control {
 
   .footer-license {
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 12px;
     margin: 0;
   }
 
   .menu-footnote {
     margin-top: 10px;
-    font-size: 11px;
+    font-size: 12px;
     color: #94a3b8;
   }
 }
@@ -1089,7 +1090,6 @@ body.modal-open {
       background: #edf3fb;
       color: var(--weby-primary, #2459a6);
       border-color: #b9cbe0;
-      outline: none;
     }
   }
 }
@@ -1111,7 +1111,7 @@ body.modal-open {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    transition: all 0.2s ease;
+    transition: background-color 0.15s ease-out, border-color 0.15s ease-out, box-shadow 0.15s ease-out;
 
     .mobile-menu-text {
       flex: 1;
@@ -1130,7 +1130,6 @@ body.modal-open {
     &:hover, &:focus {
       color: #ffffff;
       background: linear-gradient(160deg, #1c3355 0%, #254472 100%);
-      outline: none;
     }
   }
 }
@@ -1326,7 +1325,7 @@ body.modal-open {
   gap: 4px;
 
   .label {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
   }
 }

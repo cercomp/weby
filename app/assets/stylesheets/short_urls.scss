@@ -238,8 +238,9 @@ body.weby-share-modal-open {
   font-weight: 500;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  &:focus {
-    outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ws-primary, #0067ac);
+    outline-offset: -2px;
   }
 }
 
