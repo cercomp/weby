@@ -93,6 +93,15 @@ class Sites::AlbumsController < ApplicationController
     end
 
     if service.s3_configured?
+      unless request.post?
+        if request.xhr? || request.format.json?
+          response.set_header('Allow', 'POST')
+          return render json: { error: 'method_not_allowed' }, status: :method_not_allowed
+        end
+
+        return redirect_to(site_album_path(@album.slug))
+      end
+
       return head :unprocessable_entity if @album.album_photos.none?
 
       result = service.enqueue_if_needed!

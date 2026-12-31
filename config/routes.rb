@@ -223,6 +223,7 @@ Rails.application.routes.draw do
         end
         member do
           get :generate
+          post :generate
           post :prepare_download
           get :download_status
         end
