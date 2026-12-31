@@ -152,4 +152,70 @@ describe Admin::UsersController do
       expect(target.reload.is_admin).to eq(true)
     end
   end
+
+  describe "audit logging (ActivityRecord)" do
+    it "logs granted_global_admin and revoked_global_admin when toggling is_admin" do
+      target = create(:user, is_admin: false)
+
+      expect {
+        put :toggle, params: { id: target.id, field: 'is_admin' }, format: :json
+      }.to change(ActivityRecord, :count).by(1)
+
+      grant_log = ActivityRecord.order(:id).last
+      expect(grant_log.note).to eq('granted_global_admin')
+      expect(grant_log.loggeable).to eq(target)
+      expect(grant_log.user).to eq(first_user)
+      expect(grant_log.differences['is_admin']).to eq(['Não', 'Sim'])
+
+      expect {
+        put :toggle, params: { id: target.id, field: 'is_admin' }, format: :json
+      }.to change(ActivityRecord, :count).by(1)
+
+      revoke_log = ActivityRecord.order(:id).last
+      expect(revoke_log.note).to eq('revoked_global_admin')
+      expect(revoke_log.differences['is_admin']).to eq(['Sim', 'Não'])
+    end
+
+    it "logs unconfirmed_user and confirmed_user when toggling confirmed_at" do
+      target = create(:user, confirmed_at: Time.current)
+
+      expect {
+        put :toggle, params: { id: target.id, field: 'confirmed_at' }, format: :json
+      }.to change(ActivityRecord, :count).by(1)
+      expect(ActivityRecord.order(:id).last.note).to eq('unconfirmed_user')
+
+      expect {
+        put :toggle, params: { id: target.id, field: 'confirmed_at' }, format: :json
+      }.to change(ActivityRecord, :count).by(1)
+      expect(ActivityRecord.order(:id).last.note).to eq('confirmed_user')
+    end
+
+    it "logs changed_global_roles when global roles change" do
+      role = create(:role, site_id: nil, name: 'Suporte Global')
+      target = create(:user, is_admin: false)
+
+      expect {
+        post :change_roles, params: { user: { id: target.id }, role_ids: [role.id] }
+      }.to change(ActivityRecord, :count).by(1)
+
+      log = ActivityRecord.order(:id).last
+      expect(log.note).to eq('changed_global_roles')
+      expect(log.loggeable).to eq(target)
+      expect(log.differences['global_roles']).to eq(['', 'Suporte Global'])
+    end
+
+    it "logs auto_locked_user and unlocked_user when locked_at changes" do
+      target = create(:user)
+
+      expect {
+        target.update!(locked_at: Time.current)
+      }.to change(ActivityRecord, :count).by(1)
+      expect(ActivityRecord.order(:id).last.note).to eq('auto_locked_user')
+
+      expect {
+        target.update!(locked_at: nil)
+      }.to change(ActivityRecord, :count).by(1)
+      expect(ActivityRecord.order(:id).last.note).to eq('unlocked_user')
+    end
+  end
 end
