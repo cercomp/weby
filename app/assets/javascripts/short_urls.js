@@ -211,6 +211,25 @@
       requestShortUrl(endpoint, targetPath, title, fallbackUrl);
     }
 
+    const channelsContainer = backdrop.querySelector('[data-weby-share-channels]');
+    if (channelsContainer) {
+      const hasFilter = Array.isArray(options.channels);
+      const allowed = hasFilter ? new Set(options.channels) : null;
+      let visibleCount = 0;
+
+      channelsContainer.querySelectorAll('[data-weby-share-channel]').forEach(function (link) {
+        const channel = link.dataset.webyShareChannel;
+        const show = !allowed || allowed.has(channel);
+        link.hidden = !show;
+        link.style.display = show ? '' : 'none';
+        if (show) visibleCount += 1;
+      });
+
+      const nativeBtn = channelsContainer.querySelector('[data-weby-share-native]');
+      if (nativeBtn) visibleCount += 1;
+      channelsContainer.hidden = visibleCount === 0;
+    }
+
     backdrop.hidden = false;
     document.body.classList.add('weby-share-modal-open');
 
@@ -272,6 +291,9 @@
         title: trigger.dataset.shareTitle || document.title,
         shortUrl: trigger.dataset.shareShortUrl || '',
         shortenEndpoint: trigger.dataset.shareShortenEndpoint || '/r/shorten',
+        channels: trigger.hasAttribute('data-share-channels')
+          ? trigger.dataset.shareChannels.split(',').filter(Boolean)
+          : null,
         labels: {
           heading: trigger.dataset.labelHeading,
           copy: trigger.dataset.labelCopy,

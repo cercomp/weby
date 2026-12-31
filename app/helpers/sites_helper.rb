@@ -30,10 +30,21 @@ module SitesHelper
 
   def social_share_position_for(type)
     pos = current_site.respond_to?("#{type}_social_share_pos") ? current_site.send("#{type}_social_share_pos").to_s : ''
-    %w[top middle bottom].include?(pos) ? pos : 'middle'
+    %w[top middle bottom].include?(pos) ? pos : 'none'
+  end
+
+  def social_share_networks_for(type)
+    return nil unless current_site.respond_to?("#{type}_social_share_networks")
+
+    raw = current_site.send("#{type}_social_share_networks")
+    return nil if raw.nil?
+
+    Array(raw).map(&:to_s).reject(&:blank?).map { |net| net == 'twitter' ? 'x' : net }.uniq
   end
 
   def render_social_share type, obj
+    return ''.html_safe if social_share_position_for(type) == 'none'
+
     ensure_share_sheet_assets
 
     existing = short_url_for_current_request
@@ -41,28 +52,32 @@ module SitesHelper
     share_title = obj.try(:title) || obj.try(:name) || current_site&.title.to_s
     url_helper = respond_to?(:main_app) ? main_app : self
     shorten_endpoint = url_helper.respond_to?(:site_shorten_url_path) ? url_helper.site_shorten_url_path : '/r/shorten'
+    configured_networks = social_share_networks_for(type)
 
     share_icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' \
       '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>' \
       '<line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>'.html_safe
+
+    trigger_data = {
+      weby_share_trigger: true,
+      share_url: request.original_url.to_s.split('#', 2).first,
+      share_path: request.path,
+      share_title: share_title,
+      share_short_url: short_url_value,
+      share_shorten_endpoint: shorten_endpoint,
+      label_heading: t('short_urls.share.heading', default: 'Compartilhar'),
+      label_copy: t('short_urls.share.copy', default: 'Copiar'),
+      label_copied: t('short_urls.share.copied', default: 'Copiado!'),
+      label_generating: t('short_urls.share.generating', default: 'Gerando link curto...')
+    }
+    trigger_data[:share_channels] = configured_networks.join(',') unless configured_networks.nil?
 
     content_tag(:div, class: 'social-buttons') do
       content_tag(
         :button,
         type: 'button',
         class: 'weby-share-trigger',
-        data: {
-          weby_share_trigger: true,
-          share_url: request.original_url.to_s.split('#', 2).first,
-          share_path: request.path,
-          share_title: share_title,
-          share_short_url: short_url_value,
-          share_shorten_endpoint: shorten_endpoint,
-          label_heading: t('short_urls.share.heading', default: 'Compartilhar'),
-          label_copy: t('short_urls.share.copy', default: 'Copiar'),
-          label_copied: t('short_urls.share.copied', default: 'Copiado!'),
-          label_generating: t('short_urls.share.generating', default: 'Gerando link curto...')
-        }
+        data: trigger_data
       ) do
         share_icon + content_tag(:span, t('short_urls.share.button', default: 'Compartilhar'))
       end

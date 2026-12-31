@@ -9,7 +9,7 @@
 | :---: | :--- | :--- | :--- |
 | **#1** | **Central de Ajuda Integrada (`/help`)** | **1** central nativa (`/ajuda`) · **100%** das rotinas principais | Guias práticos e ajuda contextual sem sair do painel (`Alt+H`), reduzindo dúvidas repetitivas no suporte. |
 | **#2** | **Limpeza e Modernização do Sistema** | **1** engine legada removida (`acadufg`) + **886** arquivos obsoletos excluídos | Base mais simples de manter, mais leve para instalar e menos propensa a falhas em atualizações. |
-| **#3** | **Calendário de Eventos e Encurtador Nativo** | Até **93 dias / 500 eventos** · **4** tipos de conteúdo (`/p`, `/n`, `/e`, `/a`) | Filtro por intervalo, leitura mobile, botão **Google Calendar** e links curtos próprios (`/r/:code`) sem depender de serviços externos. |
+| **#3** | **Calendário de Eventos e Encurtador Nativo** | Até **93 dias / 500 eventos** · **4** tipos de conteúdo (`/p`, `/n`, `/e`, `/a`) | Filtro por intervalo, leitura mobile, botão **Google Calendar**, links curtos (`/r/:code`) e compartilhamento respeitando posição (`none`/topo/meio/rodapé) e redes da aba **Social**. |
 | **#4** | **Segurança e Estabilidade em Produção** | **0** privilégios `root` · **3** classes críticas bloqueadas | Execução com menor privilégio (`weby`/`worker`) e proteção contra RCE e SSRF/XSS/DoS em `/fp`. |
 | **#5** | **Histórico de Atividades Mais Claro** | **100%** do foco no trecho alterado | Auditoria mais rápida, sem necessidade de comparar manualmente textos inteiros antes e depois. |
 | **#6** | **Diagnóstico Rápido de Erros (*Fix-First*)** | **100%** erros HTTP 500 com código único · retenção **>90 dias** | Desenvolvimento ativo (*fix-first*): a equipe descobre e corrige falhas antes mesmo da notificação ou abertura de chamado pelo usuário. |
@@ -17,7 +17,7 @@
 | **#8** | **Paginação Ultra-Leve (Kaminari → Pagy)** | **25× a +40×** mais rápido · **~97%** menos objetos (`~184` vs `~6.400+`)* · máx. **100**/pág | Menos uso de RAM, menos pausas de coleta de lixo e maior capacidade para picos de acesso simultâneos. |
 | **#9** | **Novo Sistema de Uploads (Fases 0 a 4)** | **`-35% a -55%`** peso WebP · **`-60% a -80%`** RAM (100 fotos) · **`0%`** tráfego web · até **20 MB** | Envio direto ao storage com barra real, conversão WebP, multipart, ClamAV opcional e compatibilidade com arquivos antigos. |
 | **#10** | **Governança de Mídia (`/admin/media_governance`)** | **1** painel central · lixeira **>30 dias** · **3** atalhos/site | Visão de espaço por portal, simulação segura (*dry-run*) para limpeza e acesso rápido ao repositório e álbuns. |
-| **#11** | **Novo Painel Global (`/admin`) e UX** | **6** KPIs · **4** serviços ao vivo · ranking **top 5** sites | Saúde de PostgreSQL, Redis, libvips e ClamAV em tempo real, menu recolhível (`Alt+B`), filtros padronizados e drag-and-drop na galeria. |
+| **#11** | **Novo Painel Global (`/admin`) e UX** | **6** KPIs · **4** serviços ao vivo · ranking **top 5** sites | Saúde de PostgreSQL, Redis, libvips e ClamAV em tempo real, menu recolhível (`Alt+B`), filtros padronizados, drag-and-drop na galeria, botões compactos em `admin/skins/`, seletor `#mini_layout` corrigido no drawer e alinhamento do campo de *slug* (`.input-group-addon`). |
 | **#12** | **Identidade Visual Weby × UFG** | **8** paletas + tema Weby + Personalizado · **3** modos (Claro/Escuro/Auto) | Visual inspirado na logo da UFG que fortalece o **sentimento de pertencimento** da comunidade por ser criado, mantido e evoluído pela equipe de TI institucional. |
 | **#13** | **APIs por Site e Permissões Granulares** | **6** recursos/site · **21** permissões (**11** globais + **10** locais) · **100%** escrita protegida | Apps interoperáveis fora do painel (ex.: app sob medida para jornalista em campo publicar áudio, vídeo e texto em tempo real) com autonomia local e menor privilégio. |
 
@@ -105,3 +105,4 @@
 | Revisão | Commit `develop` | Commit `master` | Observações |
 | :--- | :--- | :--- | :--- |
 | Rev. 5 | `e1ad040fe` | `36ea45da5` | Inserida a Seção 3 com estimativa de custo (cenário médio: 538 h / R$ 86.080) e faixa de sensibilidade; Checklist e Histórico avançados para Seções 4 e 5. |
+| Rev. 6 | `local (pós-e1ad040fe)` | `36ea45da5` | Ajustes de UX e conformidade: ícones compactos de novo componente/filho em `admin/skins/`, correção do seletor de Local (`#mini_layout`) no drawer lateral, correção do campo `slug` (`.input-group-addon` em `.input-group` flex) e compartilhamento nativo respeitando posição (`none`) e redes configuradas na aba Social. |

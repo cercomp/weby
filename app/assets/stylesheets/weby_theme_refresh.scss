@@ -293,6 +293,34 @@ form.search,
     border-bottom-left-radius: 0;
   }
 
+  .input-group-addon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    height: 36px;
+    padding: 6px 11px;
+    border: 1px solid #cfdbe9;
+    border-radius: 8px;
+    background-color: #f4f7fb;
+    color: var(--weby-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    &:first-child {
+      border-right: 0;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    &:last-child {
+      border-left: 0;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+
   .input-group-btn {
     display: inline-flex;
     width: auto;

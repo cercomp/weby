@@ -123,7 +123,7 @@
               <%= content_tag :div, class: "maxi_level #{row["names"].many? ? "multi" : "single"}" do %>
                 <% row["names"].each_with_index do |name, idx| %>
                   <%= content_tag :div, class: "placeholder", data: {place: name}, style: "width: #{row["widths"] ? row["widths"][idx] : 100/row["names"].size}%;" do %>
-                    <%= link_to image_tag('add-row-w.svg'), new_site_admin_skin_component_path(@skin, placeholder: name), class: "add-btn btn btn-success btn-sm add-subitem", title: t(".new_component") if check_permission(Sites::Admin::ComponentsController, 'new') %>
+                    <%= link_to fa_icon('plus'), new_site_admin_skin_component_path(@skin, placeholder: name), class: "add-btn btn btn-default btn-xs add-subitem", title: t(".new_component"), aria: { label: t(".new_component") } if check_permission(Sites::Admin::ComponentsController, 'new') %>
                     <div class="placeholder-name"><%= t("themes.#{@skin.theme}.placeholders.#{name}") %></div>
                       <ul class="order-list" data-place="<%= name %>">
                         <% components_per_holder = @components.select{|component| component.place_holder == name} %>
@@ -279,6 +279,7 @@
 </div>
 <% content_for :stylesheets, stylesheet_link_tag("sortable") %>
 <% content_for :stylesheets, stylesheet_link_tag("maxi_layout") %>
+<% content_for :stylesheets, stylesheet_link_tag("mini_layout") %>
 
 <% content_for :javascripts, javascript_include_tag("init/sortable") %>
 <% content_for :javascripts, javascript_include_tag("skins") %>

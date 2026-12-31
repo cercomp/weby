@@ -595,6 +595,60 @@ html[data-weby-effective-mode="dark"] {
         color: #fecaca;
       }
     }
+
+    .add-subitem {
+      background-color: var(--weby-surface-elevated);
+      border-color: var(--weby-border-strong);
+      color: var(--weby-muted);
+
+      &:hover,
+      &:focus {
+        background-color: rgba(16, 185, 129, 0.16);
+        border-color: #34d399;
+        color: #6ee7b7;
+      }
+    }
+  }
+
+  .component-drawer {
+    background-color: var(--weby-surface);
+    color: var(--weby-ink);
+  }
+
+  .component-drawer-header {
+    background-color: var(--weby-surface-subtle);
+    border-bottom-color: var(--weby-border);
+  }
+
+  .component-drawer-title {
+    color: var(--weby-ink);
+  }
+
+  .component-drawer-body {
+    #mini_layout {
+      background-color: var(--weby-surface-subtle);
+      border-color: var(--weby-border-strong);
+      color: var(--weby-ink);
+    }
+
+    .mini_level {
+      border-bottom-color: var(--weby-border-strong);
+
+      > div {
+        border-right-color: var(--weby-border-strong);
+        color: var(--weby-ink);
+      }
+    }
+
+    #mini_layout .hover:hover {
+      background-color: var(--weby-table-hover);
+    }
+
+    #mini_layout .clicked,
+    #mini_layout .clicked.hover:hover {
+      background-color: rgba(234, 179, 8, 0.25);
+      color: #fef08a;
+    }
   }
 
   #leftout.placeholder {

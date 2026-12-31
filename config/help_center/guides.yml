@@ -668,6 +668,9 @@ guides:
 
 changelog:
   - date: "2026-12"
+    title: Compartilhamento social respeitando configurações do site e ajustes no editor de temas/formulários
+    desc: O botão de compartilhar em notícias, páginas, eventos e álbuns agora respeita a posição ("Nenhum" oculta o botão) e as redes selecionadas na aba Social das Configurações do site. Em Aparência → Tema, os botões de adicionar componente/filho ficaram mais compactos e o seletor de Local no painel lateral voltou a exibir e gravar a posição corretamente; também foi corrigido o alinhamento do campo de slug da URL nos formulários.
+  - date: "2026-12"
     title: Editor visual WYSIWYG de menus com prévia da barra, drawer e Undo
     desc: A tela de Menus agora traz split-view com prévia isolada da barra (Dropdown, Horizontal e Hambúrguer), opção Site real, seletor de idioma e dispositivo, criação/edição de itens em painel lateral, renomeação rápida por duplo clique, botão Desfazer para reordenações, alertas de link (Sem link / Rascunho) e selo "Usado em".
   - date: "2026-12"

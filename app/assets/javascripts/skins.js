@@ -371,6 +371,14 @@ $(document).ready(function(){
     }
   }
 
+  function highlightDrawerPlaceholder() {
+    var $placeholder = $drawerBody.find('input#component_place_holder');
+    if ($placeholder.length && $placeholder.val()) {
+      $drawerBody.find('#mini_layout .clicked').removeClass('clicked');
+      $drawerBody.find('#mini_' + $placeholder.val()).addClass('clicked');
+    }
+  }
+
   function openComponentDrawer(editUrl, titleText, componentId) {
     if (!$drawer.length || !editUrl) return false;
     var sep = editUrl.indexOf('?') === -1 ? '?' : '&';
@@ -391,10 +399,7 @@ $(document).ready(function(){
       dataType: 'html',
       success: function(html) {
         $drawerBody.html(html);
-        var $placeholder = $drawerBody.find('input#component_place_holder');
-        if ($placeholder.length && $placeholder.val()) {
-          $drawerBody.find('#mini_' + $placeholder.val()).addClass('clicked');
-        }
+        highlightDrawerPlaceholder();
       },
       error: function() {
         $drawerBody.html('<div class="alert alert-danger">' + ($drawer.data('error-text') || 'Erro ao carregar formulário.') + '</div>');
@@ -426,12 +431,13 @@ $(document).ready(function(){
       }
     });
 
-    $drawerBody.on('click', '[id*=mini_]', function(event) {
-      $drawerBody.find('.clicked').removeClass('clicked');
-      $(event.target).addClass('clicked');
-      var id = '';
-      $drawerBody.find('.clicked').each(function() { id = this.id; });
-      if (id) {
+    $drawerBody.on('click', '#mini_layout .mini_level > div[id^="mini_"]', function(event) {
+      event.stopPropagation();
+      var $cell = $(this);
+      $drawerBody.find('#mini_layout .clicked').removeClass('clicked');
+      $cell.addClass('clicked');
+      var id = $cell.attr('id') || '';
+      if (id.indexOf('mini_') === 0) {
         $drawerBody.find('input[id$=_place_holder]').val(id.slice(5));
       }
     });
@@ -457,11 +463,13 @@ $(document).ready(function(){
             schedulePreviewReload(true);
           } else {
             $drawerBody.html(resp);
+            highlightDrawerPlaceholder();
           }
         },
         error: function(xhr) {
           if (xhr.status === 422 && xhr.responseText) {
             $drawerBody.html(xhr.responseText);
+            highlightDrawerPlaceholder();
           } else {
             setPreviewStatus($drawer.data('error-text') || 'Erro ao salvar componente.', true);
             $submit.prop('disabled', false);

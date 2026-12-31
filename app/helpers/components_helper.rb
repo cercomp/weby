@@ -90,7 +90,7 @@ module ComponentsHelper
           #{visibility_badge}
         </span>
         <div class=\"pull-right actions\" style='min-width: 46px'>
-          #{link_to(image_tag('add-row-w.svg'), new_site_admin_skin_component_path(compo.skin_id, placeholder: compo.id), class: 'btn btn-success btn-sm add-subitem', title: t('.new_child_component')) if compo.is_group? && check_permission(Sites::Admin::ComponentsController, [:new]) && !leftout}
+          #{link_to(fa_icon('plus'), new_site_admin_skin_component_path(compo.skin_id, placeholder: compo.id), class: 'btn btn-default btn-xs add-subitem', title: t('.new_child_component'), aria: { label: t('.new_child_component') }) if compo.is_group? && check_permission(Sites::Admin::ComponentsController, [:new]) && !leftout}
           #{render_dropdown_menu do
               [
                 (link_to(fa_icon('clone', text: t('clone')), clone_site_admin_skin_component_path(compo.skin_id, compo.id), method: :post, data: {disable_with: t('.cloning')}) if test_permission(:components, :clone)),
