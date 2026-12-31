@@ -1437,6 +1437,10 @@ html[data-weby-theme="slate"][data-weby-effective-mode="light"] {
   text-align: left;
   overscroll-behavior: contain;
 
+  &.is-pinned {
+    position: fixed;
+  }
+
   &[hidden] {
     display: none !important;
   }
@@ -2542,26 +2546,47 @@ html[data-weby-effective-mode="dark"] {
 #theme-tabs {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 10px;
   border-bottom: 1px solid var(--weby-border, #e1e9f2);
   padding-bottom: 14px;
   margin-bottom: 16px;
 
   > li {
+    display: flex;
     margin-bottom: 0;
+    position: relative;
+
+    .skin-tooltip {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
 
     > a {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 10px 12px;
+      justify-content: space-between;
+      gap: 8px;
+      width: 136px;
+      height: 100%;
+      padding: 14px 10px 10px;
       border-radius: 10px;
       border: 1px solid var(--weby-border, #e1e9f2);
       background-color: var(--weby-surface-elevated, #ffffff);
       color: var(--weby-ink, #18263d);
       font-weight: 600;
-      font-size: 13px;
+      font-size: 12.5px;
+      text-align: center;
       transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
 
       @media (hover: hover) {
@@ -2582,14 +2607,25 @@ html[data-weby-effective-mode="dark"] {
     }
 
     .theme-tab-title {
-      white-space: nowrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      width: 100%;
+      line-height: 1.25;
+      min-height: 2.5em;
+      overflow-wrap: break-word;
+      text-wrap: balance;
     }
 
     .theme-tab-thumb {
-      width: 85px;
-      height: auto;
-      border-radius: 4px;
+      width: 100%;
+      max-width: 108px;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 6px;
       border: 1px solid var(--weby-border, #e1e9f2);
+      margin-top: auto;
     }
   }
 }
@@ -2893,4 +2929,126 @@ html[data-weby-effective-mode="dark"] {
   font-size: 12px;
   font-weight: 600;
   margin: 0 4px;
+}
+
+// =========================================================================
+// 12. Admin Roles & Permissions Matrix Polish (Light + Dark compatible)
+// =========================================================================
+
+.roles-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--weby-surface-subtle, #f7faff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+}
+
+.roles-search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 400px;
+
+  .roles-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--weby-muted, #5a6b84);
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  .roles-search-input {
+    padding-left: 34px;
+    height: 36px;
+    border-radius: 8px;
+  }
+}
+
+.roles-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.roles-matrix {
+  .role-label {
+    background-color: var(--weby-surface-elevated, #ffffff);
+    border: 1px solid var(--weby-border-strong, #cfdbe9);
+    border-radius: 8px;
+    color: var(--weby-ink, #18263d);
+    padding: 6px 8px;
+    font-weight: 600;
+    font-size: 13px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--weby-primary, #0067ac);
+        box-shadow: 0 4px 10px rgba(0, 103, 172, 0.1);
+      }
+    }
+  }
+
+  .role-config {
+    border-left-color: var(--weby-border, #e1e9f2);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--weby-ink, #18263d);
+  }
+
+  .right-row.header {
+    padding-bottom: 6px;
+  }
+
+  .right-row .right-name {
+    font-size: 13.5px;
+    color: var(--weby-ink, #18263d);
+  }
+
+  .roles-perm-row {
+    min-height: 44px;
+  }
+}
+
+.roles-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--weby-border, #e1e9f2);
+  background: var(--weby-surface-subtle, #f7faff);
+}
+
+.roles-form-actions-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.roles-dirty-status {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--weby-muted, #5a6b84);
+  font-variant-numeric: tabular-nums;
+
+  &.has-changes {
+    color: #b45309;
+  }
+}
+
+html[data-weby-effective-mode="dark"] .roles-dirty-status.has-changes {
+  color: #fbbf24;
 }

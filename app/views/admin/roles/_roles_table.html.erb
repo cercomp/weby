@@ -1,14 +1,24 @@
 <% breadcrumb :roles %>
-<div class="text-right btn-group-responsive space-bottom" style="margin-bottom: 15px;">
-  <%= yield %>
+<div class="roles-top-bar">
+  <div class="roles-search-wrap">
+    <label for="roles-search" class="sr-only">Filtrar permissões</label>
+    <i class="fa fa-search roles-search-icon" aria-hidden="true"></i>
+    <input type="search"
+           id="roles-search"
+           class="form-control input-sm roles-search-input"
+           placeholder="Buscar módulo ou permissão..."
+           autocomplete="off">
+  </div>
+  <div class="roles-top-actions">
+    <%= yield %>
+  </div>
 </div>
-<div class="clearfix"></div>
 
 <% if @roles.present? %>
 
   <%= form_tag site_admin_roles_path, method: :put, id: 'roles_form' do %>
 
-    <div class="maxi_layout space-top">
+    <div class="maxi_layout roles-matrix space-top">
 
       <div class="maxi_level">
         <div class="placeholder">
@@ -49,11 +59,12 @@
       </div>
 
       <% @rights.each do |controller, permissions| %>
-        <div class="maxi_level single">
+        <% group_label = t(".#{controller}") %>
+        <div class="maxi_level single roles-group-card" data-group-search="<%= "#{group_label} #{controller}".downcase %>">
           <div class="placeholder">
             <div class="right-row header">
               <span class="right-name">
-                <span class="placeholder-name"><%= t(".#{controller}") %></span>
+                <span class="placeholder-name"><%= group_label %></span>
                 <%= render_dropdown_menu do %>
                   <%= link_to(fa_icon('toggle-on', text: t('.select_group_rights')), '#',
                         class: 'check-group-rights', title: t('.select_group_rights_hint'),
@@ -85,9 +96,10 @@
             </div>
             <ul class="order-list">
               <% permissions.each do |right, config| %>
-                <li class="component right-row">
+                <% right_label = config["name"][locale.to_s] %>
+                <li class="component right-row roles-perm-row" data-perm-search="<%= "#{group_label} #{controller} #{right_label} #{right}".downcase %>">
                   <span class="right-name">
-                    <%= config["name"][locale.to_s] %>
+                    <%= right_label %>
                     <%= render_dropdown_menu do %>
                       <%= link_to(fa_icon('toggle-on', text: t('.select_right_roles')), '#',
                             class: 'check-right-roles', title: t('.select_right_roles_hint'),
@@ -115,11 +127,18 @@
           </div>
         </div>
       <% end %>
+      <p id="roles-empty-state" class="settings-empty-state" hidden>Nenhuma permissão encontrada para este filtro.</p>
     </div>
 
-    <div class="form-actions">
-      <%= button_tag t("save"), class: 'btn btn-primary', disable_with: t("please_wait") %>
-      <%= link_to t("back"), :back, class: "btn btn-default" %>
+    <div class="form-actions roles-form-actions">
+      <div class="roles-form-actions-left">
+        <%= button_tag t("save"), class: 'btn btn-primary', disable_with: t("please_wait") %>
+        <button type="button" class="btn btn-default reset-all" id="roles-reset-btn" disabled>
+          <%= fa_icon('undo', 'aria-hidden': true) %> Desfazer
+        </button>
+        <%= link_to t("back"), :back, class: "btn btn-default" %>
+      </div>
+      <span id="roles-dirty-status" class="roles-dirty-status" aria-live="polite"></span>
     </div>
   <% end %>
 

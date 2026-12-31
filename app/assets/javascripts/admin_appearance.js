@@ -531,10 +531,42 @@
     initSidebarResizer(state);
     initHeaderVisibilityObserver();
 
+    function pinPanelPosition() {
+      if (window.innerWidth < 768) {
+        panel.style.top = "";
+        panel.style.right = "";
+        panel.classList.remove("is-pinned");
+        return;
+      }
+      var rect = trigger.getBoundingClientRect();
+      var rightOffset = Math.max(12, Math.round(window.innerWidth - rect.right));
+      var topOffset = Math.round(rect.bottom + 10);
+      panel.style.top = topOffset + "px";
+      panel.style.right = rightOffset + "px";
+      panel.classList.add("is-pinned");
+    }
+
+    function clearPanelPosition() {
+      panel.classList.remove("is-pinned");
+      panel.style.top = "";
+      panel.style.right = "";
+    }
+
     function setOpen(open) {
+      if (open) {
+        pinPanelPosition();
+      } else {
+        clearPanelPosition();
+      }
       panel.hidden = !open;
       trigger.setAttribute("aria-expanded", open ? "true" : "false");
     }
+
+    window.addEventListener("resize", function () {
+      if (!panel.hidden) {
+        pinPanelPosition();
+      }
+    });
 
     trigger.addEventListener("click", function (e) {
       e.stopPropagation();
