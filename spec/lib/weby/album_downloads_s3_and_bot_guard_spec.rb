@@ -167,10 +167,11 @@ RSpec.describe 'BUG-20261214-7HU4: S3 presigned photo downloads, bot guard and n
   end
 
   describe 'Sites::AlbumsController#generate' do
-    def build_albums_controller(service:, album:, xhr: false, format: 'html')
+    def build_albums_controller(service:, album:, xhr: false, format: 'html', method: 'GET')
       controller = Sites::AlbumsController.new
       req = ActionDispatch::TestRequest.create
       req.extend(ActionDispatch::Flash::RequestMethods)
+      req.env['REQUEST_METHOD'] = method
       req.env['HTTP_USER_AGENT'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
       req.env['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest' if xhr
       req.env['HTTP_ACCEPT'] = format == 'json' ? 'application/json' : 'text/html'
@@ -204,7 +205,14 @@ RSpec.describe 'BUG-20261214-7HU4: S3 presigned photo downloads, bot guard and n
       photos_rel.define_singleton_method(:none?) { false }
       album = Struct.new(:id, :slug, :album_photos).new(10, 'album-grande', photos_rel)
 
-      c_json = build_albums_controller(service: service, album: album, xhr: true, format: 'json')
+      c_get_html = build_albums_controller(service: service, album: album, xhr: false, format: 'html', method: 'GET')
+      c_get_html.define_singleton_method(:stream_generated_zip) { |_s| streamed = true }
+      c_get_html.process(:generate)
+      expect(streamed).to be(false)
+      expect(enqueued).to eq(0)
+      expect(c_get_html.response.status).to eq(302)
+
+      c_json = build_albums_controller(service: service, album: album, xhr: true, format: 'json', method: 'POST')
       c_json.define_singleton_method(:stream_generated_zip) { |_s| streamed = true }
       c_json.process(:generate)
 
@@ -214,7 +222,7 @@ RSpec.describe 'BUG-20261214-7HU4: S3 presigned photo downloads, bot guard and n
       expect(c_json.response.headers['Retry-After']).to eq('5')
       expect(JSON.parse(c_json.response.body)).to eq('status' => 'processing')
 
-      c_html = build_albums_controller(service: service, album: album, xhr: false, format: 'html')
+      c_html = build_albums_controller(service: service, album: album, xhr: false, format: 'html', method: 'POST')
       c_html.define_singleton_method(:stream_generated_zip) { |_s| streamed = true }
       c_html.process(:generate)
 
@@ -234,7 +242,7 @@ RSpec.describe 'BUG-20261214-7HU4: S3 presigned photo downloads, bot guard and n
       s3_service.define_singleton_method(:cached_ready?) { false }
       s3_service.define_singleton_method(:s3_configured?) { true }
 
-      c_empty = build_albums_controller(service: s3_service, album: empty_album)
+      c_empty = build_albums_controller(service: s3_service, album: empty_album, method: 'POST')
       c_empty.process(:generate)
       expect(c_empty.response.status).to eq(422)
 
