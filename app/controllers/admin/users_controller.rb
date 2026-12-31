@@ -15,9 +15,19 @@ class Admin::UsersController < ApplicationController
       if !require_role || (require_role && params[:role_ids].present?)
         [params[:user][:id]].flatten.each do |user_id|
           user = User.find(user_id)
+          roles_before = user.global_roles.map(&:name).sort
           # Clean the user's global roles
           user.roles.delete(user.global_roles)
           user.role_ids += params[:role_ids]
+          user.roles.reload
+          roles_after = user.global_roles.map(&:name).sort
+          if roles_before != roles_after
+            record_activity(
+              'changed_global_roles',
+              user,
+              differences: { 'global_roles' => [roles_before.join(', '), roles_after.join(', ')] }
+            )
+          end
         end
       else
         #flash[:notice] = t('.select_role')
@@ -97,9 +107,10 @@ class Admin::UsersController < ApplicationController
 
   def update
     @user = User.find(params[:id])
-    @user.update(user_params)
-    record_activity('updated_user', @user)
-    flash[:success] = t(user_params.include?(:email) ? 'updated_account_with_email' : 'updated_account')
+    if @user.update(user_params)
+      record_activity('updated_user', @user)
+      flash[:success] = t(user_params.include?(:email) ? 'updated_account_with_email' : 'updated_account')
+    end
     respond_with(:admin, @user)
   end
 
@@ -120,7 +131,13 @@ class Admin::UsersController < ApplicationController
     auth_source = @user.auth_sources.find(params[:auth_source_id])
   
     if auth_source.present?
+      auth_source_label = "#{auth_source.source_type}: #{auth_source.source_login}"
       auth_source.destroy
+      record_activity(
+        'destroyed_user_auth_source',
+        @user,
+        differences: { 'auth_source' => [auth_source_label, nil] }
+      )
       redirect_to admin_user_path(@user), notice: 'O vínculo LDAP foi excluído com sucesso.'
     else
       Rails.logger.error("Vinculo LDAP não encontrado para o usuário ID: #{params[:id]}, auth_source_id: #{params[:auth_source_id]}")
@@ -144,10 +161,46 @@ class Admin::UsersController < ApplicationController
       field: params[:field]
     )
 
-    if params[:field] == 'confirmed_at'
-      resource.update(confirmed_at: (resource.confirmed_at ? nil : Time.current))
+    field = params[:field].to_s
+    if field == 'confirmed_at'
+      before_val = resource.confirmed_at
+      result = resource.update(confirmed_at: (before_val ? nil : Time.current))
+      if result
+        note = resource.confirmed_at.present? ? 'confirmed_user' : 'unconfirmed_user'
+        record_activity(
+          note,
+          resource,
+          differences: {
+            'confirmed_at' => [
+              ActivityRecord.format_value_for_diff(resource, 'confirmed_at', before_val),
+              ActivityRecord.format_value_for_diff(resource, 'confirmed_at', resource.confirmed_at)
+            ]
+          }
+        )
+      end
+      result
     else
-      resource.toggle!(params[:field])
+      before_val = resource.send(field)
+      result = resource.toggle!(field)
+      if result
+        after_val = resource.send(field)
+        note = if field == 'is_admin'
+                 after_val ? 'granted_global_admin' : 'revoked_global_admin'
+               else
+                 'updated_user'
+               end
+        record_activity(
+          note,
+          resource,
+          differences: {
+            field => [
+              ActivityRecord.format_value_for_diff(resource, field, before_val),
+              ActivityRecord.format_value_for_diff(resource, field, after_val)
+            ]
+          }
+        )
+      end
+      result
     end
   end
 

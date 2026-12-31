@@ -15,9 +15,18 @@ class Sites::Admin::UsersController < ApplicationController
       if !require_role || (require_role && params[:role_ids].present?)
         [params[:user][:id]].flatten.each do |user_id|
           user = User.find(user_id)
+          roles_before = user.roles.where(site: current_site).map(&:name).sort
           # Clean the roles of an user in a site
           user.roles.delete(user.roles.where(site: current_site))
           user.role_ids += params[:role_ids]
+          roles_after = user.roles.where(site: current_site).reload.map(&:name).sort
+          if roles_before != roles_after
+            record_activity(
+              'changed_site_roles',
+              user,
+              differences: { 'site_roles' => [roles_before.join(', '), roles_after.join(', ')] }
+            )
+          end
         end
       else
         #flash[:notice] = t('.select_role')
@@ -39,7 +48,14 @@ class Sites::Admin::UsersController < ApplicationController
         user = User.find_by(id: user_id)
         next unless user
 
-        user.roles << admin_role unless user.role_ids.include?(admin_role.id)
+        unless user.role_ids.include?(admin_role.id)
+          user.roles << admin_role
+          record_activity(
+            'granted_local_admin',
+            user,
+            differences: { 'local_admin' => ['Não', 'Sim'] }
+          )
+        end
       end
     else
       #flash[:notice] = t('.select_user')
@@ -65,7 +81,14 @@ class Sites::Admin::UsersController < ApplicationController
     user_id = params[:id]
     admin_role = current_site.roles.find_by(permissions: "Admin")
     user = User.find(user_id)
-    user.role_ids -= [admin_role.id]
+    if admin_role && user.role_ids.include?(admin_role.id)
+      user.role_ids -= [admin_role.id]
+      record_activity(
+        'revoked_local_admin',
+        user,
+        differences: { 'local_admin' => ['Sim', 'Não'] }
+      )
+    end
     redirect_to action: "manage_roles", anchor: "adms"
   end
 
