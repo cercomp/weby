@@ -58,6 +58,14 @@ module ActivityRecordsHelper
       else
         main_app.admin_apis_url(subdomain: nil, tab: 'apps')
       end
+    when 'User'
+      if activity_record.site
+        main_app.manage_roles_site_admin_users_url(subdomain: activity_record.site)
+      elsif activity_record.loggeable
+        main_app.admin_user_url(activity_record.loggeable_id, subdomain: nil)
+      else
+        main_app.admin_users_url(subdomain: nil)
+      end
     else
       loggeable_url(activity_record)
     end
