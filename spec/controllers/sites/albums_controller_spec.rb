@@ -89,6 +89,42 @@ RSpec.describe Sites::AlbumsController, type: :controller do
 
       expect(response).to redirect_to('https://s3.example/cached-album.zip')
     end
+
+    it 'does NOT enqueue GenerateAlbumZipJob on GET when S3 cache is missing' do
+      album = build_album(publish: true, slug: 'album-s3-get-no-enqueue')
+      service = instance_double(
+        Weby::AlbumZipService,
+        cached_ready?: false,
+        s3_configured?: true
+      )
+      allow(Weby::AlbumZipService).to receive(:new).with(album).and_return(service)
+      expect(service).not_to receive(:enqueue_if_needed!)
+
+      @request.user_agent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/142.0.0.0 Safari/537.36'
+      get :generate, params: { id: album.slug }
+
+      expect(response).to redirect_to(site_album_path(album.slug))
+    end
+
+    it 'enqueues GenerateAlbumZipJob on POST when S3 cache is missing' do
+      album = build_album(publish: true, slug: 'album-s3-post-enqueue')
+      photo = AlbumPhoto.new(album: album, user: user)
+      photo.save(validate: false)
+
+      service = instance_double(
+        Weby::AlbumZipService,
+        cached_ready?: false,
+        s3_configured?: true,
+        enqueue_if_needed!: { status: 'processing', enqueued: true }
+      )
+      allow(Weby::AlbumZipService).to receive(:new).with(album).and_return(service)
+      expect(service).to receive(:enqueue_if_needed!).once
+
+      @request.user_agent = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
+      post :generate, params: { id: album.slug }
+
+      expect(response).to redirect_to(site_album_path(album.slug))
+    end
   end
 
   describe 'POST #prepare_download' do
