@@ -77,4 +77,26 @@ describe MenuItem do
       expect(root.children.first.url).to eq('https://cercomp.ufg.br')
     end
   end
+
+  describe 'cycle validation' do
+    let(:locale) { Locale.first || create(:locale, name: 'pt-BR') }
+    let(:site) { create(:site, locales: [locale]) }
+    let(:menu) { create(:menu, site: site) }
+
+    it 'rejects self-referencing parent_id' do
+      item = create(:menu_item, menu: menu)
+      item.parent_id = item.id
+      expect(item).not_to be_valid
+      expect(item.errors[:parent_id]).to be_present
+    end
+
+    it 'rejects indirect parent_id cycle (A -> B -> A)' do
+      parent = create(:menu_item, menu: menu)
+      child = create(:menu_item, menu: menu, parent: parent)
+
+      parent.parent_id = child.id
+      expect(parent).not_to be_valid
+      expect(parent.errors[:parent_id]).to be_present
+    end
+  end
 end
