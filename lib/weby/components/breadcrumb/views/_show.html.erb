@@ -29,11 +29,14 @@
         <% unless items.empty? %>
           <% deepest = [] %>
           <% items.each do |item| %>
-            <%  arr = [] %>
-            <% begin %>
+            <% arr = [] %>
+            <% visited = Set.new %>
+            <% while item && !visited.include?(item.id) %>
+              <% visited.add(item.id) %>
               <% arr.prepend item %>
+              <% break if item.parent_id.blank? || visited.include?(item.parent_id) || arr.size >= 50 %>
               <% item = MenuItem.find_by(id: item.parent_id) %>
-            <% end while item %>
+            <% end %>
             <% deepest = arr if arr.size > deepest.size %>
           <% end %>
           <% last = deepest.pop %>

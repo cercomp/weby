@@ -10,6 +10,7 @@ class MenuItem < ApplicationRecord
   validates :menu_id, presence: true
   validates :position, numericality: true, allow_nil: false
   validates :html_class, format: { with: /\A[A-Za-z0-9_\-]*\z/ }
+  validate :parent_cannot_create_cycle
 
   scope :published, -> { where(publish: true) }
 
@@ -81,6 +82,28 @@ class MenuItem < ApplicationRecord
   end
 
   private
+
+  def parent_cannot_create_cycle
+    return if parent_id.blank?
+
+    if persisted? && parent_id == id
+      errors.add(:parent_id, :invalid)
+      return
+    end
+
+    visited = Set.new([id].compact)
+    current_parent_id = parent_id
+    while current_parent_id.present?
+      if visited.include?(current_parent_id)
+        errors.add(:parent_id, :invalid)
+        return
+      end
+      visited.add(current_parent_id)
+      break if visited.size >= 50
+
+      current_parent_id = MenuItem.where(id: current_parent_id).pick(:parent_id)
+    end
+  end
 
   def positions_by_parent(serialized)
     hierarchy = {}
