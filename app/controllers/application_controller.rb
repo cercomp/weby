@@ -543,47 +543,47 @@ class ApplicationController < ActionController::Base
 
     if is_in_admin_context?
       # An global variable exclusive for the backend
-    else
-      if @site
+    elsif @site && should_load_public_layout_vars?
+      menus = {}
+      @site.menus.includes(menu_items: [:i18ns, :target]).each do |menu|
+        menus[menu.id] = menu
+      end
+      @global_menus = menus
 
-        load_global_menus = proc do
-          menus = {}
-          @site.menus.includes(menu_items: :target).each do |menu|
-            menus[menu.id] = menu
-          end
-          menus
-        end
-
-        @global_menus = if Rails.env.development?
-          load_global_menus.call
-        else
-          Rails.cache.fetch("site:#{@site.id}:global_menus:#{@site.updated_at.to_i}", expires_in: 30.minutes, &load_global_menus)
-        end
-
-        @global_components = {}
-        @current_skin = params[:preview_skin].present? ? current_site.skins.find(params[:preview_skin]) : current_site.active_skin
-        if @current_skin.persisted?
-          components = @current_skin.components.where(publish: true).order('position asc')
-          comp_select = lambda { |place_holder|
-            components.select { |comp| comp.place_holder == place_holder }.map do |component|
-              comp = { component: component }
-              if component.is_group?
-                comp[:children] = comp_select.call(component.id.to_s)
-              end
-              comp
+      @global_components = {}
+      @current_skin = params[:preview_skin].present? ? current_site.skins.find(params[:preview_skin]) : current_site.active_skin
+      if @current_skin.persisted?
+        components = @current_skin.components.where(publish: true).order('position asc')
+        comp_select = lambda { |place_holder|
+          components.select { |comp| comp.place_holder == place_holder }.map do |component|
+            comp = { component: component }
+            if component.is_group?
+              comp[:children] = comp_select.call(component.id.to_s)
             end
-          }
-          @current_skin.base_theme.layout['placeholders'].map { |place| place['names'] }.flatten.each do |place_holder|
-            @global_components[place_holder.to_sym] = comp_select.call(place_holder)
+            comp
           end
-        end
-
-        @main_width = nil
-        if @site.try(:body_width)
-          @main_width = @site.body_width.to_i
+        }
+        @current_skin.base_theme.layout['placeholders'].map { |place| place['names'] }.flatten.each do |place_holder|
+          @global_components[place_holder.to_sym] = comp_select.call(place_holder)
         end
       end
+
+      @main_width = nil
+      if @site.try(:body_width)
+        @main_width = @site.body_width.to_i
+      end
     end
+  end
+
+  def should_load_public_layout_vars?
+    return false if %w[robots render_404 sitemap feed].include?(action_name)
+
+    fmt = request.format
+    return false if fmt.json? || fmt.xml? || fmt.yaml? || fmt.text? || fmt.rss? || fmt.atom?
+
+    true
+  rescue StandardError
+    true
   end
 
   def component_is_available(comp_name)
