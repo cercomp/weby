@@ -5,9 +5,9 @@ module Weby
   # recycles at most one worker per cycle with graceful SIGTERM (escalating to
   # SIGKILL if the worker remains wedged over the RSS threshold).
   class PumaWorkerMemoryMonitor
-    DEFAULT_MAX_RAM_MB = 2560
+    DEFAULT_MAX_RAM_MB = 1600
     DEFAULT_CHECK_INTERVAL_SECONDS = 15
-    DEFAULT_KILL_AFTER_SECONDS = 30
+    DEFAULT_KILL_AFTER_SECONDS = 60
 
     attr_reader :max_ram_mb, :check_interval_seconds, :kill_after_seconds
 
