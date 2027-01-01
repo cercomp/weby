@@ -51,7 +51,14 @@ class Admin::ActivityRecordsController < ApplicationController
     @actions_list = [
       [t('.actions.create', default: 'Criação / Upload'), 'create'],
       [t('.actions.update', default: 'Atualização / Edição'), 'update'],
-      [t('.actions.destroy', default: 'Exclusão / Lixeira'), 'destroy']
+      [t('.actions.destroy', default: 'Exclusão / Lixeira'), 'destroy'],
+      [t('.actions.toggle', default: 'Ativação / Bloqueio / Admin Global'), 'toggle'],
+      [t('.actions.change_roles', default: 'Alteração de papéis'), 'change_roles'],
+      [t('.actions.create_local_admin_role', default: 'Concessão de Admin Local'), 'create_local_admin_role'],
+      [t('.actions.destroy_local_admin_role', default: 'Remoção de Admin Local'), 'destroy_local_admin_role'],
+      [t('.actions.destroy_auth_source', default: 'Remoção de vínculo LDAP'), 'destroy_auth_source'],
+      [t('.actions.lock', default: 'Bloqueio automático (login)'), 'lock'],
+      [t('.actions.unlock', default: 'Desbloqueio de conta'), 'unlock']
     ]
     @users_list = User.order(:first_name)
   end

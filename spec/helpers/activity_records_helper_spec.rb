@@ -64,4 +64,15 @@ describe ActivityRecordsHelper, type: :helper do
       expect(helper.activity_differences_summary(empty_record)).to be_nil
     end
   end
+
+  describe '#build_loggeable_url' do
+    it 'never calls missing site_admin_user_url for User records associated with a site' do
+      site = build_stubbed(:site, name: 'portal-teste')
+      target = create(:user)
+      record = build(:activity_record, site: site, user: target, loggeable: target, controller: 'users', action: 'change_roles', note: 'changed_site_roles')
+
+      expect { helper.build_loggeable_url(record) }.not_to raise_error
+      expect(helper.build_loggeable_url(record)).to include('manage_roles')
+    end
+  end
 end

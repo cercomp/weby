@@ -34,6 +34,7 @@ class User < ApplicationRecord
             }
 
   before_save :normalize_attributes
+  after_update :log_lock_status_change, if: :saved_change_to_locked_at?
 
   # Returns all user with the name similar to text.
   scope :login_or_name_like, ->(text) {
@@ -197,5 +198,27 @@ class User < ApplicationRecord
 
   def normalize_attributes
     self.email = email.to_s.downcase
+  end
+
+  def log_lock_status_change
+    before_val, after_val = saved_change_to_locked_at
+    return if before_val.blank? && after_val.blank?
+
+    is_locked = after_val.present?
+    ActivityRecord.create!(
+      user_id: id,
+      loggeable: self,
+      controller: 'users',
+      action: is_locked ? 'lock' : 'unlock',
+      note: is_locked ? 'auto_locked_user' : 'unlocked_user',
+      differences: {
+        'locked_at' => [
+          ActivityRecord.format_value_for_diff(self, 'locked_at', before_val),
+          ActivityRecord.format_value_for_diff(self, 'locked_at', after_val)
+        ]
+      }
+    )
+  rescue StandardError => e
+    Rails.logger.warn("[User#log_lock_status_change] Failed to record activity for user #{id}: #{e.class} #{e.message}")
   end
 end
