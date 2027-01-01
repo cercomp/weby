@@ -3,6 +3,9 @@ class Sites::ComponentsController < ApplicationController
   respond_to :html, :xml, :js
 
   def show
-    @component = Weby::Components.factory(@current_skin.components.find(params[:id]))
+    skin = @current_skin || current_site&.active_skin
+    return head :not_found unless skin&.persisted?
+
+    @component = Weby::Components.factory(skin.components.find(params[:id]))
   end
 end
