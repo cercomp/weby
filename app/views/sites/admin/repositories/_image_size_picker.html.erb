@@ -2,14 +2,34 @@
 <% content_for :javascripts, javascript_include_tag('image_size_picker') %>
 <% content_for :stylesheets, stylesheet_link_tag('image_size_picker') %>
 <div class="image-size-picker">
-  <% repo_styles = Repository.attachment_definitions[:archive][:styles].select{|k,v| [:i,:l,:m,:o].include?(k) } %>
-  <% if !repo_styles.nil? %>
-    <% styles = repo_styles.merge({nil => t("custom")}) %>
-    <%= f.input :size,
-      collection: styles,
-      boolean_style: :nested,
-      label_method: lambda { |u| "<div class=\"outer\"><label>#{u[1]}</label>#{u[0] ? "<div class=\"box #{u[0]}\"></div>" : "<div class=\"custom-size\">#{f.input :width, :as => :integer}#{f.input :height, :as => :integer}</div>"}</div>".html_safe },
-      value_method: lambda { |u| "#{u[0]}" },
-      as: :radio_buttons %>
-  <% end %>
+  <%
+    preset_labels = {
+      t: ['Miniatura (320×320)', 'i', 'width:32px;height:32px;'],
+      m: ['Média (800×600)', 'l', nil],
+      g: ['Grande (1600×1200)', 'm', nil],
+      o: ['Original', 'o', nil]
+    }
+    defined_styles = Repository.attachment_definitions[:archive][:styles]
+    repo_styles = {}
+    %i[t m g o].each do |code|
+      repo_styles[code] = preset_labels[code][0] if defined_styles.key?(code)
+    end
+    styles = repo_styles.merge({ nil => t('custom') })
+  %>
+  <%= f.input :size,
+    collection: styles,
+    boolean_style: :nested,
+    label_method: lambda { |u|
+      code = u[0]
+      if code
+        box_class = preset_labels.dig(code, 1) || code
+        box_style = preset_labels.dig(code, 2)
+        style_attr = box_style ? " style=\"#{box_style}\"" : ''
+        "<div class=\"outer\"><label>#{u[1]}</label><div class=\"box #{box_class}\"#{style_attr}></div></div>".html_safe
+      else
+        "<div class=\"outer\"><label>#{u[1]}</label><div class=\"custom-size\">#{f.input :width, :as => :integer}#{f.input :height, :as => :integer}</div></div>".html_safe
+      end
+    },
+    value_method: lambda { |u| "#{u[0]}" },
+    as: :radio_buttons %>
 </div>

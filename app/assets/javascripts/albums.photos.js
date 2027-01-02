@@ -10,6 +10,9 @@ $(function () {
   const MAX_CONCURRENT_UPLOADS = 4;
   let uploadQueue = [];
   let activeUploads = 0;
+  const directUploader = (typeof window.WebyUploader === 'function')
+    ? new window.WebyUploader({ scope: 'album', maxConcurrent: MAX_CONCURRENT_UPLOADS })
+    : null;
 
   function revokePreviewUrl($container) {
     const objectUrl = $container && $container.data('previewObjectUrl');
@@ -17,6 +20,30 @@ $(function () {
       URL.revokeObjectURL(objectUrl);
       $container.removeData('previewObjectUrl');
     }
+  }
+
+  function handleAlbumUploadDone($repoItem, result) {
+    if (result && result.errors) {
+      handleFail($repoItem, result.errors);
+      return;
+    }
+    $repoItem.remove();
+    let html = $(result.html);
+    html.find('.status').html('<span class="label label-success">' + result.message + '</span>');
+    let container = $('<div class="' + $('.repo-template')[0].className + '"></div>');
+    container.removeClass('repo-template').addClass('repo-item uploaded-in-session');
+    container.attr('data-upload-time', Date.now());
+    $('#current-photos').append(container.html(html));
+    check_uploads();
+  }
+
+  function finishAlbumUploadItem($item) {
+    let $msg = $item.find('.status');
+    $msg.removeClass('loading');
+    revokePreviewUrl($item);
+    activeUploads = Math.max(0, activeUploads - 1);
+    processUploadQueue();
+    check_uploads();
   }
 
   function processUploadQueue() {
@@ -30,12 +57,52 @@ $(function () {
         continue;
       }
       activeUploads++;
-      dataObj.formData = { "album_photo[description]": $item.find('#album_photo_description').val() };
-      dataObj.submit();
+      sendAlbumItem($item, dataObj);
     }
     if (activeUploads === 0 && uploadQueue.length === 0) {
       switch_disable_text(false);
     }
+  }
+
+  function sendAlbumItem($item, dataObj) {
+    const file = dataObj.files && dataObj.files[0];
+    const statusEl = $item.find('.status')[0];
+
+    if (!directUploader || !file) {
+      dataObj.formData = { "album_photo[description]": $item.find('#album_photo_description').val() };
+      dataObj.submit();
+      return;
+    }
+
+    directUploader.uploadFile(file, function (pct) {
+      if (window.WebyUploader && window.WebyUploader.renderProgress) {
+        window.WebyUploader.renderProgress(statusEl, pct);
+      }
+    }).then(function (result) {
+      if (!result || result.mode === 'fallback_form') {
+        dataObj.formData = { "album_photo[description]": $item.find('#album_photo_description').val() };
+        dataObj.submit();
+        return;
+      }
+
+      const actionUrl = $('form.new_album_photo').prop('action') + '.json';
+      return directUploader.postJson(
+        actionUrl,
+        {
+          direct_upload_key: result.key,
+          album_photo: {
+            description: $item.find('#album_photo_description').val()
+          }
+        },
+        'Erro ao registrar foto no álbum.'
+      ).then(function (data) {
+        handleAlbumUploadDone($item, data);
+        finishAlbumUploadItem($item);
+      });
+    }).catch(function (err) {
+      handleFail($item, [(err && err.message) || 'Erro ao enviar a foto. Tente novamente.']);
+      finishAlbumUploadItem($item);
+    });
   }
 
   $('#upload-preview').on('click', '.close', function(){
@@ -207,28 +274,11 @@ $(function () {
       check_uploads();
     },
     always: function (e, data) {
-      let $msg = data.context.find('.status');
-      $msg.removeClass('loading');
-      revokePreviewUrl(data.context);
-      activeUploads = Math.max(0, activeUploads - 1);
-      processUploadQueue();
-      check_uploads();
+      finishAlbumUploadItem(data.context);
     },
     done: function (e, data) {
        ///No IE, mesmo com erro, ele dispara a função done, vindo do iframe
-        if(data.result.errors){
-           handleFail(data.context, data.result.errors);
-        }else{
-          let $repoItem = data.context;
-          $repoItem.remove();
-          let html = $(data.result.html)
-          html.find('.status').html('<span class="label label-success">'+data.result.message+'</span>');
-          let container = $('<div class="'+ $('.repo-template')[0].className +'"></div>')
-          container.removeClass('repo-template').addClass('repo-item uploaded-in-session')
-          container.attr('data-upload-time', Date.now());
-          $('#current-photos').append(container.html(html));
-          check_uploads();
-        }
+        handleAlbumUploadDone(data.context, data.result);
      },
 
      fail: function(e, data) {

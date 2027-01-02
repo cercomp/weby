@@ -7,13 +7,17 @@ class ProcessMediaVariantsJob < ApplicationJob
     'AlbumPhoto' => AlbumPhoto
   }.freeze
 
-  def perform(model_name, record_id, generate_webp: true)
+  def perform(model_name, record_id, generate_webp: true, reprocess_legacy: false)
     klass = SUPPORTED_MODELS[model_name.to_s]
     return if klass.nil?
 
     record = klass.unscoped.find_by(id: record_id)
     return if record.nil?
 
-    Weby::MediaVariantProcessor.process!(record, generate_webp: generate_webp)
+    Weby::MediaVariantProcessor.process!(
+      record,
+      generate_webp: generate_webp,
+      reprocess_legacy: reprocess_legacy
+    )
   end
 end

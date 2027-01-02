@@ -8,7 +8,7 @@
   <span class="album-photo-drag-handle" title="Arraste para reordenar" aria-label="Arraste para reordenar">
     <%= fa_icon('arrows') %>
   </span>
-  <%= image_tag photo.image.url(:t), class: 'preview', draggable: false %>
+  <%= image_tag photo.image_url(:t), class: 'preview', draggable: false, onerror: "if(!this.dataset.fb){this.dataset.fb='1';this.src='#{photo.image_url(:o)}';}" %>
   <%= simple_form_for [:site_admin, @album, photo], remote: true do |f| %>
     <div class="caption">
       <h5 class="file-name" title="<%= photo.image_file_name %>"><%= photo.image_file_name %></h5>

@@ -62,11 +62,27 @@ class Sites::Admin::AlbumPhotosController < ApplicationController
     @album_photo = @album.album_photos.new(album_photo_params)
     @album_photo.user = current_user
 
+    direct_key = params[:direct_upload_key].presence || params.dig(:album_photo, :direct_upload_key).presence
+    if direct_key.present?
+      begin
+        Weby::DirectUploadPromoter.attach_album_photo!(
+          @album_photo,
+          key: direct_key,
+          site_id: current_site.id
+        )
+      rescue Weby::DirectUploadService::ValidationError => e
+        @album_photo.errors.add(:image, e.message)
+      end
+    end
+
     # Pular validação de limite total do álbum durante upload individual
     @album.skip_photos_limit_validation = true
 
     # Validar somente a foto individual, não o álbum completo
-    if @album_photo.save
+    if @album_photo.errors.empty? && @album_photo.save
+      if direct_key.present?
+        PromoteDirectUploadJob.perform_later('AlbumPhoto', @album_photo.id, direct_key)
+      end
       render json: { photo_album: @album_photo,
                       archive_errors: @album_photo.errors.messages,
                       html: render_to_string(partial: '/sites/admin/albums/photo_card', formats: [:html], locals: {photo: @album_photo}),

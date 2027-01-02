@@ -1,5 +1,5 @@
-<% content_for :javascripts, javascript_include_tag('repository.dialog') %>
-<% content_for :stylesheets, stylesheet_link_tag("repository_search") %>
+<% content_for :javascripts, javascript_include_tag('weby_uploader', 'repository.dialog') %>
+<% content_for :stylesheets, stylesheet_link_tag('weby_uploader', 'repository_search') %>
 <div id="dialog-repository-search" class="modal fade">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
@@ -79,7 +79,7 @@
             <div class="row">
               <div class="col-md-7">
                 <%= simple_form_for Repository.new, url: main_app.site_admin_repositories_path,
-                  method: :post, remote: true, :html => { class: 'form-xhorizontal', id: "ajax-upload-form" } do |f| %>
+                  method: :post, remote: true, :html => { class: 'form-xhorizontal', id: "ajax-upload-form", data: { weby_direct_dialog: 'true' } } do |f| %>
 
                   <div style="margin-bottom: 10px">
                     <%= label_tag :fileupload, t(".file") %>

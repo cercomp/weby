@@ -1,7 +1,11 @@
 class Repository < ApplicationRecord
   include Trashable
 
-  attr_accessor :x, :y, :w, :h
+  attr_accessor :x, :y, :w, :h, :direct_upload_key
+
+  def direct_upload?
+    direct_upload_key.present?
+  end
 
   belongs_to :site
   belongs_to :user, optional: true # opcional para comportar os arquivos existentes
@@ -17,10 +21,9 @@ class Repository < ApplicationRecord
   has_attached_file :archive,
     styles: {
       o: "original",
-      t: "160x160#",
-      i: "95x70",
-      l: "190x140",
-      m: "400x300"
+      t: "320x320#",
+      m: "800x600",
+      g: "1600x1200"
     },
     original_style: :o,
     path: proc {
@@ -30,11 +33,9 @@ class Repository < ApplicationRecord
     },
     url: Rails.env.production? ? ':s3_alias_url' : '/up/:site_id/:style/:basename.:extension',
     convert_options: {
-      o: "-quality 90",
-      t: "-quality 80 -strip", #-crop 160x160+0+0 +repage
-      i: "-quality 90 -strip",
-      l: "-quality 90 -strip",
-      m: "-quality 80 -strip"
+      t: "-quality 80 -strip",
+      m: "-quality 80 -strip",
+      g: "-quality 80 -strip"
     }
     #,processors: [:cropper]
 
@@ -82,13 +83,16 @@ class Repository < ApplicationRecord
 
   validates_attachment_presence :archive,
                                 message: I18n.t('activerecord.errors.messages.attachment_presence'),
-                                on: :create
+                                on: :create,
+                                unless: :direct_upload?
 
-  validates_attachment_size :archive, less_than: proc { |item| item.max_file_size_bytes }
-  validates_attachment_content_type :archive, content_type: ALLOWED_ARCHIVE_CONTENT_TYPES
+  validates_attachment_size :archive, less_than: proc { |item| item.max_file_size_bytes }, unless: :direct_upload?
+  validates_attachment_content_type :archive, content_type: ALLOWED_ARCHIVE_CONTENT_TYPES, unless: :direct_upload?
+  validate :validate_direct_upload_metadata, if: :direct_upload?
   validate :reject_dangerous_archive_extension
   validate :validate_archive_magic_bytes
 
+  before_create :mark_variant_schema_v2
   after_commit :enqueue_media_variants_job, on: %i[create update]
 
   BLOCKED_DETECTED_CONTENT_TYPES = %w[
@@ -140,7 +144,23 @@ class Repository < ApplicationRecord
   end
   private :validate_archive_magic_bytes
 
+  def validate_direct_upload_metadata
+    errors.add(:archive, I18n.t('activerecord.errors.messages.attachment_presence')) if archive_file_name.blank?
+
+    size = archive_file_size.to_i
+    if size <= 0 || size > max_file_size_bytes
+      limit_mb = (max_file_size_bytes.to_f / (1024 * 1024)).round(1)
+      errors.add(:archive, "tamanho inválido ou acima do limite (#{limit_mb} MB)")
+    end
+
+    ct = archive_content_type.to_s.strip
+    allowed = ALLOWED_ARCHIVE_CONTENT_TYPES.any? { |m| m.is_a?(Regexp) ? m.match?(ct) : m == ct.downcase }
+    errors.add(:archive, "tipo de arquivo não permitido (#{ct.presence || 'desconhecido'})") unless allowed
+  end
+  private :validate_direct_upload_metadata
+
   def enqueue_media_variants_job
+    return if direct_upload?
     return unless image?
     return unless saved_change_to_archive_updated_at? || saved_change_to_archive_fingerprint?
     return unless Weby::MediaVariantProcessor.vips_available?
@@ -179,23 +199,39 @@ class Repository < ApplicationRecord
     !x.blank? && !y.blank? && w.to_i > 0 && h.to_i > 0
   end
 
-# Metodo para incluir a url do arquivo no json (dual-read Shrine -> Paperclip)
-  def archive_url(format = :o)
-    if respond_to?(:archive_data) && archive_data.is_a?(Hash) && archive_data['id'].present?
-      return Weby::ShrineBridge.url_for(archive_data, style: format, scope: :default)
-    end
-    archive.url(format)
+  def mark_variant_schema_v2
+    return unless respond_to?(:archive_data) && respond_to?(:archive_data=)
+
+    current = archive_data.is_a?(Hash) ? archive_data.dup : {}
+    current['variant_schema'] ||= Weby::ShrineBridge::VARIANT_SCHEMA_V2
+    self.archive_data = current
+  end
+  private :mark_variant_schema_v2
+
+  def variant_schema_v2?
+    respond_to?(:archive_data) && archive_data.is_a?(Hash) &&
+      archive_data['variant_schema'] == Weby::ShrineBridge::VARIANT_SCHEMA_V2
   end
 
-  alias_method :as_json_bkp, :as_json
+  def effective_style(format = :o)
+    Weby::ShrineBridge.resolve_style(respond_to?(:archive_data) ? archive_data : nil, format).to_sym
+  end
 
-  # json with the minimum data
-  def as_json(_options = {})
-    as_json_bkp only: [:id,
-                       :archive_file_name,
-                       :description,
-                       :archive_content_type],
-                methods: :archive_url
+# Metodo para incluir a url do arquivo no json (dual-read Shrine -> Paperclip)
+  def archive_url(format = :o)
+    resolved = effective_style(format)
+    if respond_to?(:archive_data) && archive_data.is_a?(Hash) && archive_data['id'].present?
+      return Weby::ShrineBridge.url_for(archive_data, style: resolved, scope: :default)
+    end
+    archive.url(resolved)
+  end
+
+  def webp_available_for?(style)
+    resolved = effective_style(style)
+    return false if resolved == :o
+    return false unless respond_to?(:archive_data) && archive_data.is_a?(Hash)
+
+    Array(archive_data['webp_styles']).include?(resolved.to_s)
   end
 
   def image?
@@ -261,12 +297,14 @@ class Repository < ApplicationRecord
 
   def as_json(options = {})
     json = super(options)
+    json[:archive_url] = archive_url(:o)
     json[:file_url] = self.archive.path(:o)
-    json[:original_path] = self.archive.url(:o)
-    json[:little_path] = self.archive.url(:l)
-    json[:medium_path] = self.archive.url(:m)
-    json[:mini_path] = self.archive.url(:i)
-    json[:thumb_path] = self.archive.url(:t)
+    json[:original_path] = archive_url(:o)
+    json[:large_path] = archive_url(:g)
+    json[:little_path] = archive_url(:l)
+    json[:medium_path] = archive_url(:m)
+    json[:mini_path] = archive_url(:i)
+    json[:thumb_path] = archive_url(:t)
     json
   end
 

@@ -667,6 +667,9 @@ guides:
       - "Clique no botão de play (Testar endpoint) para executar requisições same-origin, copiar o comando cURL em linha única e limpar o retorno quando necessário (o retorno também é limpo automaticamente ao fechar o modal)."
 
 changelog:
+  - date: "2027-01"
+    title: Imagens mais nítidas (HiDPI/WebP), envio direto ao storage e novos tamanhos no seletor
+    desc: O envio de arquivos no Repositório, nos Álbuns e no modal de inserção agora transfere arquivos diretamente para o storage (com suporte a multipart acima de 5 MB, barra de progresso real e fila controlada), gerando automaticamente versões nítidas para telas de alta resolução — Miniatura (320×320), Média (800×600) e Grande (1600×1200) — em formato WebP com carregamento responsivo (srcset) e compatibilidade total com links antigos.
   - date: "2026-12"
     title: Auditoria completa de ações em usuários no Histórico (/admin/activity_records)
     desc: Bloqueios, desbloqueios, confirmação de acesso, concessão ou remoção de Admin Global e Admin Local, alterações de papéis, remoção de vínculo LDAP e bloqueios automáticos por tentativas de login agora ficam registrados com autor, data, IP e valores antes/depois.

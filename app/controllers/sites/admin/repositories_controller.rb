@@ -87,12 +87,29 @@ class Sites::Admin::RepositoriesController < ApplicationController
 
   def create
     @repository = current_site.repositories.new(repository_params)
-    if params[:new_version]
+    direct_key = params[:direct_upload_key].presence || params.dig(:repository, :direct_upload_key).presence
+
+    if direct_key.present?
+      begin
+        Weby::DirectUploadPromoter.attach_repository!(
+          @repository,
+          key: direct_key,
+          site_id: current_site.id,
+          increment_filename: params[:new_version].present?
+        )
+      rescue Weby::DirectUploadService::ValidationError => e
+        @repository.errors.add(:archive, e.message)
+      end
+    elsif params[:new_version]
       @repository.increment_filename
     end
+
     @repository.user = current_user
     respond_with(:site_admin, @repository) do |format|
-      if @repository.save
+      if @repository.errors.empty? && @repository.save
+        if direct_key.present?
+          PromoteDirectUploadJob.perform_later('Repository', @repository.id, direct_key)
+        end
         format.html do
           if params[:from] != 'other'
             redirect_to([:site, :admin, @repository])

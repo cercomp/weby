@@ -84,7 +84,7 @@ module RepositoryHelper
       if mime_type.first == 'image'
         @format = :o if mime_type.last.include?('svg')
 
-        @thumbnail = @file.archive.url(@format)
+        @thumbnail = @file.respond_to?(:archive_url) ? @file.archive_url(@format) : @file.archive.url(@format)
       else
         @thumbnail = mime_image
       end
@@ -110,7 +110,8 @@ module RepositoryHelper
     else
       t('link_to_file')
     end
-    raw link_to(image_viewer, @options[:url] || @file.archive.url,
+    default_url = @file.respond_to?(:archive_url) ? @file.archive_url : @file.archive.url
+    raw link_to(image_viewer, @options[:url] || default_url,
                 target: @options[:target],
                 data: @options[:data],
                 title: @link_title,
@@ -120,7 +121,9 @@ module RepositoryHelper
   def image_viewer
     img_opt = {
       alt: @file.description,
-      title: @link_title.present? ? nil : (@options[:title].presence || @file.title)
+      title: @link_title.present? ? nil : (@options[:title].presence || @file.title),
+      loading: @options.fetch(:loading, 'lazy'),
+      decoding: @options.fetch(:decoding, 'async')
     }
     size = style_for_dimension @width, @height
     img_opt[:style] = @options[:style] ? "#{@options[:style]}#{size}" : size
@@ -129,12 +132,54 @@ module RepositoryHelper
     img_opt[:data] = @options[:data] if @options[:data].present?
     img_opt[:aria] = @options[:aria] if @options[:aria].present?
     begin
-      image = image_tag(@thumbnail, img_opt)
+      img_html = image_tag(@thumbnail, img_opt)
+      image = if serve_webp_for?(@file, @format, @thumbnail, @options)
+                source_tag = build_webp_source_tag(@file, @format, @thumbnail, @width, @options)
+                content_tag(:picture) do
+                  safe_join([source_tag, img_html])
+                end
+              else
+                img_html
+              end
     rescue
       image = image_tag(empty_mime, img_opt)
     end
 
     raw image
+  end
+
+  def build_webp_source_tag(file, format, thumbnail_url, width, opts = {})
+    effective = file.respond_to?(:effective_style) ? file.effective_style(format) : format.to_sym
+    if %i[m g].include?(effective) &&
+       file.respond_to?(:archive_url) &&
+       file.respond_to?(:webp_available_for?) &&
+       file.webp_available_for?(:m) &&
+       file.webp_available_for?(:g)
+      m_webp = webp_derivative_url(file.archive_url(:m))
+      g_webp = webp_derivative_url(file.archive_url(:g))
+      sizes = opts[:sizes].presence || (width.to_i.positive? ? "#{width.to_i}px" : '(max-width: 768px) 100vw, 800px')
+      tag.source(srcset: "#{m_webp} 800w, #{g_webp} 1600w", sizes: sizes, type: 'image/webp')
+    else
+      tag.source(srcset: webp_derivative_url(thumbnail_url), type: 'image/webp')
+    end
+  end
+
+  def serve_webp_for?(file, format, thumbnail_url, opts = {})
+    return false if ENV.fetch('WEBY_SERVE_WEBP', 'true') == 'false'
+    return false if opts[:webp] == false
+    return false if opts[:data].is_a?(Hash) && opts[:data][:contrast_src].present?
+    return false if format.blank? || format.to_sym == :o
+    return false unless file.respond_to?(:webp_available_for?) && file.webp_available_for?(format)
+    return false if file.respond_to?(:image?) && !file.image?
+
+    url = thumbnail_url.to_s
+    return false if url.blank? || url.match?(/\.(webp|svg)(\?.*)?\z/i)
+
+    true
+  end
+
+  def webp_derivative_url(url)
+    url.to_s.sub(/\.[^.\/?#]+(\?.*)?\z/, '.webp\1')
   end
 
   def mime_type
@@ -172,14 +217,29 @@ module RepositoryHelper
   end
 
   def format_for_custom(width, height, _repository)
-    Repository.attachment_definitions[:archive][:styles].each do |name, value|
-      size = value.split('x') if value.match(/^\d+x\d+$/)
-      if size
-        if width.to_i + height.to_i > 0 and width.to_i <= size[0].to_i && height.to_i <= size[1].to_i
-          return name
-        end
+    w = width.to_i
+    h = height.to_i
+    return :o if w <= 0 && h <= 0
+    # Height-only custom sizing (e.g. panoramic banners) cannot safely infer width
+    # from bounding-box variants without risking severe horizontal downscaling.
+    return :o if w <= 0 && h > 0
+
+    candidates = Repository.attachment_definitions[:archive][:styles].filter_map do |name, value|
+      next unless value.is_a?(String) && value.match?(/\A\d+x\d+\z/)
+
+      max_w, max_h = value.split('x').map(&:to_i)
+      [name, max_w, max_h]
+    end.sort_by { |_, max_w, max_h| max_w * max_h }
+
+    candidates.each do |name, max_w, max_h|
+      if h > 0
+        return name if w <= max_w && h <= max_h
+      else
+        # Width-only: ensure even vertical/square images retain at least w pixels
+        return name if w <= [max_w, max_h].min
       end
     end
+
     :o
   end
 
@@ -216,9 +276,12 @@ module RepositoryHelper
   end
 
   def dimension_for_size(size)
-    dimension = Repository.attachment_definitions[:archive][:styles][size.to_sym]
+    styles = Repository.attachment_definitions[:archive][:styles]
+    key = size.to_sym
+    key = { i: :t, l: :m }.fetch(key, key) unless styles.key?(key)
+    dimension = styles[key]
 
-    return dimension.split('x') if dimension && dimension.match(/^\d+x\d+$/)
+    return dimension.delete_suffix('#').split('x') if dimension && dimension.match?(/\A\d+x\d+#?\z/)
   end
 
   def style_for_dimension(width, height)
@@ -271,12 +334,14 @@ module RepositoryHelper
     return nil unless file
 
     fallback_url = file.respond_to?(:archive_url) ? file.archive_url(style) : file.image_url(style)
-    webp_url = fallback_url.to_s.sub(/\.[^.\/?#]+(\?.*)?\z/, '.webp\1')
     img_opts = options.dup
     img_opts[:alt] ||= file.try(:description).presence || file.try(:title).presence || ''
     img_opts[:loading] ||= 'lazy'
     img_opts[:decoding] ||= 'async'
 
+    return image_tag(fallback_url, img_opts) if style.to_sym == :o || fallback_url.to_s.match?(/\.(webp|svg)(\?.*)?\z/i)
+
+    webp_url = webp_derivative_url(fallback_url)
     content_tag(:picture) do
       source = tag.source(srcset: webp_url, type: 'image/webp')
       img = image_tag(fallback_url, img_opts)

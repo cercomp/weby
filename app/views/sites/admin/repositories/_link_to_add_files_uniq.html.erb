@@ -12,7 +12,7 @@
     <label>
       <figure>
         <% if selected %>
-          <%= weby_file_view(selected, :i, 64, 64, {as: 'image'}) %>
+          <%= weby_file_view(selected, :t, 64, 64, {as: 'image', style: 'object-fit: cover; '}) %>
           <figcaption><%= selected.description %></figcaption>
         <% end %>
       </figure>

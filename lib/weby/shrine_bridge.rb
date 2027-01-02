@@ -3,7 +3,21 @@ module Weby
   # legacy /up/:site_id/... layout so backfill requires zero S3 re-uploads and
   # supports seamless zero-downtime dual-read with Paperclip.
   module ShrineBridge
+    VARIANT_SCHEMA_V2 = 'v2'.freeze
+    LEGACY_STYLE_ALIASES = {
+      'i' => 't',
+      'l' => 'm'
+    }.freeze
+
     module_function
+
+    def resolve_style(data, style)
+      requested = style.to_s.presence || 'o'
+      if data.is_a?(Hash) && data['variant_schema'] == VARIANT_SCHEMA_V2
+        return LEGACY_STYLE_ALIASES.fetch(requested, requested)
+      end
+      requested
+    end
 
     def repository_storage_id(site_id:, filename:, style: :o)
       "#{site_id.to_i}/#{style}/#{filename}"
@@ -47,7 +61,8 @@ module Weby
     def url_for(data, style: :o, scope: :default)
       return nil unless data.is_a?(Hash) && data['id'].present?
 
-      key = data['id'].to_s.sub(%r{/o/}, "/#{style}/")
+      effective_style = resolve_style(data, style)
+      key = data['id'].to_s.sub(%r{/o/}, "/#{effective_style}/")
       if defined?(Weby::StorageClient) && Weby::StorageClient.configured?(scope)
         cfg = Weby::StorageClient.config_for(scope)
         host_alias = Weby::StorageClient.host_alias_for(cfg)
@@ -64,7 +79,8 @@ module Weby
       data = build_repository_data(repo)
       return false if data.empty?
 
-      repo.update_column(:archive_data, data)
+      merged = repo.archive_data.is_a?(Hash) ? repo.archive_data.merge(data) : data
+      repo.update_column(:archive_data, merged)
       true
     end
 
@@ -75,7 +91,8 @@ module Weby
       data = build_album_photo_data(photo)
       return false if data.empty?
 
-      photo.update_column(:image_data, data)
+      merged = photo.image_data.is_a?(Hash) ? photo.image_data.merge(data) : data
+      photo.update_column(:image_data, merged)
       true
     end
   end

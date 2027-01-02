@@ -11,7 +11,7 @@
       <%= t('.scheduled_notice_body', default: "Esta notícia está programada para publicação em %{date}. Ela só está visível para você por ser autor ou administrador.", date: l(@news.date_begin_at, format: :medium)) %>
     </div>
   <% end %>
-  <%= weby_file_view(@news.image, :l, '128', nil) %>
+  <%= weby_file_view(@news.image, :m, '128', nil) %>
   <%= yield :social_code if share_pos == 'top' %>
   <header>
     <%= content_tag :h1, @news.title, class: translate_class(@news) %>

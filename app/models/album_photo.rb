@@ -2,8 +2,8 @@ class AlbumPhoto < ApplicationRecord
   attach_options = {
     styles: {
       o: "original",
-      t: "200x200#",
-      f: "600x450"
+      t: "320x320#",
+      f: "1200x900"
     },
     original_style: :o,
     path: proc {
@@ -13,9 +13,8 @@ class AlbumPhoto < ApplicationRecord
     },
     url: Rails.env.production? ? ':s3_alias_url' : '/up/:site_id/albums/:album_id/:style/:basename.:extension',
     convert_options: {
-      o: "-quality 80",
-      t: "-quality 70 -strip",
-      f: "-quality 70 -strip"
+      t: "-quality 80 -strip",
+      f: "-quality 80 -strip"
     }
   }
 
@@ -25,6 +24,12 @@ class AlbumPhoto < ApplicationRecord
 
   has_attached_file :image, attach_options
 
+  attr_accessor :direct_upload_key
+
+  def direct_upload?
+    direct_upload_key.present?
+  end
+
   # Correto: AlbumPhoto faz parte da coleção album_photos
   belongs_to :album, inverse_of: :album_photos
   belongs_to :user
@@ -33,6 +38,7 @@ class AlbumPhoto < ApplicationRecord
   # Ordem: valida duplicidade → só depois define posição
   before_validation :check_duplicate_filename, on: :create
   before_create     :set_position
+  before_create     :mark_variant_schema_v2
 
   after_save    :refresh_photos_count
   after_destroy :refresh_photos_count
@@ -41,11 +47,13 @@ class AlbumPhoto < ApplicationRecord
 
   scope :cover, -> { where is_cover: true }
 
-  validates_attachment_size :image, less_than: proc { |item| item.get_current_file_size_limit }
+  validates_attachment_size :image, less_than: proc { |item| item.get_current_file_size_limit }, unless: :direct_upload?
   validates_attachment_presence :image,
     message: I18n.t('activerecord.errors.messages.attachment_presence'),
-    on: :create
-  validates_attachment_content_type :image, content_type: /\Aimage\/.*\z/
+    on: :create,
+    unless: :direct_upload?
+  validates_attachment_content_type :image, content_type: /\Aimage\/.*\z/, unless: :direct_upload?
+  validate :validate_direct_upload_metadata, if: :direct_upload?
 
   validates :slug, uniqueness: { scope: :album_id, allow_blank: true }
 
@@ -62,6 +70,13 @@ class AlbumPhoto < ApplicationRecord
       return Weby::ShrineBridge.url_for(image_data, style: style, scope: :album)
     end
     image.url(style)
+  end
+
+  def webp_available_for?(style)
+    return false if style.blank? || style.to_sym == :o
+    return false unless respond_to?(:image_data) && image_data.is_a?(Hash)
+
+    Array(image_data['webp_styles']).include?(style.to_s)
   end
 
   def make_cover!
@@ -105,6 +120,14 @@ class AlbumPhoto < ApplicationRecord
 
   private
 
+  def mark_variant_schema_v2
+    return unless respond_to?(:image_data) && respond_to?(:image_data=)
+
+    current = image_data.is_a?(Hash) ? image_data.dup : {}
+    current['variant_schema'] ||= Weby::ShrineBridge::VARIANT_SCHEMA_V2
+    self.image_data = current
+  end
+
   def check_duplicate_filename
     return unless album && image_file_name.present?
 
@@ -136,7 +159,23 @@ class AlbumPhoto < ApplicationRecord
     Rails.logger.warn("[AlbumPhoto] Failed to enqueue zip cache cleanup for album_id=#{album_id}: #{e.class} - #{e.message}")
   end
 
+  def validate_direct_upload_metadata
+    errors.add(:image, I18n.t('activerecord.errors.messages.attachment_presence')) if image_file_name.blank?
+
+    limit = get_current_file_size_limit
+    size = image_file_size.to_i
+    if size <= 0 || size > limit
+      limit_mb = (limit.to_f / (1024 * 1024)).round(1)
+      errors.add(:image, "tamanho inválido ou acima do limite (#{limit_mb} MB)")
+    end
+
+    unless image_content_type.to_s.match?(/\Aimage\/(png|jpe?g|gif|webp|bmp)\z/i)
+      errors.add(:image, "tipo de imagem não permitido (#{image_content_type.presence || 'desconhecido'})")
+    end
+  end
+
   def enqueue_media_variants_job
+    return if direct_upload?
     return if destroyed_by_association.present?
     return unless saved_change_to_image_updated_at? || saved_change_to_image_fingerprint?
     return unless Weby::MediaVariantProcessor.vips_available?

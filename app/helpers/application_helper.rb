@@ -619,8 +619,9 @@ module ApplicationHelper
   def site_avatar_tag(site = current_site, size = 32, dark_variant: false)
     repository = Repository.find_by(id: site.top_banner_id)
     if repository
-      weby_file_view(repository, :i, size, size,
+      weby_file_view(repository, :t, size, size,
                      as: 'link',
+                     style: 'object-fit: cover; ',
                      #title: site.description,
                      url: main_app.site_url(subdomain: site)
                      )

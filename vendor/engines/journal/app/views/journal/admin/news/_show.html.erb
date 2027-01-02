@@ -1,4 +1,4 @@
-<%= weby_file_view(@news.image, :l, '128', nil) %>
+<%= weby_file_view(@news.image, :m, '128', nil) %>
 <header>
   <%= raw available_flags(@news) if @news.locales.many? %>
   <h1><%= @news.title %></h1>

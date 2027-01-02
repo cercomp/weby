@@ -1,7 +1,7 @@
 <% title ".event" %>
 <% breadcrumb :events_show, @event %>
 <article class="event-show">
-  <%= weby_file_view(@event.image, :l, '128', nil) %>
+  <%= weby_file_view(@event.image, :m, '128', nil) %>
 
   <header>
     <%= raw available_flags(@event) if @event.locales.many? %>
