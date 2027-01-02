@@ -286,4 +286,5 @@
 <% content_for :stylesheets, stylesheet_link_tag("mini_layout") %>
 
 <% content_for :javascripts, javascript_include_tag("init/sortable") %>
+<% content_for :javascripts, javascript_include_tag("init/tinymce") if @can_layout && check_permission(Sites::Admin::ComponentsController, [:edit]) %>
 <% content_for :javascripts, javascript_include_tag("skins") %>

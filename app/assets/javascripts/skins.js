@@ -341,8 +341,35 @@ $(document).ready(function(){
   var $drawerTitle = $('#component-drawer-title');
   var lastDrawerTrigger = null;
 
+  function destroyDrawerRichEditors() {
+    if (window.webyDestroyTinymce && $drawerBody.length) {
+      window.webyDestroyTinymce($drawerBody);
+    }
+    if ($drawer.length) {
+      $drawer.removeClass('has-rich-editor');
+    }
+  }
+
+  function initDrawerRichEditors() {
+    if (!$drawerBody.length) return;
+    var hasRichEditor = $drawerBody.find('textarea.mceAdvance, textarea.mceSimple').length > 0;
+    if ($drawer.length) {
+      $drawer.toggleClass('has-rich-editor', hasRichEditor);
+    }
+    if (hasRichEditor && window.webyInitTinymce) {
+      window.webyInitTinymce($drawerBody);
+    }
+
+    var $extendedCheckbox = $drawerBody.find('#menu_accessibility_component_extended_accessibility');
+    if ($extendedCheckbox.length) {
+      var $extendedFields = $drawerBody.find('.extended_fields');
+      $extendedFields.toggle($extendedCheckbox.is(':checked'));
+    }
+  }
+
   function closeComponentDrawer() {
     if (!$drawer.length) return;
+    destroyDrawerRichEditors();
     $drawer.removeClass('is-open').attr('aria-hidden', 'true');
     $drawerBackdrop.attr('hidden', 'hidden');
     $builder.find('li.is-builder-active').removeClass('is-builder-active');
@@ -390,6 +417,7 @@ $(document).ready(function(){
     var sep = editUrl.indexOf('?') === -1 ? '?' : '&';
     var drawerUrl = editUrl + sep + 'drawer=1';
 
+    destroyDrawerRichEditors();
     $drawerTitle.text(titleText || $drawer.data('title') || 'Editar componente');
     $drawerBody.html('<div class="component-drawer-loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> ' + ($drawer.data('loading-text') || 'Carregando...') + '</div>');
     $drawerBackdrop.removeAttr('hidden');
@@ -409,8 +437,10 @@ $(document).ready(function(){
       type: 'GET',
       dataType: 'html',
       success: function(html) {
+        destroyDrawerRichEditors();
         $drawerBody.html(html);
         highlightDrawerPlaceholder();
+        initDrawerRichEditors();
         var $firstInput = $drawerBody.find('input:visible:not([disabled]), select:visible:not([disabled]), textarea:visible:not([disabled])').first();
         if ($firstInput.length) {
           $firstInput.trigger('focus');
@@ -457,9 +487,21 @@ $(document).ready(function(){
       }
     });
 
+    $drawerBody.on('change', '#menu_accessibility_component_extended_accessibility', function() {
+      var $extendedFields = $drawerBody.find('.extended_fields');
+      if ($(this).is(':checked')) {
+        $extendedFields.slideDown(300);
+      } else {
+        $extendedFields.slideUp(300);
+      }
+    });
+
     $drawerBody.on('submit', 'form', function(ev) {
       ev.preventDefault();
       var $form = $(this);
+      if (window.webySyncTinymce) {
+        window.webySyncTinymce($form);
+      }
       var formData = new FormData(this);
       var $submit = $form.find('[type="submit"]');
       $submit.prop('disabled', true);
@@ -477,14 +519,18 @@ $(document).ready(function(){
             closeComponentDrawer();
             schedulePreviewReload(true);
           } else {
+            destroyDrawerRichEditors();
             $drawerBody.html(resp);
             highlightDrawerPlaceholder();
+            initDrawerRichEditors();
           }
         },
         error: function(xhr) {
           if (xhr.status === 422 && xhr.responseText) {
+            destroyDrawerRichEditors();
             $drawerBody.html(xhr.responseText);
             highlightDrawerPlaceholder();
+            initDrawerRichEditors();
           } else {
             setPreviewStatus($drawer.data('error-text') || 'Erro ao salvar componente.', true);
             $submit.prop('disabled', false);

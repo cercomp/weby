@@ -519,6 +519,10 @@
   &.is-open {
     transform: translateX(0);
   }
+
+  &.has-rich-editor {
+    width: 720px;
+  }
 }
 
 .component-drawer-header {
@@ -559,6 +563,16 @@
   .form-horizontal .form-group {
     margin-left: 0;
     margin-right: 0;
+  }
+
+  .mce-tinymce {
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mce-edit-area iframe {
+    max-width: 100%;
   }
 }
 
