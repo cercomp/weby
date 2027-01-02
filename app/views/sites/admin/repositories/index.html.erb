@@ -28,9 +28,9 @@
   <div class="row" style="margin-top: 10px;">
     <div class="col-xs-12 date-filter-row">
       <div class="input-group date-range-group" role="group" aria-label="<%= t('.filter_date_range', default: 'Intervalo de datas') %>">
-        <%= text_field_tag :begin_at, params[:begin_at], placeholder: t(".filter_begin"), class: 'datepicker form-control', autocomplete: 'off' %>
+        <%= text_field_tag :begin_at, params[:begin_at], placeholder: 'Data inicial', class: 'datepicker form-control', autocomplete: 'off' %>
         <span class="input-group-addon" aria-hidden="true">→</span>
-        <%= text_field_tag :end_at, params[:end_at], placeholder: t(".filter_end"), class: 'datepicker form-control', autocomplete: 'off' %>
+        <%= text_field_tag :end_at, params[:end_at], placeholder: 'Data final', class: 'datepicker form-control', autocomplete: 'off' %>
       </div>
       <% if params[:search].present? || params[:mime_type].present? || params[:begin_at].present? || params[:end_at].present? %>
         <%= link_to t('clear_filters', default: 'Limpar filtros'), site_admin_repositories_path, class: 'btn btn-default btn-sm' %>

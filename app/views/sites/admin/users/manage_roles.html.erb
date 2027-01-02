@@ -1,23 +1,23 @@
 <% title ".users" %>
 <% breadcrumb :users %>
-<p class="pull-right">
-  <% if check_permission(Admin::RolesController, [:index]) %>
-    <%= link_to t(".roles_permissions"),
-      main_app.admin_roles_path,
-      class: "btn btn-default" %>
-  <% end %>
-</p>
-<div class="clearfix"></div>
 
-<div class="tabbable">
-  <ul class="nav nav-tabs" id="roles-tab">
-    <li class="<%= params["adms"] ? "" : "active" %>" >
-      <a href="#users" data-toggle="tab"><%= t(".users") %></a>
-    </li>
-    <li class="<%= params["adms"] ? "active" : "" %>" >
-      <a href="#adms" data-toggle="tab"><%= t(".adms") %></a>
-    </li>
-  </ul>
+<div class="tabbable weby-form-sheet">
+  <div class="weby-sheet-tabs-bar">
+    <ul class="nav nav-tabs weby-segmented-tabs" id="roles-tab">
+      <li class="<%= params["adms"] ? "" : "active" %>" >
+        <a href="#users" data-toggle="tab"><%= t(".users") %></a>
+      </li>
+      <li class="<%= params["adms"] ? "active" : "" %>" >
+        <a href="#adms" data-toggle="tab"><%= t(".adms") %></a>
+      </li>
+    </ul>
+
+    <% if check_permission(Admin::RolesController, [:index]) %>
+      <%= link_to t(".roles_permissions"),
+        main_app.admin_roles_path,
+        class: "btn btn-default btn-sm weby-sheet-tabs-action" %>
+    <% end %>
+  </div>
 
   <div class="tab-content">
     <div class="tab-pane <%= params["adms"] ? "" : "active" %>" id="users">

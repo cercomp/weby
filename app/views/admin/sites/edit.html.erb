@@ -1,8 +1,8 @@
 <% title ".settings" %>
 <% breadcrumb :admin_site_edit, @site %>
 <% has_subsites = @sites.any? %>
-<div class="tabbable">
-  <ul class="nav nav-tabs" id="style-tab">
+<div class="tabbable weby-form-sheet">
+  <ul class="nav nav-tabs weby-segmented-tabs" id="style-tab">
     <li class="active" >
       <a href="#tab-form" data-toggle="tab"><%= t(".main") %></a>
     </li>
@@ -23,21 +23,27 @@
       <%= render 'form' %>
     </div>
     <div class="tab-pane" id="tab-pages">
-      <%= simple_form_for [:admin, @site] do |f| %>
-        <%= f.input :show_pages_author, wrapper: :checkbox, as: :boolean %>
-        <%= f.input :show_pages_created_at, wrapper: :checkbox, as: :boolean %>
-        <%= f.input :show_pages_updated_at, wrapper: :checkbox, as: :boolean %>
+      <%= simple_form_for [:admin, @site], html: { class: 'weby-sheet-form' } do |f| %>
+        <div class="weby-form-section">
+          <h3 class="weby-form-section-title">Metadados exibidos nas páginas</h3>
+          <div class="weby-toggle-row">
+            <%= f.input :show_pages_author, wrapper: :checkbox, as: :boolean %>
+            <%= f.input :show_pages_created_at, wrapper: :checkbox, as: :boolean %>
+            <%= f.input :show_pages_updated_at, wrapper: :checkbox, as: :boolean %>
+          </div>
+        </div>
         <div class="form-actions">
           <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>
+          <%= link_to t("back"), :back, class: "btn btn-default" %>
         </div>
       <% end %>
     </div>
     <% if has_subsites %>
-      <div class="tab-pane" id="tab-subsites">
+      <div class="tab-pane weby-sheet-pane-pad" id="tab-subsites">
         <%= content_tag :div, render('sites/subsites') %>
       </div>
     <% end %>
-    <div class="tab-pane" id="tab-exec">
+    <div class="tab-pane weby-sheet-pane-pad" id="tab-exec">
       <%= link_to t('.index_news'), reindex_admin_site_path(@site), class: 'btn btn-default', method: :post %>
     </div>
   </div>

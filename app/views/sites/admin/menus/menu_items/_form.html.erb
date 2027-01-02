@@ -31,22 +31,17 @@
   <% # URL Input %>
   <%=  target_dialog_input(f, :target, true) %>
 
-  <div class="input">
+  <%= f.input :html_class %>
+
+  <div class="weby-toggle-row">
+    <%= f.input :publish, wrapper: :checkbox,
+      as: :boolean, input_html: { class: "check-button" } %>
     <%= f.input :new_tab, wrapper: :checkbox,
       as: :boolean, input_html: { class: "check-button" } %>
   </div>
-
-  <div class="input">
-    <%= f.input :publish, wrapper: :checkbox,
-      as: :boolean, input_html: { class: "check-button" } %>
-    <% if @menu_item.persisted? && @menu_item.children.any? %>
-      <p class="help-block"><small><%= t('sites.admin.menus.index.children_publish_hint', default: 'Atenção: desativar ou mover este item também altera todos os subitens abaixo dele.') %></small></p>
-    <% end %>
-  </div>
-
-  <div class="input">
-    <%= f.input :html_class %>
-  </div>
+  <% if @menu_item.persisted? && @menu_item.children.any? %>
+    <p class="help-block"><small><%= t('sites.admin.menus.index.children_publish_hint', default: 'Atenção: desativar ou mover este item também altera todos os subitens abaixo dele.') %></small></p>
+  <% end %>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>

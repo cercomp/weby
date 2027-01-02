@@ -3052,3 +3052,1820 @@ html[data-weby-effective-mode="dark"] {
 html[data-weby-effective-mode="dark"] .roles-dirty-status.has-changes {
   color: #fbbf24;
 }
+
+// =========================================================================
+// 13. Unified Admin Forms Design System (Global + Local + Engines + Drawer)
+//     Deep visual overhaul — Light + Dark + All Themes compatible
+// =========================================================================
+
+// Standalone admin form sheet: elevated card framing with standardized width & sticky action bar
+.arq-base-page-content > form.simple_form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(:has(.roles-matrix)) {
+  max-width: 960px;
+}
+
+.arq-base-page-content > form.simple_form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+  background-color: var(--weby-surface-elevated, #ffffff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 16px;
+  padding: 28px 32px 0;
+  margin-top: 8px;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.05);
+
+  > .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 28px -32px 0;
+    padding: 16px 32px;
+    border-radius: 0 0 15px 15px;
+    background-color: rgba(248, 250, 252, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--weby-border, #e1e9f2);
+  }
+
+  @media (max-width: 767px) {
+    padding: 20px 18px 0;
+    border-radius: 12px;
+
+    > .form-actions {
+      margin: 24px -18px 0;
+      padding: 14px 18px;
+      border-radius: 0 0 11px 11px;
+    }
+  }
+}
+
+// Logical form sections, balanced multi-column rows & grouped toggle switches
+// Only subsequent sections get a top border & spacing so preceding hidden
+// inputs/divs (e.g. `f.input :site_id, as: :hidden`) never draw a stray top line.
+.weby-form-section {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.weby-form-section + .weby-form-section {
+  padding-top: 22px;
+  margin-top: 22px;
+  border-top: 1px solid var(--weby-border, #e1e9f2);
+}
+
+.weby-form-section-title {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--weby-muted, #64748b);
+}
+
+.weby-form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 20px;
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.weby-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 575px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.weby-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 12px;
+  margin-bottom: 18px;
+
+  > .input,
+  > .form-group {
+    margin-bottom: 0;
+  }
+
+  .checkbox {
+    margin: 0;
+  }
+
+  .clear {
+    display: none;
+  }
+}
+
+// Reusable elevated sheet for tabbed & non-simple_form pages (e.g. /admin/backups, /admin/edit, /admin/albums/new)
+.weby-form-sheet {
+  max-width: 960px;
+  background-color: var(--weby-surface-elevated, #ffffff);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  border-radius: 16px;
+  padding: 0 28px;
+  margin-top: 0;
+  margin-bottom: 24px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.05);
+
+  > .tab-content {
+    margin-top: 0;
+    padding-top: 20px;
+
+    > .tab-pane {
+      padding-top: 0;
+    }
+  }
+
+  // Optional header row pairing tabs on the left with a contextual action on the right
+  > .weby-sheet-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin: 0 -28px;
+    padding: 4px 28px 0;
+    border-bottom: 1px solid var(--weby-border, #e1e9f2);
+
+    > .weby-segmented-tabs {
+      margin: 0;
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    > .weby-sheet-tabs-action {
+      margin-bottom: 6px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-color: var(--weby-control-border, #64748b);
+      color: var(--weby-ink, #18263d);
+      background-color: var(--weby-surface-elevated, #ffffff);
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: var(--weby-surface-subtle, #f7faff);
+          border-color: var(--weby-primary, #0067ac);
+          color: var(--weby-primary, #0067ac);
+        }
+      }
+    }
+  }
+
+  // Classic Enclosed / Folder Tabs pattern (active tab merges seamlessly into surface)
+  > .weby-segmented-tabs,
+  > .weby-sheet-tabs-bar > .weby-segmented-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px;
+    margin: 0 -28px;
+    padding: 12px 28px 0;
+    background-color: var(--weby-surface-subtle, #f1f5f9);
+    border: 0;
+    border-bottom: 1px solid var(--weby-border-strong, #cbd5e1);
+    border-radius: 15px 15px 0 0;
+
+    > li {
+      float: none;
+      margin-bottom: -1px;
+
+      > a {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        margin-right: 0;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--weby-muted, #475569);
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-bottom: 1px solid var(--weby-border-strong, #cbd5e1);
+        border-radius: 10px 10px 0 0;
+        transition: color 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+
+        &:focus {
+          outline: none;
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: inset 0 2px 0 var(--weby-primary, #0067ac), inset 1px 0 0 var(--weby-primary, #0067ac), inset -1px 0 0 var(--weby-primary, #0067ac);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--weby-ink, #0f172a);
+            background-color: rgba(255, 255, 255, 0.65);
+            border-color: var(--weby-border, #cbd5e1);
+            border-bottom-color: var(--weby-border-strong, #cbd5e1);
+          }
+        }
+      }
+
+      &.disabled > a {
+        opacity: 0.45;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      &.active > a,
+      &.active > a:hover,
+      &.active > a:focus {
+        color: var(--weby-primary, #0067ac);
+        background-color: var(--weby-surface-elevated, #ffffff);
+        border: 1px solid var(--weby-border-strong, #cbd5e1);
+        border-bottom-color: var(--weby-surface-elevated, #ffffff);
+        box-shadow: inset 0 2px 0 var(--weby-primary, #0067ac);
+      }
+    }
+  }
+
+  > .weby-sheet-tabs-bar {
+    margin: 0 -28px;
+    padding: 12px 28px 0;
+    background-color: var(--weby-surface-subtle, #f1f5f9);
+    border-bottom: 1px solid var(--weby-border-strong, #cbd5e1);
+    border-radius: 15px 15px 0 0;
+    align-items: flex-end;
+
+    > .weby-segmented-tabs {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border-bottom: 0;
+      border-radius: 0;
+    }
+
+    > .weby-sheet-tabs-action {
+      margin-bottom: 8px;
+    }
+  }
+
+  .tab-pane > .weby-backup-form > .form-actions,
+  .tab-pane > .weby-sheet-form > .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin: 24px -28px 0;
+    padding: 16px 28px;
+    border-radius: 0 0 15px 15px;
+    background-color: rgba(248, 250, 252, 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--weby-border, #e1e9f2);
+  }
+
+  .weby-sheet-subsites,
+  .weby-sheet-pane-pad {
+    padding-bottom: 24px;
+  }
+
+  @media (max-width: 767px) {
+    padding: 0 18px;
+    border-radius: 12px;
+
+    > .weby-segmented-tabs,
+    > .weby-sheet-tabs-bar {
+      margin: 0 -18px;
+      padding: 4px 18px 0;
+    }
+
+    .tab-pane > .weby-backup-form > .form-actions,
+    .tab-pane > .weby-sheet-form > .form-actions {
+      margin: 20px -18px 0;
+      padding: 14px 18px;
+      border-radius: 0 0 11px 11px;
+    }
+  }
+}
+
+.weby-social-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  @media (max-width: 767px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.weby-subcard {
+  padding: 18px 20px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--weby-border, #e1e9f2);
+  background-color: var(--weby-surface-subtle, #f7faff);
+}
+
+.weby-subcard-title {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--weby-ink, #0f172a);
+}
+
+.weby-subcard-body {
+  .form-group:last-child {
+    margin-bottom: 14px;
+  }
+}
+
+.weby-backup-format {
+  max-width: 280px;
+}
+
+.weby-backup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+
+  .checkbox {
+    margin: 0;
+    display: flex;
+
+    > label {
+      width: 100%;
+    }
+  }
+
+  .weby-backup-repo-pair {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--weby-border, #e1e9f2);
+
+    > label {
+      width: auto;
+      flex: 1 1 200px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 479px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+html[data-weby-effective-mode="dark"] .weby-form-sheet {
+  background-color: var(--weby-surface);
+  border-color: var(--weby-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 16px 36px rgba(0, 0, 0, 0.22);
+
+  .tab-pane > .weby-backup-form > .form-actions,
+  .tab-pane > .weby-sheet-form > .form-actions {
+    background-color: rgba(19, 30, 51, 0.92);
+  }
+
+  > .weby-sheet-tabs-bar {
+    background-color: var(--weby-surface-subtle);
+    border-bottom-color: var(--weby-border-strong);
+
+    > .weby-sheet-tabs-action {
+      background-color: var(--weby-surface-elevated);
+      border-color: var(--weby-border-strong);
+      color: var(--weby-ink);
+    }
+  }
+
+  > .weby-segmented-tabs,
+  > .weby-sheet-tabs-bar > .weby-segmented-tabs {
+    background-color: var(--weby-surface-subtle);
+    border-bottom-color: var(--weby-border-strong);
+
+    > li > a {
+      color: var(--weby-muted);
+      border-bottom-color: var(--weby-border-strong);
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          color: var(--weby-ink);
+          background-color: rgba(255, 255, 255, 0.06);
+          border-color: var(--weby-border);
+          border-bottom-color: var(--weby-border-strong);
+        }
+      }
+    }
+
+    > li.active > a,
+    > li.active > a:hover,
+    > li.active > a:focus {
+      background-color: var(--weby-surface);
+      color: var(--weby-primary);
+      border-color: var(--weby-border-strong);
+      border-bottom-color: var(--weby-surface);
+      box-shadow: inset 0 2px 0 var(--weby-primary);
+    }
+  }
+
+  > .weby-sheet-tabs-bar > .weby-segmented-tabs {
+    background: transparent;
+    border-bottom: 0;
+  }
+}
+
+.arq-base-page-content,
+#component-editor-drawer .component-drawer-body,
+.modal-body {
+  form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --weby-form-radius: 10px;
+    --weby-form-height: 44px;
+    --weby-control-border: #64748b;
+    --weby-switch-off-bg: #64748b;
+    --weby-form-ring: rgba(0, 103, 172, 0.22);
+    --weby-form-error: #dc2626;
+    --weby-form-error-ink: #b91c1c;
+    --weby-form-error-bg: #fef2f2;
+    --weby-form-error-border: #fecaca;
+    --weby-form-error-ring: rgba(220, 38, 38, 0.2);
+    --weby-form-pill-bg: #f1f5f9;
+    --weby-form-pill-active: #ffffff;
+    --weby-form-checked-bg: rgba(0, 103, 172, 0.07);
+    --weby-form-checked-border: rgba(0, 103, 172, 0.55);
+
+    // Flatten broken Bootstrap 3 .form-horizontal floats so every field aligns
+    // cleanly along one shared vertical axis (top-aligned labels + crisp rhythm)
+    &.form-horizontal {
+      .form-group {
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .form-group > .control-label {
+        float: none;
+        width: 100%;
+        padding-top: 0;
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      .form-group > [class*="col-"] {
+        float: none;
+        width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: 0;
+      }
+    }
+
+    // Legacy wrappers inside menu_items / older forms
+    > .input {
+      margin-bottom: 0;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+      // WCAG 2.4.11: keep focused fields clear of the sticky bottom action bar
+      scroll-margin-bottom: 88px;
+
+      // SimpleForm `as: :hidden` emits `<div class="form-group hidden">` — remove its vertical gap
+      &.hidden {
+        display: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      > label,
+      > .control-label {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 7px;
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--weby-ink, #0f172a);
+        letter-spacing: -0.005em;
+      }
+
+      abbr[title] {
+        color: var(--weby-form-error);
+        text-decoration: none;
+        border-bottom: 0;
+        font-weight: 700;
+        font-size: 14px;
+        line-height: 1;
+        cursor: help;
+      }
+    }
+
+    // Legacy fix: simple_form.rb attaches `.form-group` onto inputs via default_class
+    input.form-control.form-group,
+    select.form-control.form-group,
+    textarea.form-control.form-group {
+      margin-bottom: 0;
+    }
+
+    // Universal control styling (also catches legacy f.input_field without .form-control)
+    .form-control,
+    .form-group > input[type="text"],
+    .form-group > input[type="email"],
+    .form-group > input[type="url"],
+    .form-group > input[type="tel"],
+    .form-group > input[type="number"],
+    .form-group > input[type="password"],
+    .form-group > input[type="search"],
+    .form-group > select,
+    .form-group > textarea,
+    .input-group > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+    .input-group > select {
+      display: block;
+      width: 100%;
+      height: var(--weby-form-height);
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: var(--weby-ink, #0f172a);
+      background-color: var(--weby-input-bg, #ffffff);
+      border: 1px solid var(--weby-control-border, #64748b);
+      border-radius: var(--weby-form-radius);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      caret-color: var(--weby-primary, #0067ac);
+      transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), background-color 140ms var(--ease-out);
+
+      @media (max-width: 767px) {
+        // Prevent iOS Safari auto-zoom on input focus
+        font-size: 16px;
+      }
+
+      &::placeholder {
+        color: var(--weby-placeholder, #64748b);
+        opacity: 1;
+      }
+
+      &::selection {
+        background-color: rgba(0, 103, 172, 0.16);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover:not(:disabled):not([readonly]):not(:focus) {
+          border-color: var(--weby-ink, #0f172a);
+          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+      }
+
+      &:focus,
+      &:focus-visible {
+        border-color: var(--weby-primary, #0067ac);
+        box-shadow: 0 0 0 3px var(--weby-form-ring);
+        // Transparent outline preserves forced-colors / Windows High Contrast ring
+        outline: 2px solid transparent;
+        outline-offset: 1px;
+      }
+
+      &:disabled,
+      &[readonly] {
+        background-color: var(--weby-surface-subtle, #f8fafc);
+        color: var(--weby-muted, #64748b);
+        border-color: var(--weby-border, #e2e8f0);
+        box-shadow: none;
+        cursor: not-allowed;
+      }
+
+      &.sm {
+        max-width: 150px;
+      }
+    }
+
+    // Native select with crisp custom chevron (light mode default)
+    select.form-control,
+    .form-group > select,
+    .input-group > select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 40px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23475569' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 12px 12px;
+      cursor: pointer;
+
+      &[multiple],
+      &[size]:not([size="1"]) {
+        height: auto;
+        min-height: 124px;
+        padding-right: 14px;
+        background-image: none;
+      }
+    }
+
+    textarea.form-control,
+    .form-group > textarea {
+      height: auto;
+      min-height: 120px;
+      padding: 12px 14px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    // Styled file inputs
+    input[type="file"].form-control,
+    .form-group > input[type="file"] {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: var(--weby-form-height);
+      padding: 8px 12px;
+      border: 1px dashed var(--weby-border-strong, #cbd5e1);
+      border-radius: var(--weby-form-radius);
+      background-color: var(--weby-surface-subtle, #f8fafc);
+      color: var(--weby-muted, #475569);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+
+      &::file-selector-button {
+        margin-right: 12px;
+        padding: 6px 14px;
+        border: 1px solid var(--weby-border-strong, #cbd5e1);
+        border-radius: 7px;
+        background-color: var(--weby-surface-elevated, #ffffff);
+        color: var(--weby-ink, #0f172a);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--weby-primary, #0067ac);
+        }
+
+        &::file-selector-button:hover {
+          border-color: var(--weby-primary, #0067ac);
+          color: var(--weby-primary, #0067ac);
+        }
+      }
+    }
+
+    // Grouped sub-sections inside forms (e.g. password change .well in users form)
+    .well {
+      margin: 8px 0 24px;
+      padding: 20px 22px 2px;
+      border-radius: 12px;
+      border: 1px solid var(--weby-border, #e1e9f2);
+      background-color: var(--weby-surface-subtle, #f7faff);
+      box-shadow: none;
+    }
+
+    // Tactile pill cards & custom-drawn controls for checkboxes & radios
+    // (excludes `.image-size-picker`, which renders its own visual preset cards)
+    :not(.image-size-picker) > .form-group > .checkbox,
+    :not(.image-size-picker) > .form-group > .radio {
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    .checkbox,
+    .radio {
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 42px;
+        padding: 8px 14px;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--weby-ink, #18263d);
+        background-color: var(--weby-surface-subtle, #f8fafc);
+        border: 1px solid var(--weby-border, #e1e9f2);
+        border-radius: var(--weby-form-radius);
+        cursor: pointer;
+        transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            border-color: var(--weby-control-border, #64748b);
+            background-color: var(--weby-surface-elevated, #ffffff);
+          }
+        }
+
+        &:has(input:checked) {
+          background-color: var(--weby-form-checked-bg);
+          border-color: var(--weby-form-checked-border);
+          color: var(--weby-ink, #0f172a);
+          font-weight: 600;
+        }
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        position: static;
+        appearance: none;
+        -webkit-appearance: none;
+        flex-shrink: 0;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        padding: 0;
+        background-color: var(--weby-input-bg, #ffffff);
+        border: 1.5px solid var(--weby-control-border, #64748b);
+        background-repeat: no-repeat;
+        background-position: center;
+        cursor: pointer;
+        transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+
+        &:focus-visible {
+          outline: 2px solid transparent;
+          outline-offset: 2px;
+          border-color: var(--weby-primary, #0067ac);
+          box-shadow: 0 0 0 3px var(--weby-form-ring);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      // Custom rounded checkbox with crisp inline SVG checkmark
+      // (used for multi-select collections & non-boolean checkboxes)
+      input[type="checkbox"]:not(.check-button) {
+        border-radius: 5px;
+        background-size: 12px 12px;
+
+        &:checked {
+          background-color: var(--weby-primary, #0067ac);
+          border-color: var(--weby-primary, #0067ac);
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.2 6.2L4.9 8.9L9.8 3.3' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        }
+      }
+
+      // Custom circular radio with crisp inner dot
+      input[type="radio"] {
+        border-radius: 999px;
+
+        &:checked {
+          border-color: var(--weby-primary, #0067ac);
+          background-color: var(--weby-primary, #0067ac);
+          background-image: radial-gradient(circle, #ffffff 0 3.5px, transparent 4px);
+        }
+      }
+    }
+
+    // Pill toggle switch for ALL single boolean fields (`.form-group.boolean`)
+    // as well as any explicit `.check-button` checkbox across global, local & engine forms
+    .checkbox input[type="checkbox"].check-button,
+    .form-group.boolean .checkbox input[type="checkbox"] {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--weby-switch-off-bg, #64748b);
+      background-image: none;
+      border: 1px solid transparent;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 140ms var(--ease-out);
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background-color: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
+        transition: transform 160ms var(--ease-out);
+      }
+
+      &:checked {
+        background-color: var(--weby-primary, #0067ac);
+        background-image: none;
+        border-color: transparent;
+
+        &::before {
+          transform: translateX(16px);
+        }
+      }
+    }
+
+    // Keep `.image-size-picker` cards free of generic radio-pill chrome
+    .image-size-picker {
+      .checkbox label,
+      .radio label,
+      .checkbox label:has(input:checked),
+      .radio label:has(input:checked) {
+        padding: 0;
+        min-height: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 12px;
+      }
+
+      .checkbox input[type="radio"],
+      .radio input[type="radio"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        pointer-events: none;
+      }
+    }
+
+    // Multi-checkbox & radio collections wrap cleanly as tactile pill grids
+    // Neutralizes Bootstrap 3's `.checkbox + .checkbox { margin-top: -5px }` offset
+    // that misaligned the first language/option pill relative to the others.
+    .form-group > .checkbox:has(> label + label),
+    .form-group > div.checkbox,
+    .form-group > .radio:has(> label + label),
+    .form-group > div.radio {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px 10px;
+
+      > .checkbox,
+      > .radio,
+      > span,
+      > label {
+        margin: 0 !important;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      > .checkbox + .checkbox,
+      > .radio + .radio {
+        margin-top: 0 !important;
+      }
+    }
+
+    // Also neutralize Bootstrap 3's negative sibling margin anywhere inside upgraded forms
+    .checkbox + .checkbox,
+    .radio + .radio {
+      margin-top: 0;
+    }
+
+    // Hints & helper text
+    .help-block {
+      margin-top: 6px;
+      margin-bottom: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--weby-muted, #64748b);
+    }
+
+    // Validation error states
+    .form-group.has-error {
+      > label,
+      > .control-label {
+        color: var(--weby-form-error-ink);
+      }
+
+      .form-control,
+      > input,
+      > select,
+      > textarea {
+        border-color: var(--weby-form-error);
+        box-shadow: 0 1px 2px rgba(220, 38, 38, 0.06);
+
+        &:focus {
+          border-color: var(--weby-form-error);
+          box-shadow: 0 0 0 3px var(--weby-form-error-ring);
+        }
+      }
+
+      .help-block.has-error,
+      .help-block {
+        color: var(--weby-form-error-ink);
+        font-weight: 500;
+      }
+    }
+
+    // Error summary banner inside forms (clean 1px border, no heavy left stripe)
+    .alert.alert-danger,
+    #error_explanation {
+      margin-bottom: 24px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--weby-form-error-border);
+      background-color: var(--weby-form-error-bg);
+      color: var(--weby-form-error-ink);
+      font-size: 13.5px;
+      line-height: 1.5;
+
+      ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+      }
+    }
+
+    // Input groups (slug prefixes, datepickers, addons, buttons)
+    .input-group {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+
+      .form-control,
+      > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      > select {
+        flex: 1 1 auto;
+        min-width: 0;
+        border-radius: var(--weby-form-radius);
+
+        &:not(:first-child) {
+          border-top-left-radius: 0;
+          border-bottom-left-radius: 0;
+        }
+
+        &:not(:last-child) {
+          border-top-right-radius: 0;
+          border-bottom-right-radius: 0;
+        }
+      }
+
+      .input-group-addon {
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        width: auto;
+        height: auto;
+        min-height: var(--weby-form-height);
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.4;
+        color: var(--weby-muted, #475569);
+        background-color: var(--weby-surface-subtle, #f1f5f9);
+        border: 1px solid var(--weby-border-strong, #cbd5e1);
+        white-space: nowrap;
+
+        &:first-child {
+          border-right: 0;
+          border-radius: var(--weby-form-radius) 0 0 var(--weby-form-radius);
+        }
+
+        &:last-child {
+          border-left: 0;
+          border-radius: 0 var(--weby-form-radius) var(--weby-form-radius) 0;
+        }
+      }
+
+      .input-group-btn {
+        display: flex;
+        width: auto;
+        flex-shrink: 0;
+
+        .btn {
+          min-height: var(--weby-form-height);
+          border-radius: 0 var(--weby-form-radius) var(--weby-form-radius) 0;
+        }
+      }
+    }
+
+    // Numeric inputs use tabular figures so digits never shift width
+    input[type="number"].form-control,
+    .form-group > input[type="number"] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    // Symmetric date/period range field (e.g. events begin_at / end_at, banners)
+    .weby-period-range {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+
+      > .form-control,
+      > input {
+        flex: 1 1 0;
+        min-width: 0;
+        height: var(--weby-form-height);
+        padding: 10px 14px;
+        font-size: 14.5px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.45;
+        color: var(--weby-ink, #0f172a);
+        background-color: var(--weby-input-bg, #ffffff);
+        border: 1px solid var(--weby-control-border, #64748b);
+        border-radius: var(--weby-form-radius);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        caret-color: var(--weby-primary, #0067ac);
+        transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+
+        @media (max-width: 767px) {
+          font-size: 16px;
+        }
+
+        &::placeholder {
+          color: var(--weby-placeholder, #64748b);
+          opacity: 1;
+        }
+
+        &:focus,
+        &:focus-visible {
+          border-color: var(--weby-primary, #0067ac);
+          box-shadow: 0 0 0 3px var(--weby-form-ring);
+          outline: 2px solid transparent;
+          outline-offset: 1px;
+        }
+      }
+
+      .weby-period-sep {
+        flex-shrink: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--weby-muted, #64748b);
+        padding: 6px 10px;
+        border-radius: 999px;
+        background-color: var(--weby-surface-subtle, #f1f5f9);
+        border: 1px solid var(--weby-border, #e2e8f0);
+      }
+
+      @media (max-width: 575px) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+
+        .weby-period-sep {
+          align-self: center;
+        }
+      }
+    }
+
+    // Select2 3.5.4 parity with upgraded form controls
+    // Strip `.form-control` chrome copied onto the outer wrapper by Select2
+    .select2-container.form-control {
+      display: block;
+      height: auto;
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+
+      &:focus,
+      &:hover {
+        border: 0;
+        box-shadow: none;
+      }
+    }
+
+    .select2-container {
+      width: 100% !important;
+      max-width: 100%;
+
+      .select2-choice {
+        display: flex;
+        align-items: center;
+        height: var(--weby-form-height);
+        padding: 0 38px 0 14px;
+        line-height: 1.45;
+        font-size: 14.5px;
+        color: var(--weby-ink, #0f172a);
+        background: var(--weby-input-bg, #ffffff);
+        border: 1px solid var(--weby-border-strong, #cbd5e1);
+        border-radius: var(--weby-form-radius);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+
+        .select2-arrow {
+          width: 30px;
+          background: transparent;
+          border-left: 0;
+
+          b {
+            background-position: 8px 8px;
+          }
+        }
+      }
+
+      &.select2-container-active .select2-choice,
+      &.select2-dropdown-open .select2-choice {
+        border-color: var(--weby-primary, #0067ac);
+        box-shadow: 0 0 0 3px var(--weby-form-ring);
+      }
+
+      &.select2-container-multi .select2-choices {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-height: var(--weby-form-height);
+        padding: 6px 12px;
+        background: var(--weby-input-bg, #ffffff);
+        border: 1px solid var(--weby-border-strong, #cbd5e1);
+        border-radius: var(--weby-form-radius);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 140ms ease, box-shadow 140ms ease;
+
+        .select2-search-field {
+          float: none;
+          flex: 1 1 140px;
+          margin: 0;
+
+          input {
+            width: 100% !important;
+            height: 28px;
+            margin: 0;
+            padding: 2px 4px;
+            font-family: inherit;
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: var(--weby-ink, #0f172a);
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+          }
+        }
+
+        .select2-search-choice {
+          float: none;
+          margin: 0;
+          padding: 5px 10px 5px 22px;
+          border-radius: 7px;
+          border: 1px solid var(--weby-form-checked-border);
+          background: var(--weby-form-checked-bg);
+          color: var(--weby-ink, #0f172a);
+          box-shadow: none;
+          font-size: 12.5px;
+          font-weight: 600;
+          line-height: 1.3;
+        }
+      }
+
+      &.select2-container-multi.select2-container-active .select2-choices {
+        border-color: var(--weby-primary, #0067ac);
+        box-shadow: 0 0 0 3px var(--weby-form-ring);
+      }
+    }
+
+    // Classic Enclosed / Folder Tabs inside forms (including i18n tabs & component forms)
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 0;
+      margin-bottom: 14px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--weby-border-strong, #cbd5e1);
+      border-radius: 0;
+
+      > li {
+        float: none;
+        margin-bottom: -1px;
+
+        > a {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 9px 16px;
+          margin-right: 0;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--weby-muted, #475569);
+          background-color: var(--weby-surface-subtle, #f1f5f9);
+          border: 1px solid transparent;
+          border-bottom: 1px solid var(--weby-border-strong, #cbd5e1);
+          border-radius: 9px 9px 0 0;
+          transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+
+          &:focus {
+            outline: none;
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: inset 0 2px 0 var(--weby-primary, #0067ac), inset 1px 0 0 var(--weby-primary, #0067ac), inset -1px 0 0 var(--weby-primary, #0067ac);
+          }
+
+          @media (hover: hover) and (pointer: fine) {
+            &:hover {
+              color: var(--weby-ink, #0f172a);
+              background-color: var(--weby-surface-elevated, #ffffff);
+              border-color: var(--weby-border, #cbd5e1);
+              border-bottom-color: var(--weby-border-strong, #cbd5e1);
+            }
+          }
+        }
+
+        &.active > a,
+        &.active > a:hover,
+        &.active > a:focus {
+          color: var(--weby-primary, #0067ac);
+          background-color: var(--weby-surface-elevated, #ffffff);
+          border: 1px solid var(--weby-border-strong, #cbd5e1);
+          border-bottom-color: var(--weby-surface-elevated, #ffffff);
+          box-shadow: inset 0 2px 0 var(--weby-primary, #0067ac);
+        }
+      }
+    }
+
+    // Framed rich text editors (TinyMCE & ToastUI)
+    .mce-tinymce,
+    .toastui-editor-defaultUI {
+      border-radius: var(--weby-form-radius) !important;
+      overflow: hidden;
+      border-color: var(--weby-border-strong, #cbd5e1) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    // Visual language grouping for i18n forms (`each_i18n_tab`)
+    .tabbable.i18n {
+      margin-bottom: 22px;
+
+      > .nav-tabs {
+        margin-bottom: 16px;
+
+        > li > a {
+          gap: 7px;
+
+          &::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            flex-shrink: 0;
+            background-color: var(--weby-locale-accent, var(--weby-muted, #64748b));
+          }
+        }
+
+        // Locale-specific indicator dots on tabs
+        > li > a[href*="_pt-BR"] { --weby-locale-accent: #0067ac; }
+        > li > a[href*="_en"] { --weby-locale-accent: #4f46e5; }
+        > li > a[href*="_es"] { --weby-locale-accent: #b45309; }
+        > li > a[href*="_fr"] { --weby-locale-accent: #047857; }
+      }
+
+      > .tab-content > .tab-pane[data-locale] {
+        --weby-locale-accent: #64748b;
+        --weby-locale-bg: #f1f5f9;
+        --weby-locale-ink: #334155;
+        --weby-locale-border: #cbd5e1;
+
+        position: relative;
+        padding: 22px 22px 4px;
+        border-radius: 12px;
+        background-color: var(--weby-surface-subtle, #f7faff);
+        border: 1px solid var(--weby-locale-border);
+        border-top: 2px solid var(--weby-locale-accent);
+
+        &::before {
+          content: attr(data-locale);
+          position: absolute;
+          top: -11px;
+          right: 16px;
+          padding: 2px 9px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          line-height: 1.4;
+          color: var(--weby-locale-ink);
+          background-color: var(--weby-locale-bg);
+          border: 1px solid var(--weby-locale-border);
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        }
+
+        &[data-locale="pt-BR"] {
+          --weby-locale-accent: #0067ac;
+          --weby-locale-bg: #e6f2fa;
+          --weby-locale-ink: #00528a;
+          --weby-locale-border: rgba(0, 103, 172, 0.35);
+        }
+
+        &[data-locale="en"] {
+          --weby-locale-accent: #4f46e5;
+          --weby-locale-bg: #eef2ff;
+          --weby-locale-ink: #3730a3;
+          --weby-locale-border: rgba(79, 70, 229, 0.35);
+        }
+
+        &[data-locale="es"] {
+          --weby-locale-accent: #b45309;
+          --weby-locale-bg: #fef3c7;
+          --weby-locale-ink: #92400e;
+          --weby-locale-border: rgba(180, 83, 9, 0.35);
+        }
+
+        &[data-locale="fr"] {
+          --weby-locale-accent: #047857;
+          --weby-locale-bg: #d1fae5;
+          --weby-locale-ink: #065f46;
+          --weby-locale-border: rgba(4, 120, 87, 0.35);
+        }
+      }
+    }
+
+    // Section dividers inside forms
+    hr {
+      margin: 26px 0;
+      border: 0;
+      border-top: 1px solid var(--weby-border, #e1e9f2);
+    }
+
+    // Unified form actions bar
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      padding: 16px 24px;
+      background-color: var(--weby-surface-subtle, #f8fafc);
+      border-top: 1px solid var(--weby-border, #e1e9f2);
+
+      .btn {
+        min-height: 42px;
+        padding: 9px 22px;
+        border-radius: var(--weby-form-radius);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+
+        &:active:not(:disabled) {
+          transform: scale(0.97);
+        }
+
+        &:focus-visible {
+          outline: 2px solid transparent;
+          outline-offset: 2px;
+          box-shadow: 0 0 0 3px var(--weby-form-ring);
+        }
+      }
+
+      .btn-primary {
+        background-color: var(--weby-primary, #0067ac);
+        border-color: var(--weby-primary, #0067ac);
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(0, 103, 172, 0.18);
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover:not(:disabled) {
+            background-color: var(--weby-primary-deep, #0b2d4d);
+            border-color: var(--weby-primary-deep, #0b2d4d);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(0, 103, 172, 0.25);
+          }
+        }
+      }
+
+      .btn-default {
+        background-color: var(--weby-surface-elevated, #ffffff);
+        border-color: var(--weby-control-border, #64748b);
+        color: var(--weby-ink, #18263d);
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover:not(:disabled) {
+            background-color: var(--weby-table-hover, #f1f5f9);
+            border-color: var(--weby-ink, #0f172a);
+          }
+        }
+      }
+    }
+  }
+}
+
+// Remove jagged per-field max-widths now that the entire form sheet is standardized at 960px
+.arq-base-page-content > form.simple_form:not(.form-inline):not(:has(.roles-matrix)) {
+  .form-group > input.form-control:not(.sm),
+  .form-group > select.form-control:not(.sm),
+  .form-group > .select2-container,
+  .form-group > .input-group,
+  .form-group > .weby-period-range {
+    max-width: 100%;
+  }
+}
+
+// Inside the component drawer & modals: flush action bar without negative overflow
+#component-editor-drawer .component-drawer-body,
+.modal-body {
+  form:not(.form-inline) {
+    .form-actions {
+      position: sticky;
+      bottom: -18px;
+      margin: 24px -18px -18px;
+      padding: 14px 18px;
+      background-color: var(--weby-surface-subtle, #f8fafc);
+      border-top: 1px solid var(--weby-border, #e1e9f2);
+      border-radius: 0;
+    }
+  }
+}
+
+// Avoid negative-margin overflow when .form-actions is nested inside tabs or panels
+.arq-base-page-content {
+  .tab-pane .form-actions,
+  .panel-body .form-actions,
+  .well .form-actions {
+    position: static;
+    margin: 24px 0 0;
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+// Dark mode overrides for elevated form sheets, pill tabs, toggles & controls
+html[data-weby-effective-mode="dark"] {
+  .arq-base-page-content > form.simple_form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+    background-color: var(--weby-surface);
+    border-color: var(--weby-border);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 16px 36px rgba(0, 0, 0, 0.22);
+
+    > .form-actions {
+      background-color: rgba(19, 30, 51, 0.92);
+    }
+  }
+
+  .arq-base-page-content,
+  #component-editor-drawer .component-drawer-body,
+  .modal-body {
+    form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+      --weby-control-border: #64748b;
+      --weby-switch-off-bg: #64748b;
+      --weby-form-ring: rgba(56, 189, 248, 0.26);
+      --weby-form-error: #f87171;
+      --weby-form-error-ink: #fca5a5;
+      --weby-form-error-bg: rgba(127, 29, 29, 0.24);
+      --weby-form-error-border: rgba(248, 113, 113, 0.4);
+      --weby-form-error-ring: rgba(248, 113, 113, 0.22);
+      --weby-form-pill-bg: #0f172a;
+      --weby-form-pill-active: #1e293b;
+      --weby-form-checked-bg: rgba(56, 189, 248, 0.14);
+      --weby-form-checked-border: rgba(56, 189, 248, 0.5);
+
+      .form-control,
+      .form-group > input[type="text"],
+      .form-group > input[type="email"],
+      .form-group > input[type="url"],
+      .form-group > input[type="tel"],
+      .form-group > input[type="number"],
+      .form-group > input[type="password"],
+      .form-group > input[type="search"],
+      .form-group > select,
+      .form-group > textarea,
+      .input-group > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      .input-group > select {
+        box-shadow: none;
+
+        &::selection {
+          background-color: rgba(56, 189, 248, 0.28);
+        }
+
+        @media (hover: hover) {
+          &:hover:not(:disabled):not([readonly]):not(:focus) {
+            border-color: #475569;
+            box-shadow: none;
+          }
+        }
+      }
+
+      select.form-control,
+      .form-group > select,
+      .input-group > select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%2394a3b8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      }
+
+      .checkbox label,
+      .radio label {
+        background-color: var(--weby-surface-subtle);
+        border-color: var(--weby-border);
+      }
+
+      .nav-tabs > li > a {
+        color: var(--weby-muted);
+        background-color: var(--weby-surface-subtle);
+        border-bottom-color: var(--weby-border-strong);
+
+        @media (hover: hover) and (pointer: fine) {
+          &:hover {
+            color: var(--weby-ink);
+            background-color: rgba(255, 255, 255, 0.06);
+            border-color: var(--weby-border);
+            border-bottom-color: var(--weby-border-strong);
+          }
+        }
+      }
+
+      .nav-tabs > li.active > a,
+      .nav-tabs > li.active > a:hover,
+      .nav-tabs > li.active > a:focus {
+        background-color: var(--weby-surface);
+        color: var(--weby-primary);
+        border-color: var(--weby-border-strong);
+        border-bottom-color: var(--weby-surface);
+        box-shadow: inset 0 2px 0 var(--weby-primary);
+      }
+
+      .tabbable.i18n {
+        > .nav-tabs {
+          > li > a[href*="_pt-BR"] { --weby-locale-accent: #38bdf8; }
+          > li > a[href*="_en"] { --weby-locale-accent: #818cf8; }
+          > li > a[href*="_es"] { --weby-locale-accent: #fbbf24; }
+          > li > a[href*="_fr"] { --weby-locale-accent: #34d399; }
+        }
+
+        > .tab-content > .tab-pane[data-locale] {
+          --weby-locale-accent: #94a3b8;
+          --weby-locale-bg: #1e293b;
+          --weby-locale-ink: #e2e8f0;
+          --weby-locale-border: #334155;
+
+          &[data-locale="pt-BR"] {
+            --weby-locale-accent: #38bdf8;
+            --weby-locale-bg: #0c2940;
+            --weby-locale-ink: #7dd3fc;
+            --weby-locale-border: rgba(56, 189, 248, 0.4);
+          }
+
+          &[data-locale="en"] {
+            --weby-locale-accent: #818cf8;
+            --weby-locale-bg: #1e1b4b;
+            --weby-locale-ink: #c7d2fe;
+            --weby-locale-border: rgba(129, 140, 248, 0.4);
+          }
+
+          &[data-locale="es"] {
+            --weby-locale-accent: #fbbf24;
+            --weby-locale-bg: #3a2507;
+            --weby-locale-ink: #fde68a;
+            --weby-locale-border: rgba(251, 191, 36, 0.4);
+          }
+
+          &[data-locale="fr"] {
+            --weby-locale-accent: #34d399;
+            --weby-locale-bg: #063227;
+            --weby-locale-ink: #6ee7b7;
+            --weby-locale-border: rgba(52, 211, 153, 0.4);
+          }
+        }
+      }
+
+      .form-actions {
+        background-color: var(--weby-surface-subtle);
+        border-top-color: var(--weby-border);
+
+        .btn-primary {
+          color: #f8fafc;
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+        }
+      }
+
+      .select2-container {
+        .select2-choice,
+        &.select2-container-multi .select2-choices {
+          background: var(--weby-input-bg);
+          border-color: var(--weby-border-strong);
+          color: var(--weby-ink);
+        }
+
+        &.select2-container-multi .select2-choices .select2-search-choice {
+          background: var(--weby-form-checked-bg);
+          border-color: var(--weby-form-checked-border);
+          color: var(--weby-ink);
+        }
+
+        &.select2-container-multi .select2-choices .select2-search-field input {
+          color: var(--weby-ink);
+        }
+      }
+    }
+  }
+}
+
+html[data-weby-effective-mode="dark"][data-weby-theme="weby"],
+html[data-weby-effective-mode="dark"][data-weby-theme="slate"] {
+  .arq-base-page-content,
+  #component-editor-drawer .component-drawer-body,
+  .modal-body {
+    form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+      .form-actions .btn-primary {
+        color: #0b1120;
+      }
+
+      .form-group:not(.boolean) .checkbox input[type="checkbox"]:not(.check-button):checked {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.2 6.2L4.9 8.9L9.8 3.3' stroke='%230b1120' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      }
+
+      .checkbox input[type="checkbox"].check-button:checked::before,
+      .form-group.boolean .checkbox input[type="checkbox"]:checked::before {
+        background-color: #0b1120;
+      }
+
+      .radio input[type="radio"]:checked {
+        background-image: radial-gradient(circle, #0b1120 0 3.5px, transparent 4px);
+      }
+    }
+  }
+}
+
+// Dark mode off-track color for toggle switches
+html[data-weby-effective-mode="dark"] {
+  .arq-base-page-content,
+  #component-editor-drawer .component-drawer-body,
+  .modal-body {
+    form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+      .checkbox input[type="checkbox"].check-button:not(:checked),
+      .form-group.boolean .checkbox input[type="checkbox"]:not(:checked) {
+        background-color: var(--weby-switch-off-bg);
+      }
+    }
+  }
+}
+
+// Respect reduced motion preference for form transitions
+@media (prefers-reduced-motion: reduce) {
+  .arq-base-page-content,
+  #component-editor-drawer .component-drawer-body,
+  .modal-body {
+    form:not(.form-inline):not(.navbar-form):not(.roles-search-form):not(.search) {
+      .form-control,
+      .nav-tabs > li > a,
+      .form-actions .btn,
+      .checkbox label,
+      .radio label,
+      .checkbox input[type="checkbox"].check-button,
+      .form-group.boolean .checkbox input[type="checkbox"],
+      .checkbox input[type="checkbox"].check-button::before,
+      .form-group.boolean .checkbox input[type="checkbox"]::before,
+      input[type="file"].form-control::file-selector-button,
+      .select2-container .select2-choice,
+      .select2-container.select2-container-multi .select2-choices {
+        transition: none;
+      }
+
+      .form-actions .btn:hover,
+      .form-actions .btn:active {
+        transform: none;
+      }
+    }
+  }
+}
+
+// =========================================================================
+// 14. Centered Animated Weby Logo Loader (#loading-modal)
+// =========================================================================
+
+.weby-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 66060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(248, 250, 252, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  pointer-events: none;
+
+  &.hide {
+    display: none !important;
+  }
+}
+
+.weby-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 128px;
+  padding: 20px 26px;
+  border-radius: 18px;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--weby-border, #e1e9f2);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 18px 40px rgba(15, 23, 42, 0.14);
+}
+
+.weby-loader-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--weby-ink, #0b2d4d);
+}
+
+.weby-logo-loader {
+  display: block;
+  overflow: visible;
+
+  .weby-loader-orbit {
+    transform-origin: 80px 80px;
+    animation: weby-logo-spin 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  .weby-loader-spoke {
+    stroke: #0b2d4d;
+  }
+
+  .weby-loader-core {
+    stroke: #0b2d4d;
+    transform-origin: 80px 80px;
+    animation: weby-logo-core 1.8s ease-in-out infinite;
+  }
+
+  .weby-loader-node-primary {
+    fill: #0067ac;
+  }
+
+  .weby-loader-node-secondary {
+    fill: #0b2d4d;
+  }
+
+  .weby-loader-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: weby-logo-node 1.6s ease-in-out infinite;
+  }
+
+  .n1 { animation-delay: 0s; }
+  .n2 { animation-delay: 0.18s; }
+  .n3 { animation-delay: 0.36s; }
+  .n4 { animation-delay: 0.54s; }
+  .n5 { animation-delay: 0.72s; }
+  .n6 { animation-delay: 0.9s; }
+}
+
+html[data-weby-effective-mode="dark"] {
+  .weby-loader-overlay {
+    background-color: rgba(11, 17, 32, 0.56);
+  }
+
+  .weby-loader-card {
+    background-color: rgba(17, 26, 44, 0.96);
+    border-color: var(--weby-border, #243249);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 20px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  .weby-loader-label {
+    color: var(--weby-ink, #e2e8f0);
+  }
+
+  .weby-logo-loader {
+    .weby-loader-spoke,
+    .weby-loader-core {
+      stroke: #e2e8f0;
+    }
+
+    .weby-loader-node-primary {
+      fill: #38bdf8;
+    }
+
+    .weby-loader-node-secondary {
+      fill: #cbd5e1;
+    }
+  }
+}
+
+@keyframes weby-logo-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes weby-logo-core {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.9); opacity: 0.72; }
+}
+
+@keyframes weby-logo-node {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.76); opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weby-logo-loader {
+    .weby-loader-orbit {
+      animation: none;
+    }
+
+    .weby-loader-core,
+    .weby-loader-node {
+      animation: weby-logo-fade 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes weby-logo-fade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}

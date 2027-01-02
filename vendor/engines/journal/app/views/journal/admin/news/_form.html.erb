@@ -12,52 +12,61 @@
   <%= f.input :site_id, as: :hidden, input_html: {value: current_site.id} %>
   <%= f.show_errors %>
 
-  <%= repository_search t(".image"), "news_image",
-    "news[image]", @news.image,
-    multiple: false, file_types: 'image' %>
+  <div class="weby-form-section">
+    <%= repository_search t(".image"), "news_image",
+      "news[image]", @news.image,
+      multiple: false, file_types: 'image' %>
 
-  <%= render('translates_form', f: f) %>
+    <%= render('translates_form', f: f) %>
 
-  <%= render 'sites/admin/shared/advanced_options' do %>
-    <span class="role-config right-checkbox">
-      <%= render_toggle(
-            "news[text_type]",
-            'markdown',
-            @news.text_type == 'markdown'
-          )
-      %>
-      <span class="checkbox-label"><%= t 'markdown' %></span>
-    </span>
-  <% end %>
+    <%= render 'sites/admin/shared/advanced_options' do %>
+      <span class="role-config right-checkbox">
+        <%= render_toggle(
+              "news[text_type]",
+              'markdown',
+              @news.text_type == 'markdown'
+            )
+        %>
+        <span class="checkbox-label"><%= t 'markdown' %></span>
+      </span>
+    <% end %>
+  </div>
 
-  <%= f.input :slug, wrapper: :append do %>
-    <div class="input-group-addon">
-      <%= "#{site_url}#{get_route_path(:news)}".gsub(':id(.:format)', '').gsub(/^https?:\/\//, '') %>
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Publicação e classificação</h3>
+    <%= f.input :slug, wrapper: :append do %>
+      <div class="input-group-addon">
+        <%= "#{site_url}#{get_route_path(:news)}".gsub(':id(.:format)', '').gsub(/^https?:\/\//, '') %>
+      </div>
+      <%= f.input_field :slug, as: :string, data: {check_slug: '', id: @news.id, url: check_slug_news_index_path}, pattern: '^[a-z](-?[a-z])*$' %>
+    <% end %>
+    <span class="help-block"><%= t('slug_hint') %></span>
+
+    <div class="weby-form-grid-3">
+      <%= f.input :status, collection: @status_types, include_blank: false %>
+      <%= f.input :date_begin_at, hint: t(".date_begin_hint"), input_html: {autocomplete: 'off'} %>
+      <%= f.input :date_end_at, hint: t(".date_end_hint"), input_html: {autocomplete: 'off'} %>
     </div>
-    <%= f.input_field :slug, as: :string, data: {check_slug: '', id: @news.id, url: check_slug_news_index_path}, pattern: '^[a-z](-?[a-z])*$' %>
-  <% end %>
-  <span class="help-block"><%= t('slug_hint') %></span>
 
-  <%= f.input :source, wrapper_html: {class: 'side'} %>
+    <%= f.simple_fields_for(:news_sites, @news.new_record? ? @news.news_sites : @news.news_sites.where(site_id: current_site.id)) do |g| %>
+      <%= g.input :id, as: :hidden %>
+      <%= g.input :site_id, as: :hidden, input_html: {value: current_site.id} %>
+      <%= g.input :category_list, hint: t(".page_categories_help"), input_html: {value: g.object.category_list.to_s, class: 'input-category', data: {taglist: Journal::NewsSite.uniq_category_counts.map{|t| t.name }}} %>
+      <%= g.input :front, wrapper: :checkbox %>
+    <% end %>
+  </div>
 
-  <%= f.input :url, wrapper_html: {class: 'side'}, placeholder: "http://site.com" %>
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Fonte e anexos</h3>
+    <div class="weby-form-grid-2">
+      <%= f.input :source %>
+      <%= f.input :url, placeholder: "http://site.com" %>
+    </div>
 
-  <%= f.input :status, collection: @status_types, include_blank: false %>
-
-  <%= f.input :date_begin_at, hint: t(".date_begin_hint"), input_html: {autocomplete: 'off'} %>
-
-  <%= f.simple_fields_for(:news_sites, @news.new_record? ? @news.news_sites : @news.news_sites.where(site_id: current_site.id)) do |g| %>
-    <%= g.input :id, as: :hidden %>
-    <%= g.input :site_id, as: :hidden, input_html: {value: current_site.id} %>
-    <%= g.input :category_list, hint: t(".page_categories_help"), input_html: {value: g.object.category_list.to_s, class: 'input-xlarge input-category', data: {taglist: Journal::NewsSite.uniq_category_counts.map{|t| t.name }}} %>
-    <%= g.input :front, wrapper: :checkbox %>
-  <% end %>
-
-  <%= f.input :date_end_at, hint: t(".date_end_hint"), input_html: {autocomplete: 'off'} %>
-
-  <%= repository_search t(".related_files"),
-    "related_file_ids", "news[related_file_ids][]", @news.related_files,
-    multiple: true, file_types: false %>
+    <%= repository_search t(".related_files"),
+      "related_file_ids", "news[related_file_ids][]", @news.related_files,
+      multiple: true, file_types: false %>
+  </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>

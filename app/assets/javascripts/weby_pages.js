@@ -15,15 +15,37 @@ var assetPath = function(file_path) {
 }
 
 $(document).ready(function() {
-  // Ajax indicator
-  $('body').append($('<div class="panel panel-default hide" id="loading-modal" style="z-index: 66060; position: fixed;"><div class="panel-body"><img src="'+assetPath('loading-bar.gif')+'"/></div></div>'));
+  // Animated Weby logo Ajax indicator (centered overlay)
+  var webyLoaderMarkup = [
+    '<div id="loading-modal" class="weby-loader-overlay hide" role="status" aria-live="polite" aria-label="Carregando">',
+      '<div class="weby-loader-card">',
+        '<svg class="weby-logo-loader" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="64" height="64" fill="none" aria-hidden="true">',
+          '<g class="weby-loader-orbit">',
+            '<line class="weby-loader-spoke" x1="80.0" y1="59.0" x2="80.0" y2="29.0" stroke-width="4.8" stroke-linecap="round"/>',
+            '<line class="weby-loader-spoke" x1="98.2" y1="69.5" x2="124.2" y2="54.5" stroke-width="4.8" stroke-linecap="round"/>',
+            '<line class="weby-loader-spoke" x1="98.2" y1="90.5" x2="124.2" y2="105.5" stroke-width="4.8" stroke-linecap="round"/>',
+            '<line class="weby-loader-spoke" x1="80.0" y1="101.0" x2="80.0" y2="131.0" stroke-width="4.8" stroke-linecap="round"/>',
+            '<line class="weby-loader-spoke" x1="61.8" y1="90.5" x2="35.8" y2="105.5" stroke-width="4.8" stroke-linecap="round"/>',
+            '<line class="weby-loader-spoke" x1="61.8" y1="69.5" x2="35.8" y2="54.5" stroke-width="4.8" stroke-linecap="round"/>',
+            '<polygon class="weby-loader-node weby-loader-node-primary n1" points="80.0,7.5 98.6,18.2 98.6,39.8 80.0,50.5 61.4,39.8 61.4,18.2"/>',
+            '<polygon class="weby-loader-node weby-loader-node-secondary n2" points="124.2,40.5 136.3,47.5 136.3,61.5 124.2,68.5 112.0,61.5 112.0,47.5"/>',
+            '<polygon class="weby-loader-node weby-loader-node-primary n3" points="124.2,84.0 142.8,94.8 142.8,116.2 124.2,127.0 105.5,116.2 105.5,94.8"/>',
+            '<polygon class="weby-loader-node weby-loader-node-secondary n4" points="80.0,117.0 92.1,124.0 92.1,138.0 80.0,145.0 67.9,138.0 67.9,124.0"/>',
+            '<polygon class="weby-loader-node weby-loader-node-primary n5" points="35.8,84.0 54.5,94.8 54.5,116.2 35.8,127.0 17.2,116.2 17.2,94.8"/>',
+            '<polygon class="weby-loader-node weby-loader-node-secondary n6" points="35.8,40.5 48.0,47.5 48.0,61.5 35.8,68.5 23.7,61.5 23.7,47.5"/>',
+          '</g>',
+          '<circle class="weby-loader-core" cx="80" cy="80" r="21" fill="none" stroke-width="4.8"/>',
+        '</svg>',
+        '<span class="weby-loader-label">Carregando…</span>',
+      '</div>',
+    '</div>'
+  ].join('');
+  $('body').append($(webyLoaderMarkup));
   $(document).ajaxSend(function(ev, jqXHR, options){
     if(options.files){
       return;
     }
     var panel = $('#loading-modal');
-    panel.css("top", ($(window).height() / 2) - (53 / 2));
-    panel.css("left", ($(window).width() / 2) - (192 / 2));
     //Do not use the .modal() function. If there is another modal it generates anomalous behaviour
     panel.removeClass('hide');
   }).ajaxComplete(function(evt,xhr){

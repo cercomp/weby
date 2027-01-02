@@ -2,68 +2,58 @@
 <%= simple_form_for [:admin, @banner], html:  { class: 'form-horizontal' } do |f| %>
   <%= f.show_errors %>
 
-  <%= repository_search t(".image"), "banner_image",
-    "banner[repository_id]", @banner.repository,
-    multiple: false, file_types: 'image' %>
+  <div class="weby-form-section">
+    <%= repository_search t(".image"), "banner_image",
+      "banner[repository_id]", @banner.repository,
+      multiple: false, file_types: 'image' %>
 
-  <%= image_size_picker f %>
+    <%= image_size_picker f %>
 
-  <%= f.input :title,
-    placeholder: t(".title"),
-    input_html: {class: "title_input"} %>
+    <%= f.input :title,
+      placeholder: t(".title"),
+      input_html: {class: "title_input"} %>
 
-  <%= f.input :text,
-    input_html: {:size => "70x5"},
-    as: :text %>
-
-  <div class='input'>
-    <%= f.input :publish, wrapper: :checkbox,
-      wrapper_html: { class: "side" },
-      as: :boolean, input_html: { class: "check-button" } %>
-    <div class="clear"></div>
+    <%= f.input :text,
+      input_html: {:size => "70x5"},
+      as: :text %>
   </div>
 
-  <div class='input'>
-    <%= f.input :shareable, wrapper: :checkbox,
-      wrapper_html: { class: "side" },
-      as: :boolean, input_html: { class: "check-button" } %>
-    <div class="clear"></div>
-  </div>
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Destino e categorização</h3>
+    <% # URL Input %>
+    <%= target_dialog_input(f, :target, true) %>
 
-  <% # URL Input %>
-  <%= target_dialog_input(f, :target, true) %>
-
-  <div class='input'>
-    <%= f.input :new_tab, wrapper: :checkbox,
-      wrapper_html: { class: "side" },
-      as: :boolean, input_html: { class: "check-button" } %>
-    <div class="clear"></div>
-  </div>
-
-  <%= f.simple_fields_for(:banner_sites, @banner.new_record? ? @banner.banner_sites : @banner.banner_sites.where(site_id: current_site.id)) do |g| %>
-    <%= g.input :id, as: :hidden %>
-    <%= g.input :site_id, as: :hidden, input_html: {value: current_site.id} %>
-    <%= g.input :category_list, wrapper: :append do %>
-      <%= g.select :category_list, current_site.banner_sites.category_counts, {include_blank: true}, id: 'category', class: 'form-control' %>
-      <span class="input-group-btn">
-        <%= link_to t(".add_category"), '#', onclick: "addToSelect('#category','#{t(".new_category")}')", :class => 'btn btn-info' %>
-      </span>
+    <%= f.simple_fields_for(:banner_sites, @banner.new_record? ? @banner.banner_sites : @banner.banner_sites.where(site_id: current_site.id)) do |g| %>
+      <%= g.input :id, as: :hidden %>
+      <%= g.input :site_id, as: :hidden, input_html: {value: current_site.id} %>
+      <%= g.input :category_list, wrapper: :append do %>
+        <%= g.select :category_list, current_site.banner_sites.category_counts, {include_blank: true}, id: 'category', class: 'form-control' %>
+        <span class="input-group-btn">
+          <%= link_to t(".add_category"), '#', onclick: "addToSelect('#category','#{t(".new_category")}')", :class => 'btn btn-info' %>
+        </span>
+      <% end %>
     <% end %>
-  <% end %>
+  </div>
 
-  <%= f.input :date_begin_at, label: t(".period_banner") do %>
-    <div class="row">
-      <div class="col-md-5">
-          <%= f.input_field :date_begin_at, placeholder: t(".begin"), autocomplete: 'off' %>
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Publicação e período</h3>
+    <%= f.input :date_begin_at, label: t(".period_banner") do %>
+      <div class="weby-period-range">
+        <%= f.input_field :date_begin_at, class: 'form-control', placeholder: t(".begin"), autocomplete: 'off' %>
+        <span class="weby-period-sep"><%= t('time.period_separator') %></span>
+        <%= f.input_field :date_end_at, class: 'form-control', placeholder: t(".publication_infinite"), autocomplete: 'off' %>
       </div>
-      <div class="col-md-1 text-center">
-        <b><%= t('time.period_separator') %></b>
-      </div>
-      <div class="col-md-6">
-          <%= f.input_field :date_end_at, placeholder: t(".publication_infinite"), autocomplete: 'off' %>
-      </div>
+    <% end %>
+
+    <div class="weby-toggle-row">
+      <%= f.input :publish, wrapper: :checkbox,
+        as: :boolean, input_html: { class: "check-button" } %>
+      <%= f.input :shareable, wrapper: :checkbox,
+        as: :boolean, input_html: { class: "check-button" } %>
+      <%= f.input :new_tab, wrapper: :checkbox,
+        as: :boolean, input_html: { class: "check-button" } %>
     </div>
-  <% end %>
+  </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary', disable_with: t("please_wait") %>

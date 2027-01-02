@@ -1,27 +1,43 @@
-<%= simple_form_for [:admin, @site] do |f| %>
+<%= simple_form_for [:admin, @site], html: { class: 'weby-sheet-form' } do |f| %>
   <%= f.show_errors %>
-  <%= render_site_url(@site) %>
-  <%= f.input :name, :hint => t("field_required"), :input_html => {:pattern => '^[a-z0-9_\-]+$'}  %>
-  <%= f.input :parent_id, :collection => main_sites_options(@site), include_blank: true, :label => t(".main_site"), input_html: {class: 'xselect2'} %>
-  <%= f.association :groupings, input_html: {class: 'select2 site-groupings'} %>
-  <%= f.input :status, :collection => site_status_options, include_blank: false %>
-  <%= f.input :domain, :hint => "#{t(".domain_explain")} (#{default_domain})" %>
 
-  <%= f.input :title, :input_html => {:maxlength => 50} %>
-  <%= f.input :description, :input_html => {:rows => 4}, :hint => t(".site_comments"), :as => :text %>
+  <div class="weby-form-section">
+    <%= render_site_url(@site) %>
+    <div class="weby-form-grid-2">
+      <%= f.input :name, :hint => t("field_required"), :input_html => {:pattern => '^[a-z0-9_\-]+$'}  %>
+      <%= f.input :status, :collection => site_status_options, include_blank: false %>
+    </div>
 
-  <%= f.input :body_width, :hint => t(".example_width") %>
-  <%= f.input :google_analytics, :input_html => {:rows => 4}, :hint => t(".google_analytics_hint"), :as => :text %>
+    <div class="weby-form-grid-2">
+      <%= f.input :parent_id, :collection => main_sites_options(@site), include_blank: true, :label => t(".main_site"), input_html: {class: 'xselect2'} %>
+      <%= f.association :groupings, input_html: {class: 'select2 site-groupings'} %>
+    </div>
 
-  <%= f.input :restrict_theme, :as => :boolean, wrapper: :checkbox %>
+    <%= f.input :domain, :hint => "#{t(".domain_explain")} (#{default_domain})" %>
+    <%= f.input :title, :input_html => {:maxlength => 50} %>
+    <%= f.input :description, :input_html => {:rows => 4}, :hint => t(".site_comments"), :as => :text %>
+  </div>
 
-  <%= f.input :per_page,  :hint => t(".example_per_page") %>
-  <%= f.input :per_page_default,  :required => true %>
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Configuração técnica</h3>
+    <div class="weby-form-grid-3">
+      <%= f.input :body_width, :hint => t(".example_width") %>
+      <%= f.input :per_page,  :hint => t(".example_per_page") %>
+      <%= f.input :per_page_default,  :required => true %>
+    </div>
 
-  <%= f.association :locales,
-    :as => :check_boxes,
-    :boolean_style => :nested,
-    :collection => Locale.all.map{|l| [flag(l, show_name: true), l.id] } %>
+    <%= f.input :restrict_theme, :as => :boolean, wrapper: :checkbox %>
+    <%= f.input :google_analytics, :input_html => {:rows => 4}, :hint => t(".google_analytics_hint"), :as => :text %>
+  </div>
+
+  <div class="weby-form-section">
+    <h3 class="weby-form-section-title">Idiomas disponíveis</h3>
+    <%= f.association :locales,
+      :label => false,
+      :as => :check_boxes,
+      :boolean_style => :nested,
+      :collection => Locale.all.map{|l| [flag(l, show_name: true), l.id] } %>
+  </div>
 
   <div class="form-actions">
     <%= f.button :submit, class: 'btn btn-primary confirm-site-status', disable_with: t("please_wait"), data: {confirm_deactivate: t('.confirm_deactivate')} %>

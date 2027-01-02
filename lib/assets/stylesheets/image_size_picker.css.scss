@@ -1,62 +1,222 @@
-.image-size-picker{
-  input[type=radio]{
-    display: none;
+.image-size-picker {
+  --isp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  margin-bottom: 22px;
+
+  > .form-group {
+    margin-bottom: 0;
   }
-  input[type=radio]:checked + .outer{
-    border: 1px solid #A0B3D9;
-    background: #D8E6FB;
+
+  > .form-group > label.control-label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--weby-ink, #0f172a);
   }
-  .outer > div.box{
-    background-color: #DDD;
-    border: 1px solid #999;
+
+  // Container holding the radio cards (SimpleForm renders `.form-group > div.checkbox`)
+  .form-group > .checkbox,
+  .form-group > .radio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
   }
-  .radio{
-    display: inline-block;
-    vertical-align: top;
-    padding: 0px;
+
+  .form-group > .checkbox > label,
+  .form-group > .radio > label,
+  span.radio > label,
+  label.radio {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 500;
   }
-  .outer{
-    padding: 0px 9px 5px;
-    border: 1px solid #FFF;
+
+  span.radio,
+  div.radio {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+  }
+
+  // Visually hidden yet keyboard-accessible radio input
+  input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .outer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 96px;
+    height: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--weby-border-strong, #cbd5e1);
+    background-color: var(--weby-surface-subtle, #f8fafc);
     text-align: center;
-    label{
-      padding-left: 0;
+    transition: border-color 140ms var(--isp-ease-out), background-color 140ms var(--isp-ease-out), box-shadow 140ms var(--isp-ease-out);
+
+    > label {
+      display: block;
+      margin: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--weby-ink, #1e293b);
+      cursor: pointer;
+    }
+
+    > div.box {
+      border-radius: 6px;
+      background-color: var(--weby-border-strong, #cbd5e1);
+      border: 1.5px dashed var(--weby-control-border, #64748b);
+      transition: background-color 140ms var(--isp-ease-out), border-color 140ms var(--isp-ease-out);
     }
   }
-  .outer:hover{
-    border: 1px solid #CCC;
+
+  @media (hover: hover) and (pointer: fine) {
+    label:hover > .outer {
+      border-color: var(--weby-control-border, #64748b);
+      background-color: var(--weby-surface-elevated, #ffffff);
+    }
   }
-  > .radio:first-child{
-    padding-top: 0px;
+
+  input[type="radio"]:focus-visible + .outer {
+    border-color: var(--weby-primary, #0067ac);
+    box-shadow: 0 0 0 3px var(--weby-form-ring, rgba(0, 103, 172, 0.22));
+    outline: 2px solid transparent;
+    outline-offset: 2px;
   }
-  .i{
-    width: 47px;
-    height: 35px;
+
+  input[type="radio"]:checked + .outer {
+    border-color: var(--weby-primary, #0067ac);
+    background-color: var(--weby-form-checked-bg, rgba(0, 103, 172, 0.08));
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px var(--weby-primary, #0067ac);
+
+    > label {
+      color: var(--weby-primary, #0067ac);
+      font-weight: 700;
+    }
+
+    > div.box {
+      background-color: var(--weby-primary, #0067ac);
+      border-style: solid;
+      border-color: var(--weby-primary, #0067ac);
+      opacity: 0.85;
+    }
   }
-  .l{
-    width: 54px;
+
+  // Proportional preview rectangles for each image preset
+  .i {
+    width: 34px;
+    height: 26px;
+  }
+
+  .l {
+    width: 44px;
+    height: 32px;
+  }
+
+  .m {
+    width: 56px;
     height: 40px;
   }
-  .m{
-    width: 66px;
-    height: 50px;
-  }
-  .o{
-    width: 72px;
-    height: 56px;
-  }
-  .custom-size{
-    width: 174px;
+
+  .o {
+    width: 68px;
+    height: 48px;
   }
 
-  .custom-size .form-group div:last-child{
-    float: right;
+  // Custom width × height card
+  .custom-size {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    width: 210px;
+    max-width: 100%;
+    text-align: left;
+
+    .form-group {
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0;
+
+      > label {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--weby-muted, #64748b);
+      }
+    }
+
+    input[type="number"] {
+      width: 100%;
+      height: 38px;
+      padding: 6px 10px;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      border-radius: 8px;
+    }
+  }
+}
+
+html[data-weby-effective-mode="dark"] .image-size-picker {
+  .outer {
+    background-color: var(--weby-surface-subtle, #131e33);
+    border-color: var(--weby-border-strong, #334663);
+
+    > div.box {
+      background-color: rgba(148, 163, 184, 0.22);
+      border-color: #64748b;
+    }
   }
 
-  input[type=number]{
-    /*width: 55px;*/
+  input[type="radio"]:checked + .outer {
+    background-color: var(--weby-form-checked-bg, rgba(56, 189, 248, 0.14));
+    border-color: var(--weby-primary, #38bdf8);
+    box-shadow: 0 0 0 1px var(--weby-primary, #38bdf8);
+
+    > label {
+      color: var(--weby-primary, #38bdf8);
+    }
+
+    > div.box {
+      background-color: var(--weby-primary, #38bdf8);
+      border-color: var(--weby-primary, #38bdf8);
+    }
   }
-  .outer > .form-group:last-child{
-    margin-bottom: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-size-picker .outer,
+  .image-size-picker .outer > div.box {
+    transition: none;
   }
 }

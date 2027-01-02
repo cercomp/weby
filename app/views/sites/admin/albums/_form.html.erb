@@ -1,5 +1,5 @@
-<div class="tabbable">
-  <ul class="nav nav-tabs" id="album-form-tab">
+<div class="tabbable weby-form-sheet">
+  <ul class="nav nav-tabs weby-segmented-tabs" id="album-form-tab">
     <li class="active">
       <%= link_to t('.album_info'), '#tab-form', data: {toggle: 'tab'} %>
     </li>
@@ -9,7 +9,7 @@
   </ul>
   <div class="tab-content">
     <div class="tab-pane active" id="tab-form">
-      <%= simple_form_for [:site_admin, @album] do |f| %>
+      <%= simple_form_for [:site_admin, @album], html: { class: 'weby-sheet-form' } do |f| %>
         <%= f.show_errors %>
 
         <%= f.simple_fields_for(:cover_photo) do |g| %>

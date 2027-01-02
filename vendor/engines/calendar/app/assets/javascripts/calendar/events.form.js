@@ -3,7 +3,7 @@
 
 $(document).ready(function(){
    $('#event_category_list').select2({
-       width: 'resolve',
+       width: '100%',
        tokenSeparators: [","],
        tags: $('#event_category_list').data('taglist'),
        createSearchChoice: function(term){

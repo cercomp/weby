@@ -3,7 +3,7 @@
 
 $(document).ready(function(){
   $('.input-category').select2({
-    width: 'resolve',
+    width: '100%',
     tokenSeparators: [","],
     multiple: true,
     tags: $('.input-category').data('taglist'),
