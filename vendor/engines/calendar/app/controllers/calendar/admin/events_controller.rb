@@ -108,7 +108,9 @@ module Calendar
     def create
       @event = current_site.events.new(events_params)
       @event.user = current_user
-      @event.save
+      if @event.save
+        sync_event_site_categories(@event, params[:event][:category_list]) if params[:event]&.key?(:category_list)
+      end
       record_activity('created_event', @event)
       respond_with(:admin, @event)
     end
@@ -151,7 +153,9 @@ module Calendar
 
     def update
       params[:event][:related_file_ids] ||= []
-      @event.update(events_params)
+      if @event.update(events_params)
+        sync_event_site_categories(@event, params[:event][:category_list]) if params[:event]&.key?(:category_list)
+      end
       record_activity('updated_event', @event)
       respond_with(:admin, @event)
     end
@@ -210,6 +214,12 @@ module Calendar
     def find_event
       @event = current_site.events.find(params[:id])
       raise ActiveRecord::RecordNotFound unless @event
+    end
+
+    def sync_event_site_categories(event, raw_category_list)
+      event_site = event.event_sites.find_or_initialize_by(site_id: current_site.id)
+      event_site.category_list = raw_category_list
+      event_site.save
     end
 
     def sort_column

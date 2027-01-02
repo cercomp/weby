@@ -32,7 +32,17 @@
           collection: @event_types,
           as: :select %>
 
-      <%= f.input :category_list, :hint => t(".categories_help"), input_html: {value: f.object.category_list.to_s, data: {taglist: Calendar::Event.uniq_category_counts.map{|t| t.name }}} %>
+      <%
+        event_site = f.object.event_site_for(current_site) if f.object.persisted?
+        current_categories = if event_site && event_site.category_list.present?
+                               event_site.category_list
+                             else
+                               f.object.category_list
+                             end
+        available_categories = (Calendar::EventSite.uniq_category_counts.map(&:name) +
+                                Calendar::Event.uniq_category_counts.map(&:name)).uniq
+      %>
+      <%= f.input :category_list, :hint => t(".categories_help"), input_html: {value: current_categories.to_s, data: {taglist: available_categories}} %>
     </div>
   </div>
 
