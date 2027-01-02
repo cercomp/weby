@@ -12,7 +12,7 @@
             <ul class="nav roles-checkbox-list">
               <% if @roles.each do |role| %>
                 <li>
-                  <div class="checkbox" style="margin: 4px 0;">
+                  <div class="checkbox">
                     <label>
                       <%= check_box_tag 'role_ids[]', role.id %>
                       <%= role.name %>

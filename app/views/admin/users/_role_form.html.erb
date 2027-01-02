@@ -6,7 +6,7 @@
 
   <%= hidden_field_tag 'user[id]', @user.id %>
 
-  <p>
+  <div class="roles-checkbox-list role-form-checkboxes">
     <% @roles.each do |role| %>
       <div class="checkbox">
         <label>
@@ -17,7 +17,7 @@
         </label>
       </div>
     <% end %>
-  </p>
+  </div>
 
   <%= submit_tag (t"submit"),
     class: "btn btn-primary role-submit", disable_with: t("please_wait"),
